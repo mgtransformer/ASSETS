@@ -13,23 +13,24 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
     <style>
-        :root { --erp-border: #334155; --erp-bg-header: #ffffff; --erp-navy: #1e40af; --erp-orange: #ea580c; }
+        :root { --erp-border: #334155; --erp-bg-header: #ffffff; --erp-navy: #1e40af; --erp-orange: #ea580c; --erp-charcoal: #1c1c1e; }
         body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #0f172a; overflow-x: hidden; }
         
         /* Editor Specific Styles */
-        .document-container { background: #ffffff; max-width: 210mm; min-height: 297mm; margin: 0 auto; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); padding: 10mm; box-sizing: border-box; font-size: 11px; line-height: 1.4; color: #000; }
+        .document-container { background: #ffffff; max-width: 210mm; min-height: 297mm; margin: 0 auto; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); padding: 10mm; box-sizing: border-box; font-size: 11px; line-height: 1.4; color: #1c1c1e; -webkit-font-smoothing: antialiased; }
         .fredoka-text { font-family: 'Fredoka', sans-serif; font-weight: 500; text-transform: uppercase; }
         .erp-table { width: 100%; border-collapse: collapse; }
         .erp-table th, .erp-table td { border: 1px solid var(--erp-border); padding: 4px 6px; vertical-align: top; }
         .erp-table th { background: #ffffff; color: var(--erp-navy); font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; }
         #address-pair .erp-table th, #sow-section .erp-table th, #scope-pair .erp-table th, #terms-table th { background: linear-gradient(90deg, #ea580c 0px, #ea580c 4px, #ffffff 4px, #ffffff 100%) !important; padding-left: 10px !important; }
         #document-area .erp-table thead th, .pdf-export-root .erp-table thead th { border-bottom: 2px solid var(--erp-orange) !important; }
-        .pdf-export-root { display: block !important; margin: 0 !important; padding: 0 !important; border: none !important; box-shadow: none !important; transform: none !important; background: #ffffff !important; box-sizing: border-box !important; overflow: visible !important; min-height: 0 !important; height: auto !important; position: relative !important; font-size: 11px; line-height: 1.4; color: #000; }
+        .pdf-export-root { display: block !important; margin: 0 !important; padding: 0 !important; border: none !important; box-shadow: none !important; transform: none !important; background: #ffffff !important; box-sizing: border-box !important; overflow: visible !important; min-height: 0 !important; height: auto !important; position: relative !important; font-size: 11px; line-height: 1.4; color: #1c1c1e; -webkit-font-smoothing: antialiased; }
         .navy-label { color: var(--erp-orange); font-weight: 700; }
         .field-label-inline { width: auto !important; flex-shrink: 0; display: inline-block; }
         .auto-wrap-field { width: auto !important; flex: 1 1 0%; min-width: 0; word-break: break-word; overflow-wrap: anywhere; white-space: pre-wrap; }
@@ -64,7 +65,19 @@
         body.layout-mobile #editor-view.mobile-preview-active #document-area { display: block !important; width: 794px !important; max-width: 794px !important; transform-origin: top left; margin: 0 !important; }
         body.layout-desktop #document-area { display: block !important; transform: none !important; margin: 0 auto !important; }
         #document-area input::placeholder, #document-area textarea::placeholder { color: transparent !important; opacity: 0 !important; }
-        #sow-text, #mg-scope-text, #client-scope-text, #notes-terms { font-weight: 400; color: #1e293b; line-height: 1.5; }
+        #sow-text, #mg-scope-text, #client-scope-text, #notes-terms { font-weight: 400; color: #1c1c1e; line-height: 1.48; }
+        #document-area td, #document-area input, #document-area textarea, #document-area [contenteditable="true"],
+        .pdf-export-root td, .pdf-export-root input, .pdf-export-root textarea { color: #1c1c1e; }
+        #document-area .item-name, #document-area .item-desc, #document-area #bill-to-address, #document-area #ship-to-address,
+        #document-area #bill-contact-name, #document-area #bill-contact-phone, #document-area #amount-in-words,
+        #document-area #fy-prefix, #document-area #doc-seq-num, #document-area #quote-footer-table td,
+        .pdf-export-root .item-name, .pdf-export-root .item-desc, .pdf-export-root #bill-to-address, .pdf-export-root #ship-to-address,
+        .pdf-export-root #amount-in-words, .pdf-export-root #fy-prefix { color: #1c1c1e !important; }
+        #document-area .navy-label, .pdf-export-root .navy-label { color: var(--erp-orange) !important; }
+        #document-area .text-orange-600, .pdf-export-root .text-orange-600 { color: #ea580c !important; }
+        #document-area .text-blue-700, .pdf-export-root .text-blue-700 { color: #1d4ed8 !important; }
+        #document-area .text-green-700, .pdf-export-root .text-green-700, #document-area .item-discount-value, #document-area .item-discount-print, #overall-discount-row td { color: #15803d !important; }
+        #sow-text strong, #sow-text b, #mg-scope-text strong, #mg-scope-text b, #client-scope-text strong, #client-scope-text b, #notes-terms strong, #notes-terms b { font-weight: 700; color: #111111; }
         #sow-text li, #mg-scope-text li, #client-scope-text li, #notes-terms li { margin-bottom: 3px; line-height: 1.5; }
         #sow-text li:last-child, #mg-scope-text li:last-child, #client-scope-text li:last-child, #notes-terms li:last-child { margin-bottom: 0; }
         
@@ -170,8 +183,11 @@
             .item-discount-print { display: inline !important; }
             .no-print-discount { display: none !important; }
             .erp-table th, .navy-label, .bg-gray-50, .bg-gray-200 { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            #document-area, #document-area td, #document-area input, #document-area textarea, #document-area [contenteditable="true"] { color: #1c1c1e !important; }
             .erp-table th { color: #1e40af !important; }
-            .navy-label { color: #ea580c !important; }
+            .navy-label, #document-area .text-orange-600 { color: #ea580c !important; }
+            #document-area .text-blue-700 { color: #1d4ed8 !important; }
+            #document-area .text-green-700, #overall-discount-row td, .item-discount-print { color: #15803d !important; }
             .editable-input, [contenteditable="true"] { border: none !important; background: transparent !important; }
             input[type="date"]::-webkit-calendar-picker-indicator { display: none; }
             [contenteditable="true"]:empty:before { display: none; }
@@ -387,8 +403,11 @@
                     <button onclick="convertCurrentEditorToPI()" class="bg-emerald-50 text-emerald-800 border border-emerald-300 px-3 py-1.5 rounded-md text-xs font-black hover:bg-emerald-100 transition flex items-center gap-1.5 shadow-sm" title="1-Click Convert this Quotation into a fresh editable Proforma Invoice">
                         <i class="fa-solid fa-file-invoice-dollar text-emerald-600"></i> Create PI
                     </button>
-                    <button onclick="openWhatsAppModal()" class="bg-emerald-600 text-white border border-emerald-700 px-3 py-1.5 rounded-md text-xs font-bold hover:bg-emerald-700 transition flex items-center gap-1.5 shadow-sm" title="Share Quote via WhatsApp (Client / Self + HD PNG)">
+                    <button onclick="openWhatsAppModal()" class="bg-emerald-600 text-white border border-emerald-700 px-3 py-1.5 rounded-md text-xs font-bold hover:bg-emerald-700 transition flex items-center gap-1.5 shadow-sm" title="Share Quote via WhatsApp (Client / Self + Ultra-HD PNG)">
                         <i class="fa-brands fa-whatsapp text-sm"></i> WhatsApp
+                    </button>
+                    <button onclick="openEmailModal()" class="bg-indigo-600 text-white border border-indigo-700 px-3 py-1.5 rounded-md text-xs font-bold hover:bg-indigo-700 transition flex items-center gap-1.5 shadow-sm" title="Send Quote via Gmail, Zoho Mail, or Default Email App">
+                        <i class="fa-solid fa-envelope text-xs"></i> Email
                     </button>
                     <button onclick="window.print()" class="bg-blue-50 text-blue-700 border border-blue-200 px-3 py-1.5 rounded-md text-xs font-black uppercase tracking-wider hover:bg-blue-100 transition flex items-center gap-1.5 shadow-sm" title="Print quotation on A4 paper">
                         <i class="fa-solid fa-print"></i> Print / PDF
@@ -475,16 +494,19 @@
                 </div>
 
                 <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3.5 space-y-3">
-                    <div class="border-b border-slate-100 pb-2 text-xs font-black uppercase tracking-wider text-blue-800"><i class="fa-solid fa-calculator text-orange-500 mr-1.5"></i>Discount, GST &amp; Total</div>
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <div>
-                            <label class="mobile-label">Tax Type</label>
-                            <select id="mob-tax-type" class="mobile-input" onchange="document.getElementById('tax-type').value=this.value; calculate(); syncMobileTotals();">
-                                <option value="intra">CGST/SGST (18%)</option>
-                                <option value="inter">IGST (18%)</option>
-                                <option value="none">No Tax (0%)</option>
-                            </select>
-                        </div>
+                    <div class="border-b border-slate-100 pb-2 text-xs font-black uppercase tracking-wider text-blue-800"><i class="fa-solid fa-calculator text-orange-500 mr-1.5"></i>GST, Optional Discount &amp; Total</div>
+                    <div>
+                        <label class="mobile-label">Tax Type</label>
+                        <select id="mob-tax-type" class="mobile-input" onchange="document.getElementById('tax-type').value=this.value; calculate(); syncMobileTotals();">
+                            <option value="intra">CGST/SGST (18%)</option>
+                            <option value="inter">IGST (18%)</option>
+                            <option value="none">No Tax (0%)</option>
+                        </select>
+                    </div>
+                    <label class="flex items-center gap-2 text-xs font-black text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 cursor-pointer">
+                        <input type="checkbox" id="mob-enable-discount-toggle" class="w-4 h-4 accent-emerald-600" onchange="toggleDiscountFeature(this.checked)"> Apply Discount (Optional)
+                    </label>
+                    <div id="mob-discount-controls" class="hidden space-y-2.5 pt-1">
                         <div>
                             <label class="mobile-label">Apply Discount To</label>
                             <select id="mob-disc-apply-to" class="mobile-input" onchange="onMobileDiscountApplyChange(this.value)">
@@ -492,16 +514,16 @@
                                 <option value="line">Line-Item Level</option>
                             </select>
                         </div>
-                    </div>
-                    <div id="mob-overall-disc-wrap">
-                        <label class="mobile-label">Overall Discount</label>
-                        <div class="flex gap-1.5">
-                            <select id="mob-disc-mode" class="mobile-input w-20 px-2" onchange="document.getElementById('discount-apply-to').value='total'; document.getElementById('discount-mode').value=this.value; calculate(); syncMobileTotals();"><option value="percent">%</option><option value="amount">₹</option></select>
-                            <input type="number" id="mob-disc-val" min="0" step="0.01" class="mobile-input" placeholder="0" oninput="document.getElementById('discount-apply-to').value='total'; document.getElementById('discount-value').value=this.value; calculate(); syncMobileTotals();">
+                        <div id="mob-overall-disc-wrap">
+                            <label class="mobile-label">Overall Discount</label>
+                            <div class="flex gap-1.5">
+                                <select id="mob-disc-mode" class="mobile-input w-20 px-2" onchange="document.getElementById('discount-apply-to').value='total'; document.getElementById('discount-mode').value=this.value; calculate(); syncMobileTotals();"><option value="percent">%</option><option value="amount">₹</option></select>
+                                <input type="number" id="mob-disc-val" min="0" step="0.01" autocomplete="off" class="mobile-input" placeholder="0" oninput="document.getElementById('discount-apply-to').value='total'; document.getElementById('discount-value').value=this.value; calculate(); syncMobileTotals();">
+                            </div>
                         </div>
-                    </div>
-                    <div id="mob-line-disc-hint" class="hidden bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg px-3 py-2 text-[11px] font-bold">
-                        <i class="fa-solid fa-tags mr-1 text-emerald-600"></i>Line-item discount mode active — enter % or ₹ discount inside each item card above.
+                        <div id="mob-line-disc-hint" class="hidden bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg px-3 py-2 text-[11px] font-bold">
+                            <i class="fa-solid fa-tags mr-1 text-emerald-600"></i>Line-item discount mode active — enter % or ₹ discount inside each item card above.
+                        </div>
                     </div>
                     <div class="bg-slate-900 text-white rounded-xl p-3 flex items-center justify-between">
                         <div>
@@ -521,10 +543,11 @@
             </div>
 
             <!-- MOBILE STICKY BOTTOM ACTION BAR -->
-            <div class="no-print mobile-only-flex fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 px-2.5 py-2 items-center gap-2 shadow-[0_-4px_12px_rgba(0,0,0,0.08)]">
-                <button onclick="openWhatsAppModal()" class="flex-1 bg-emerald-600 text-white py-2.5 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition"><i class="fa-brands fa-whatsapp text-sm"></i> WhatsApp</button>
-                <button onclick="window.print()" class="px-3.5 bg-blue-600 text-white py-2.5 rounded-xl text-xs font-black flex items-center justify-center gap-1 shadow-sm active:scale-95 transition"><i class="fa-solid fa-print"></i> Print</button>
-                <button onclick="saveQuoteToCloud()" class="flex-1 bg-orange-600 text-white py-2.5 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition"><i class="fa-solid fa-cloud-arrow-up"></i> Save</button>
+            <div class="no-print mobile-only-flex fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 px-2 py-2 items-center gap-1.5 shadow-[0_-4px_12px_rgba(0,0,0,0.08)]">
+                <button onclick="openWhatsAppModal()" class="flex-1 bg-emerald-600 text-white py-2.5 rounded-xl text-[11px] font-black flex items-center justify-center gap-1 shadow-sm active:scale-95 transition"><i class="fa-brands fa-whatsapp text-sm"></i> WA</button>
+                <button onclick="openEmailModal()" class="flex-1 bg-indigo-600 text-white py-2.5 rounded-xl text-[11px] font-black flex items-center justify-center gap-1 shadow-sm active:scale-95 transition"><i class="fa-solid fa-envelope text-xs"></i> Email</button>
+                <button onclick="window.print()" class="px-3 bg-blue-600 text-white py-2.5 rounded-xl text-[11px] font-black flex items-center justify-center gap-1 shadow-sm active:scale-95 transition"><i class="fa-solid fa-print"></i> Print</button>
+                <button onclick="saveQuoteToCloud()" class="flex-1 bg-orange-600 text-white py-2.5 rounded-xl text-[11px] font-black flex items-center justify-center gap-1 shadow-sm active:scale-95 transition"><i class="fa-solid fa-cloud-arrow-up"></i> Save</button>
             </div>
 
             <!-- The Template -->
@@ -666,12 +689,19 @@
                     <div class="w-[45%] p-0">
                         <table class="w-full h-full text-right" style="border-collapse: collapse;">
                             <tr>
-                                <td class="p-1.5 border-b border-black font-semibold text-xs outline-none" id="basic-value-label">BASIC VALUE:</td>
+                                <td class="p-1.5 border-b border-black font-semibold text-xs outline-none">
+                                    <div class="flex items-center justify-between gap-1.5">
+                                        <label class="no-print inline-flex items-center gap-1 text-[9.5px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-1.5 py-0.5 rounded cursor-pointer select-none whitespace-nowrap normal-case" title="Check to apply optional discount">
+                                            <input type="checkbox" id="enable-discount-toggle" class="w-3 h-3 accent-emerald-600 cursor-pointer" onchange="toggleDiscountFeature(this.checked)"> Discount
+                                        </label>
+                                        <span id="basic-value-label" class="ml-auto">BASIC VALUE:</span>
+                                    </div>
+                                </td>
                                 <td class="p-1.5 border-b border-l border-black font-bold w-[105px] text-xs" id="basic-amount">0.00</td>
                             </tr>
-                            <tr id="discount-apply-to-row" class="no-print"><td class="p-1.5 border-b border-black font-semibold text-xs">DISCOUNT APPLIES TO:</td><td class="p-1.5 border-b border-l border-black text-xs"><select id="discount-apply-to" class="w-full text-[9px] border border-gray-300 rounded px-1" onchange="syncDiscountModeUI(); calculate(); triggerDraftAutoSave()" aria-label="Choose discount application"><option value="total">Quote total</option><option value="line">Each line item</option></select></td></tr>
-                            <tr id="overall-discount-row"><td class="p-1.5 border-b border-black font-semibold text-xs"><div class="flex justify-end gap-2 items-center"><span id="discount-label-print">DISCOUNT</span><select id="discount-mode" class="no-print text-[9px] border border-gray-300 rounded px-1" onchange="calculate(); triggerDraftAutoSave()" aria-label="Overall discount type"><option value="percent">%</option><option value="amount">₹</option></select><input id="discount-value" type="number" min="0" step="0.01" value="0" class="no-print w-16 text-right border border-gray-300 rounded px-1" aria-label="Overall discount value" oninput="calculate(); triggerDraftAutoSave()"></div></td><td class="p-1.5 border-b border-l border-black font-bold text-xs text-green-700" id="discount-amt">0.00</td></tr>
-                            <tr id="taxable-value-row"><td class="p-1.5 border-b border-black font-semibold text-xs">TAXABLE VALUE:</td><td class="p-1.5 border-b border-l border-black font-bold text-xs" id="taxable-amount">0.00</td></tr>
+                            <tr id="discount-apply-to-row" class="no-print hidden"><td class="p-1.5 border-b border-black font-semibold text-xs">DISCOUNT APPLIES TO:</td><td class="p-1.5 border-b border-l border-black text-xs"><select id="discount-apply-to" class="w-full text-[9px] border border-gray-300 rounded px-1" onchange="syncDiscountModeUI(); calculate(); triggerDraftAutoSave()" aria-label="Choose discount application"><option value="total">Quote total</option><option value="line">Each line item</option></select></td></tr>
+                            <tr id="overall-discount-row" class="hidden"><td class="p-1.5 border-b border-black font-semibold text-xs"><div class="flex justify-end gap-2 items-center"><span id="discount-label-print">DISCOUNT</span><select id="discount-mode" class="no-print text-[9px] border border-gray-300 rounded px-1" onchange="calculate(); triggerDraftAutoSave()" aria-label="Overall discount type"><option value="percent">%</option><option value="amount">₹</option></select><input id="discount-value" type="number" min="0" step="0.01" value="0" autocomplete="off" class="no-print w-16 text-right border border-gray-300 rounded px-1" aria-label="Overall discount value" oninput="calculate(); triggerDraftAutoSave()"></div></td><td class="p-1.5 border-b border-l border-black font-bold text-xs text-green-700" id="discount-amt">0.00</td></tr>
+                            <tr id="taxable-value-row" class="hidden"><td class="p-1.5 border-b border-black font-semibold text-xs">TAXABLE VALUE:</td><td class="p-1.5 border-b border-l border-black font-bold text-xs" id="taxable-amount">0.00</td></tr>
                             <tr id="cgst-row">
                                         <td class="p-1.5 border-b border-black font-semibold text-xs outline-none"><div class="flex justify-end gap-2 items-center"><select id="tax-type" class="no-print text-[9px] border border-gray-300 rounded outline-none font-bold" onchange="calculate()"><option value="intra">CGST/SGST (18%)</option><option value="inter">IGST (18%)</option><option value="none">No Tax (0%)</option></select><span id="tax-label-print">CGST (9%):</span></div></td>
                                         <td class="p-1.5 border-b border-l border-black font-bold text-xs" id="tax-amt">0.00</td>
@@ -692,7 +722,7 @@
                         <tr><th class="text-left"><div class="outline-none" contenteditable="true">SCOPE OF WORK (SOW)</div></th></tr>
                         <tr>
                             <td class="p-3">
-                                <div contenteditable="true" id="sow-text" class="outline-none min-h-[30px] whitespace-pre-wrap normal-case text-xs font-normal text-slate-800"><ul class="list-disc pl-4 m-0"><li>Installation, Testing and Commissioning as per standard procedures.</li></ul></div>
+                                <div contenteditable="true" id="sow-text" class="outline-none min-h-[30px] normal-case text-xs font-normal text-[#1c1c1e]"><ul class="list-disc pl-4 m-0 space-y-0.5"><li><strong>Execution:</strong> Installation, testing, and commissioning as per standard procedures.</li></ul></div>
                             </td>
                         </tr>
                     </table>
@@ -705,7 +735,7 @@
                             <tr><th class="text-left"><div class="outline-none" contenteditable="true">MG SCOPE (SUPPLY & SERVICES)</div></th></tr>
                             <tr>
                                 <td class="p-3 h-24 align-top">
-                                    <div contenteditable="true" id="mg-scope-text" class="outline-none min-h-[60px] normal-case text-xs font-normal text-slate-800"><ul class="list-disc pl-4 m-0"><li>Supply of materials as per BOQ.</li><li>Tools and tackles required for execution.</li></ul></div>
+                                    <div contenteditable="true" id="mg-scope-text" class="outline-none min-h-[60px] normal-case text-xs font-normal text-[#1c1c1e]"><ul class="list-disc pl-4 m-0 space-y-0.5"><li><strong>Supply:</strong> Materials and consumables as per BOQ.</li><li><strong>Tools &amp; Manpower:</strong> Skilled team with PPE, standard tools, and test kits.</li></ul></div>
                                 </td>
                             </tr>
                         </table>
@@ -716,7 +746,7 @@
                             <tr><th class="text-left"><div class="outline-none" contenteditable="true">CLIENT SCOPE</div></th></tr>
                             <tr>
                                 <td class="p-3 h-24 align-top">
-                                    <div contenteditable="true" id="client-scope-text" class="outline-none min-h-[60px] normal-case text-xs font-normal text-slate-800"><ul class="list-disc pl-4 m-0"><li>Safe storage space for materials.</li><li>Free power and water supply at site.</li></ul></div>
+                                    <div contenteditable="true" id="client-scope-text" class="outline-none min-h-[60px] normal-case text-xs font-normal text-[#1c1c1e]"><ul class="list-disc pl-4 m-0 space-y-0.5"><li><strong>Site Access &amp; Safety:</strong> Work permits, shutdown, LOTO isolation, and earthing.</li><li><strong>Utilities &amp; Storage:</strong> Power/water supply and covered storage near work area.</li></ul></div>
                                 </td>
                             </tr>
                         </table>
@@ -727,8 +757,8 @@
                     <tr><th class="text-left p-1.5 font-bold uppercase"><div class="outline-none" contenteditable="true">NOTES & TERMS</div></th></tr>
                     <tr>
                         <td class="p-3 align-top h-auto">
-                            <div contenteditable="true" id="notes-terms" class="h-full w-full outline-none normal-case text-xs min-h-[40px] font-normal text-slate-800">
-                                <ul class="list-disc pl-4 m-0 space-y-1 font-normal text-slate-800" id="terms-list-ul">
+                            <div contenteditable="true" id="notes-terms" class="h-full w-full outline-none normal-case text-xs min-h-[40px] font-normal text-[#1c1c1e]">
+                                <ul class="list-disc pl-4 m-0 space-y-1 font-normal text-[#1c1c1e]" id="terms-list-ul">
                                     <li class="pl-1"><strong>Prices:</strong> Ex-Works / FOR Site</li>
                                     <li class="pl-1"><strong>Taxes:</strong> GST Extra as applicable at the time of invoicing.</li>
                                     <li class="pl-1"><strong>Payment Terms:</strong> 100% advance along with confirmed PO.</li>
@@ -1071,6 +1101,63 @@
         </div>
     </div>
 
+    <!-- ==================== SMART EMAIL SHARE MODAL ==================== -->
+    <div id="email-modal" class="fixed inset-0 bg-slate-900/80 hidden z-[159] flex items-center justify-center opacity-0 transition-opacity modal-backdrop">
+        <div class="bg-white rounded-xl shadow-2xl max-w-lg w-full mx-4 flex flex-col transform scale-95 transition-transform duration-200 overflow-hidden" id="email-modal-card">
+            <div class="p-4 bg-indigo-700 text-white flex justify-between items-center">
+                <div>
+                    <h3 class="font-black text-base flex items-center gap-2"><i class="fa-solid fa-envelope text-lg"></i> Direct Email Quotation Draft</h3>
+                    <p id="em-pdf-filename-preview" class="text-[10px] text-indigo-100 font-bold mt-0.5">Choose Gmail, Zoho Mail, or your Default Email App</p>
+                </div>
+                <button onclick="closeEmailModal()" class="text-indigo-200 hover:text-white transition"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-4 space-y-3 max-h-[78vh] overflow-y-auto">
+                <div class="bg-indigo-50 border border-indigo-200 rounded-lg p-2.5 flex items-center justify-between gap-2">
+                    <div class="text-[10.5px] font-bold text-indigo-900 leading-snug">
+                        <i class="fa-solid fa-file-pdf text-red-600 mr-1"></i>Save the formal Vector PDF first to attach it in your email draft.
+                    </div>
+                    <button type="button" onclick="saveNamedVectorPDFFromEmail()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1.5 rounded-md text-[10px] font-black transition whitespace-nowrap shrink-0 shadow-sm"><i class="fa-solid fa-print mr-1"></i>Save / Print PDF</button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div>
+                        <label class="text-[10px] font-black uppercase tracking-wider text-slate-500 block mb-0.5">To (Client Email)</label>
+                        <input type="email" id="em-to" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:border-indigo-500 outline-none" placeholder="client@company.com">
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-black uppercase tracking-wider text-slate-500 block mb-0.5">CC (Optional)</label>
+                        <input type="text" id="em-cc" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:border-indigo-500 outline-none" placeholder="optional@company.com">
+                    </div>
+                </div>
+                <div>
+                    <label class="text-[10px] font-black uppercase tracking-wider text-slate-500 block mb-0.5">Subject</label>
+                    <input type="text" id="em-subject" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:border-indigo-500 outline-none">
+                </div>
+                <div>
+                    <div class="flex justify-between items-center mb-0.5">
+                        <label class="text-[10px] font-black uppercase tracking-wider text-slate-500">Email Pre-Text Draft</label>
+                        <button type="button" onclick="copyEmailDraftOnly()" class="text-[10px] font-bold text-indigo-600 hover:underline"><i class="fa-regular fa-copy mr-0.5"></i>Copy Subject &amp; Body</button>
+                    </div>
+                    <textarea id="em-body" rows="7" class="w-full border border-slate-300 rounded-lg p-2 text-[11px] font-medium text-slate-800 focus:border-indigo-500 outline-none leading-snug"></textarea>
+                </div>
+                <div class="space-y-2 pt-1 border-t border-slate-100">
+                    <div class="text-[10px] font-black uppercase tracking-wider text-slate-500">Choose How to Open Email Draft:</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <button type="button" onclick="launchEmailShare('gmail')" class="bg-red-600 hover:bg-red-700 text-white px-3 py-2.5 rounded-lg text-xs font-black transition flex items-center justify-center gap-1.5 shadow-sm">
+                            <i class="fa-brands fa-google"></i> Gmail (Web)
+                        </button>
+                        <button type="button" onclick="launchEmailShare('zoho')" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2.5 rounded-lg text-xs font-black transition flex items-center justify-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-envelope-open-text"></i> Zoho Mail
+                        </button>
+                        <button type="button" onclick="launchEmailShare('default')" class="bg-slate-800 hover:bg-slate-900 text-white px-3 py-2.5 rounded-lg text-xs font-black transition flex items-center justify-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-paper-plane"></i> Default App
+                        </button>
+                    </div>
+                    <p class="text-[9.5px] text-slate-500 font-semibold leading-tight">Tip: On desktop, Gmail &amp; Zoho open directly in Chrome with pre-filled draft; Default App opens your installed mail client (or Gmail/Zoho app on phone).</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- ==================== MOBILE LONG-PRESS ACTION SHEET ==================== -->
     <div id="mobile-quote-action-sheet" onclick="if(event.target===this) closeMobileActionSheet()" class="fixed inset-0 bg-slate-900/70 hidden z-[165] flex items-end sm:items-center justify-center opacity-0 transition-opacity modal-backdrop">
         <div id="mobile-quote-action-card" class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden transform translate-y-6 transition-transform duration-200">
@@ -1092,6 +1179,7 @@
                     <button onclick="runMobileSheetAction('convert_pi')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black transition shadow-sm"><i class="fa-solid fa-file-invoice-dollar w-4 text-center"></i> 1-Click Convert to Proforma Invoice (PI)</button>
                     <button onclick="runMobileSheetAction('preview')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-black transition"><i class="fa-solid fa-eye w-4 text-center"></i> Preview &amp; Print / PDF</button>
                     <button onclick="runMobileSheetAction('whatsapp')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-black transition"><i class="fa-brands fa-whatsapp w-4 text-center text-sm"></i> Share on WhatsApp (HD PNG)</button>
+                    <button onclick="runMobileSheetAction('email')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-black transition"><i class="fa-solid fa-envelope w-4 text-center text-sm"></i> Send via Email (Gmail / Zoho / App)</button>
                     <button onclick="runMobileSheetAction('duplicate')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-800 text-xs font-black transition"><i class="fa-solid fa-copy w-4 text-center"></i> Duplicate as New Quote</button>
                     <button onclick="runMobileSheetAction('delete')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-black transition"><i class="fa-solid fa-trash w-4 text-center"></i> Delete Quotation</button>
                 </div>
@@ -1211,7 +1299,7 @@
 
         window.saveQuoteToCloud = async function(customId = null, forcedState = null, forcedPayload = null) {
             if(!db || !userId) {
-                if(!customId&&!forcedState&&!document.getElementById('internal_quote_id').value)window.updateDocNumberDisplay();
+                if(!customId&&!forcedState&&!document.getElementById('internal_quote_id').value){window.ensureUniqueNewQuoteSeq();window.updateDocNumberDisplay(true);}
                 const state=forcedState||window.serializeState(); const id=customId||document.getElementById('internal_quote_id').value||('quote_'+Date.now());
                 const normA=String(state.bill_to_address||'').replace(/<br\s*\/?>/gi,'\n').replace(/<\/(div|p|li)>/gi,'\n').replace(/<[^>]+>/g,'');const taA=document.createElement('textarea');taA.innerHTML=normA;const addressLines=taA.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);const clientName=addressLines[0]||'Unknown Client';
                 const clientCity=addressLines.length>1?(addressLines[addressLines.length-1].split(',')[0]||'').trim():'';
@@ -1223,7 +1311,7 @@
                 return;
             }
             
-            if(!customId&&!forcedState&&!document.getElementById('internal_quote_id').value)window.updateDocNumberDisplay();
+            if(!customId&&!forcedState&&!document.getElementById('internal_quote_id').value){window.ensureUniqueNewQuoteSeq();window.updateDocNumberDisplay(true);}
             const btn = window.event ? window.event.currentTarget : null;
             let originalHTML = '';
             if(btn) {
@@ -1610,6 +1698,7 @@
         window.loadQuoteForEdit = function(id) {
             const quote = window.quotesData.find(q => q.id === id);
             if(quote && quote.stateData) {
+                window._manualQuoteSeqEdited = false;
                 document.getElementById('internal_quote_id').value = quote.id;
                 document.getElementById('editor_mode_text').innerHTML = `Editing <span class="text-orange-500">${quote.quoteNo}</span>`;
                 deserializeState(quote.stateData);
@@ -1644,6 +1733,18 @@
         document.getElementById('document-area').addEventListener('input', (e) => {
             if(!e.target.classList.contains('item-qty') && !e.target.classList.contains('item-rate')) { triggerDraftAutoSave(); }
         });
+        ['sow-text', 'mg-scope-text', 'client-scope-text'].forEach(scopeId => {
+            const el = document.getElementById(scopeId);
+            if (!el) return;
+            el.addEventListener('blur', function() {
+                const raw = (this.innerHTML || '').trim();
+                if (!raw) return;
+                if (/&lt;\/?(b|strong)&gt;/i.test(raw) || /\*\*[^*]+\*\*/.test(raw) || (!this.querySelector('ul, ol') && (this.innerText || '').trim())) {
+                    this.innerHTML = formatScopeHTML(this.innerHTML);
+                    triggerDraftAutoSave();
+                }
+            });
+        });
 
         function toggleSection(id, show) {
             const el = document.getElementById(id);
@@ -1656,8 +1757,46 @@
         const QUOTE_SCOPE_SECTIONS={sow:{section:'sow-section',content:'sow-text',title:'Scope of Work'},mg:{section:'mg-scope-section',content:'mg-scope-text',title:'MG Scope'},client:{section:'client-scope-section',content:'client-scope-text',title:'Client Scope'}};
         window.openSectionEditor=function(key){const cfg=QUOTE_SCOPE_SECTIONS[key];if(!cfg)return;activeSectionEditor=cfg;const source=document.getElementById(cfg.content);document.getElementById('section-editor-title').textContent='Edit '+cfg.title;document.getElementById('section-editor-content').innerHTML=safeAIHTML(source.innerHTML);document.getElementById('section-editor-visible').checked=!document.getElementById(cfg.section).classList.contains('hidden');const modal=document.getElementById('section-editor-modal');modal.classList.remove('hidden');setTimeout(()=>modal.classList.remove('opacity-0'),10);};
         window.closeSectionEditor=function(){const modal=document.getElementById('section-editor-modal');modal.classList.add('opacity-0');setTimeout(()=>modal.classList.add('hidden'),200);activeSectionEditor=null;};
-        window.saveSectionEditor=function(){if(!activeSectionEditor)return;document.getElementById(activeSectionEditor.content).innerHTML=sanitizeRichHTML(document.getElementById('section-editor-content').innerHTML);toggleSection(activeSectionEditor.section,document.getElementById('section-editor-visible').checked);triggerDraftAutoSave();window.closeSectionEditor();};
-        function syncDiscountModeUI(){const byLine=document.getElementById('discount-apply-to').value==='line';document.getElementById('overall-discount-row').classList.toggle('hidden',byLine);document.getElementById('taxable-value-row').classList.toggle('hidden',byLine);document.querySelectorAll('.discount-column').forEach(el=>el.classList.toggle('hidden',!byLine));document.getElementById('basic-value-label').innerText=byLine?'BASIC VALUE (NET):':'BASIC VALUE:';document.getElementById('discount-amt').classList.add('text-green-700');}
+        window.saveSectionEditor=function(){if(!activeSectionEditor)return;document.getElementById(activeSectionEditor.content).innerHTML=formatScopeHTML(document.getElementById('section-editor-content').innerHTML);toggleSection(activeSectionEditor.section,document.getElementById('section-editor-visible').checked);triggerDraftAutoSave();window.closeSectionEditor();};
+        window.toggleDiscountFeature = function(enabled, skipCalc = false) {
+            const isOn = !!enabled;
+            const dChk = document.getElementById('enable-discount-toggle');
+            const mChk = document.getElementById('mob-enable-discount-toggle');
+            if (dChk) dChk.checked = isOn;
+            if (mChk) mChk.checked = isOn;
+            if (!isOn) {
+                const dv = document.getElementById('discount-value'); if (dv) dv.value = '0';
+                const mdv = document.getElementById('mob-disc-val'); if (mdv) mdv.value = '0';
+                const da = document.getElementById('discount-apply-to'); if (da) da.value = 'total';
+                const mda = document.getElementById('mob-disc-apply-to'); if (mda) mda.value = 'total';
+                document.querySelectorAll('#items-body .item-discount-value').forEach(el => { el.value = '0'; });
+            }
+            syncDiscountModeUI();
+            if (!skipCalc) {
+                calculate();
+                if (typeof renderMobileQuoteItems === 'function') renderMobileQuoteItems();
+                triggerDraftAutoSave();
+            }
+        };
+        function syncDiscountModeUI(){
+            const enabled = !!document.getElementById('enable-discount-toggle')?.checked;
+            const byLine = enabled && document.getElementById('discount-apply-to').value === 'line';
+            const applyRow = document.getElementById('discount-apply-to-row');
+            const overallRow = document.getElementById('overall-discount-row');
+            const taxableRow = document.getElementById('taxable-value-row');
+            const mobCtrl = document.getElementById('mob-discount-controls');
+            if (applyRow) applyRow.classList.toggle('hidden', !enabled);
+            if (overallRow) overallRow.classList.toggle('hidden', !enabled || byLine);
+            if (taxableRow) taxableRow.classList.toggle('hidden', !enabled || byLine);
+            if (mobCtrl) mobCtrl.classList.toggle('hidden', !enabled);
+            document.querySelectorAll('.discount-column').forEach(el => el.classList.toggle('hidden', !byLine));
+            const bvl = document.getElementById('basic-value-label');
+            if (bvl) bvl.innerText = byLine ? 'BASIC VALUE (NET):' : 'BASIC VALUE:';
+            const da = document.getElementById('discount-amt');
+            if (da) da.classList.add('text-green-700');
+            const ow = document.getElementById('mob-overall-disc-wrap'); if (ow) ow.classList.toggle('hidden', !enabled || byLine);
+            const lh = document.getElementById('mob-line-disc-hint'); if (lh) lh.classList.toggle('hidden', !enabled || !byLine);
+        }
 
         function saveAsHTMLOffline() {
             document.querySelectorAll('input, textarea').forEach(input => {
@@ -1792,22 +1931,67 @@
             return wordStr + " ONLY";
         }
         
+        function parseDatePartsSafe(dateString) {
+            const s = String(dateString || '').trim();
+            const m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+            if (m) {
+                const year = parseInt(m[1], 10), month = parseInt(m[2], 10), day = parseInt(m[3], 10);
+                if (year >= 2000 && month >= 1 && month <= 12 && day >= 1 && day <= 31) return { year, month, day };
+            }
+            const d = s ? new Date(s) : new Date();
+            if (!isNaN(d.getTime())) return { year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate() };
+            const now = new Date();
+            return { year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() };
+        }
         function getFinancialYearPrefix(dateString) {
             if (!dateString) return "";
-            const d = new Date(dateString);
-            const year = d.getFullYear(); const month = d.getMonth() + 1;
-            let startYear = (month >= 4) ? year : year - 1; let endYear = startYear + 1;
+            const { year, month } = parseDatePartsSafe(dateString);
+            let startYear = (month >= 4) ? year : year - 1;
+            let endYear = startYear + 1;
             return String(startYear).slice(-2) + String(endYear).slice(-2);
         }
-        
         function quotePrefixForDate(dateString) {
-            if(!dateString)return '';const date=new Date(dateString);return 'Quote-'+getFinancialYearPrefix(dateString)+'-'+String(date.getMonth()+1).padStart(2,'0')+'/';
+            if (!dateString) return '';
+            const { month } = parseDatePartsSafe(dateString);
+            return 'Quote-' + getFinancialYearPrefix(dateString) + '-' + String(month).padStart(2, '0') + '/';
         }
         function nextDirectoryQuoteSequence(dateString) {
-            const prefix=quotePrefixForDate(dateString);let highest=0;
-            (window.quotesData||[]).forEach(q=>{const no=String(q.quoteNo||'').trim();if(no.toLowerCase().indexOf(prefix.toLowerCase())!==0)return;const suffix=no.slice(prefix.length);if(/^\d+$/.test(suffix))highest=Math.max(highest,parseInt(suffix,10)||0);});
-            return String(highest+1).padStart(3,'0');
+            const prefix = quotePrefixForDate(dateString);
+            if (!prefix) return '001';
+            const normPrefix = prefix.replace(/\s+/g, '').toLowerCase();
+            let highest = 0;
+            (window.quotesData || []).forEach(q => {
+                const no = String(q.quoteNo || '').replace(/\s+/g, '');
+                if (no.toLowerCase().startsWith(normPrefix)) {
+                    const suffix = no.slice(normPrefix.length);
+                    const m = suffix.match(/^(\d+)/);
+                    if (m) highest = Math.max(highest, parseInt(m[1], 10) || 0);
+                } else if (q.date && quotePrefixForDate(q.date).toLowerCase() === normPrefix && q.stateData && q.stateData.doc_seq_num) {
+                    const m = String(q.stateData.doc_seq_num).trim().match(/^(\d+)/);
+                    if (m) highest = Math.max(highest, parseInt(m[1], 10) || 0);
+                }
+            });
+            return String(highest + 1).padStart(3, '0');
         }
+        window.ensureUniqueNewQuoteSeq = function() {
+            const dateStr = document.getElementById('doc-date')?.value || new Date().toISOString().split('T')[0];
+            if (!dateStr) return;
+            const prefix = quotePrefixForDate(dateStr);
+            const seqEl = document.getElementById('doc-seq-num');
+            if (!seqEl) return;
+            let rawSeq = (seqEl.value || '').trim();
+            if (!rawSeq || /^nan$/i.test(rawSeq)) {
+                seqEl.value = nextDirectoryQuoteSequence(dateStr);
+                return;
+            }
+            if (!window._manualQuoteSeqEdited) {
+                const candidate = (prefix + (/^\d+$/.test(rawSeq) ? rawSeq.padStart(3, '0') : rawSeq)).replace(/\s+/g, '').toLowerCase();
+                const exists = (window.quotesData || []).some(q => String(q.quoteNo || '').replace(/\s+/g, '').toLowerCase() === candidate);
+                if (exists) {
+                    seqEl.value = nextDirectoryQuoteSequence(dateStr);
+                }
+            }
+        };
         window._manualQuoteSeqEdited = false;
         window.autoGrowField = function(el) {
             if (!el) return;
@@ -1815,12 +1999,14 @@
             el.style.height = Math.max(20, el.scrollHeight) + 'px';
         };
         function updateDocNumberDisplay(preserveManualSeq = false) {
-            const dateStr = document.getElementById('doc-date').value;
-            if(dateStr) {
-                if(!preserveManualSeq && !window._manualQuoteSeqEdited && !document.getElementById('internal_quote_id').value) {
+            const dateEl = document.getElementById('doc-date');
+            const dateStr = (dateEl && dateEl.value) ? dateEl.value : new Date().toISOString().split('T')[0];
+            if (dateStr) {
+                if (!preserveManualSeq && !window._manualQuoteSeqEdited && !document.getElementById('internal_quote_id').value) {
                     document.getElementById('doc-seq-num').value = nextDirectoryQuoteSequence(dateStr);
                 }
-                const rawSeq = (document.getElementById('doc-seq-num').value || '001').trim();
+                let rawSeq = (document.getElementById('doc-seq-num').value || '').trim();
+                if (!rawSeq || /^nan$/i.test(rawSeq)) rawSeq = nextDirectoryQuoteSequence(dateStr);
                 const seqStr = /^\d+$/.test(rawSeq) ? rawSeq.padStart(3, '0') : rawSeq;
                 const prefix = quotePrefixForDate(dateStr);
                 document.getElementById('fy-prefix').innerText = prefix;
@@ -1851,16 +2037,46 @@
         }
 
         window.calculate = function() {
-            const applyTo=document.getElementById('discount-apply-to').value;const lineMode=applyTo==='line';let basic=0;let totalLineDiscount=0;
-            document.querySelectorAll('#items-body tr').forEach(tr=>{const qty=parseFloat(tr.querySelector('.item-qty').value)||0,rate=parseFloat(tr.querySelector('.item-rate').value)||0;const gross=qty*rate,mode=tr.querySelector('.item-discount-mode').value,value=Math.max(0,parseFloat(tr.querySelector('.item-discount-value').value)||0);const itemDiscount=lineMode?Math.min(gross,mode==='amount'?value:gross*Math.min(100,value)/100):0;totalLineDiscount+=itemDiscount;const netLine=gross-itemDiscount;tr.querySelector('.item-total').innerText=formatCurrency(netLine);tr.querySelector('.item-discount-print').innerText=formatCurrency(itemDiscount);basic+=lineMode?netLine:gross;});
-            const mode=document.getElementById('discount-mode').value;const entered=Math.max(0,parseFloat(document.getElementById('discount-value').value)||0);const overallDiscount=!lineMode?Math.min(basic,mode==='amount'?entered:basic*Math.min(100,entered)/100):0;const taxable=Math.max(0,basic-overallDiscount);
-            const type=document.getElementById('tax-type').value,tax=type==='none'?0:taxable*0.18,intra=type==='intra';
-            document.getElementById('discount-label-print').innerText=mode==='amount'?'DISCOUNT (₹'+formatCurrency(overallDiscount)+')':'DISCOUNT ('+Number(Math.min(100,entered).toFixed(2))+'%):';document.getElementById('discount-amt').innerText=formatCurrency(overallDiscount);document.getElementById('taxable-amount').innerText=formatCurrency(taxable);
-            document.getElementById('overall-discount-row').classList.toggle('no-print-discount', overallDiscount <= 0);
-            document.getElementById('taxable-value-row').classList.toggle('no-print-discount', overallDiscount <= 0);
+            const discEnabled = !!document.getElementById('enable-discount-toggle')?.checked;
+            const applyTo = document.getElementById('discount-apply-to').value;
+            const lineMode = discEnabled && applyTo === 'line';
+            let basic = 0; let totalLineDiscount = 0;
+            document.querySelectorAll('#items-body tr').forEach(tr => {
+                const qty = parseFloat(tr.querySelector('.item-qty').value) || 0;
+                const rate = parseFloat(tr.querySelector('.item-rate').value) || 0;
+                const gross = qty * rate;
+                const mode = tr.querySelector('.item-discount-mode').value;
+                const value = Math.max(0, parseFloat(tr.querySelector('.item-discount-value').value) || 0);
+                const itemDiscount = lineMode ? Math.min(gross, mode === 'amount' ? value : gross * Math.min(100, value) / 100) : 0;
+                totalLineDiscount += itemDiscount;
+                const netLine = gross - itemDiscount;
+                tr.querySelector('.item-total').innerText = formatCurrency(netLine);
+                tr.querySelector('.item-discount-print').innerText = formatCurrency(itemDiscount);
+                basic += lineMode ? netLine : gross;
+            });
+            const mode = document.getElementById('discount-mode').value;
+            const entered = discEnabled ? Math.max(0, parseFloat(document.getElementById('discount-value').value) || 0) : 0;
+            const overallDiscount = (discEnabled && !lineMode) ? Math.min(basic, mode === 'amount' ? entered : basic * Math.min(100, entered) / 100) : 0;
+            const taxable = Math.max(0, basic - overallDiscount);
+            const type = document.getElementById('tax-type').value, tax = type === 'none' ? 0 : taxable * 0.18, intra = type === 'intra';
+            document.getElementById('discount-label-print').innerText = mode === 'amount' ? 'DISCOUNT (₹' + formatCurrency(overallDiscount) + ')' : 'DISCOUNT (' + Number(Math.min(100, entered).toFixed(2)) + '%):';
+            document.getElementById('discount-amt').innerText = formatCurrency(overallDiscount);
+            document.getElementById('taxable-amount').innerText = formatCurrency(taxable);
+            document.getElementById('overall-discount-row').classList.toggle('no-print-discount', !discEnabled || overallDiscount <= 0);
+            document.getElementById('taxable-value-row').classList.toggle('no-print-discount', !discEnabled || overallDiscount <= 0);
             document.querySelectorAll('.discount-column').forEach(el => el.classList.toggle('no-print-discount', !lineMode || totalLineDiscount <= 0));
-            document.getElementById('cgst-row').classList.toggle('hidden',type==='inter');document.getElementById('sgst-row').classList.toggle('hidden',!intra);document.getElementById('igst-row').classList.toggle('hidden',type!=='inter');document.getElementById('tax-label-print').innerText=intra?'CGST (9%):':'TAX (0%):';document.getElementById('basic-amount').innerText=formatCurrency(basic);document.getElementById('tax-amt').innerText=formatCurrency(intra?taxable*0.09:0);document.getElementById('sgst-amt').innerText=formatCurrency(intra?taxable*0.09:0);document.getElementById('igst-amt').innerText=formatCurrency(type==='inter'?tax:0);
-            document.getElementById('grand-total').innerText='₹ '+formatCurrency(taxable+tax);document.getElementById('amount-in-words').innerText=numberToWords(taxable+tax);window.generateQRCode(formatCurrency(taxable+tax));syncDiscountModeUI();
+            document.getElementById('cgst-row').classList.toggle('hidden', type === 'inter');
+            document.getElementById('sgst-row').classList.toggle('hidden', !intra);
+            document.getElementById('igst-row').classList.toggle('hidden', type !== 'inter');
+            document.getElementById('tax-label-print').innerText = intra ? 'CGST (9%):' : 'TAX (0%):';
+            document.getElementById('basic-amount').innerText = formatCurrency(basic);
+            document.getElementById('tax-amt').innerText = formatCurrency(intra ? taxable * 0.09 : 0);
+            document.getElementById('sgst-amt').innerText = formatCurrency(intra ? taxable * 0.09 : 0);
+            document.getElementById('igst-amt').innerText = formatCurrency(type === 'inter' ? tax : 0);
+            document.getElementById('grand-total').innerText = '₹ ' + formatCurrency(taxable + tax);
+            document.getElementById('amount-in-words').innerText = numberToWords(taxable + tax);
+            window.generateQRCode(formatCurrency(taxable + tax));
+            syncDiscountModeUI();
         };
 
         function setupAutoSuggest(inputDiv) {
@@ -2034,7 +2250,7 @@
                 <td class="text-center font-bold align-middle"><input type="text" value="${escapeHTML(uom)}" class="item-uom text-center font-bold text-xs w-full editable-input"></td>
                 <td class="align-middle"><input type="number" class="item-qty text-center font-bold w-full editable-input" value="${qty}" oninput="calculate(); triggerDraftAutoSave();"></td>
                 <td class="align-middle"><input type="number" class="item-rate text-right font-bold w-full editable-input" value="${rate}" oninput="calculate(); triggerDraftAutoSave();"></td>
-                <td class="text-center align-middle discount-column"><div class="no-print flex flex-col gap-0.5"><select class="item-discount-mode text-[9px] w-full border border-gray-300 rounded" onchange="calculate(); triggerDraftAutoSave()" aria-label="Line discount type"><option value="percent" ${discountMode==='amount'?'':'selected'}>%</option><option value="amount" ${discountMode==='amount'?'selected':''}>₹</option></select><input type="number" min="0" step="0.01" class="item-discount-value text-right text-[9px] w-full border border-gray-300 rounded" value="${discountValue}" oninput="calculate(); triggerDraftAutoSave()" aria-label="Line discount"></div><span class="item-discount-print"></span></td>
+                <td class="text-center align-middle discount-column"><div class="no-print flex flex-col gap-0.5"><select class="item-discount-mode text-[9px] w-full border border-gray-300 rounded" onchange="calculate(); triggerDraftAutoSave()" aria-label="Line discount type"><option value="percent" ${discountMode==='amount'?'':'selected'}>%</option><option value="amount" ${discountMode==='amount'?'selected':''}>₹</option></select><input type="number" min="0" step="0.01" autocomplete="off" class="item-discount-value text-right text-[9px] w-full border border-gray-300 rounded" value="${discountValue}" oninput="calculate(); triggerDraftAutoSave()" aria-label="Line discount"></div><span class="item-discount-print"></span></td>
                 <td class="text-right font-bold item-total align-middle text-xs pr-1"></td>
             `;
             tbody.appendChild(newRow);
@@ -2112,9 +2328,10 @@
                 client_scope_text: sanitizeRichHTML(document.getElementById('client-scope-text').innerHTML || ''),
                 notes_terms: sanitizeRichHTML(document.getElementById('notes-terms').innerHTML || ''),
                 tax_type: document.getElementById('tax-type').value || '',
+                discount_enabled: !!document.getElementById('enable-discount-toggle')?.checked,
                 discount_apply_to: document.getElementById('discount-apply-to').value || 'total',
                 discount_mode: document.getElementById('discount-mode').value || 'percent',
-                discount_value: parseFloat(document.getElementById('discount-value').value) || 0,
+                discount_value: document.getElementById('enable-discount-toggle')?.checked ? (parseFloat(document.getElementById('discount-value').value) || 0) : 0,
                 items: items
             };
         }
@@ -2140,14 +2357,19 @@
             toggleSection('mg-scope-section', state.mg_visible !== false);
             toggleSection('client-scope-section', state.client_visible !== false);
 
-            if(state.sow_text !== undefined) document.getElementById('sow-text').innerHTML = safeAIHTML(state.sow_text);
-            if(state.mg_scope_text !== undefined) document.getElementById('mg-scope-text').innerHTML = safeAIHTML(state.mg_scope_text);
-            if(state.client_scope_text !== undefined) document.getElementById('client-scope-text').innerHTML = safeAIHTML(state.client_scope_text);
+            if(state.sow_text !== undefined) document.getElementById('sow-text').innerHTML = formatScopeHTML(state.sow_text);
+            if(state.mg_scope_text !== undefined) document.getElementById('mg-scope-text').innerHTML = formatScopeHTML(state.mg_scope_text);
+            if(state.client_scope_text !== undefined) document.getElementById('client-scope-text').innerHTML = formatScopeHTML(state.client_scope_text);
             if(state.notes_terms !== undefined) document.getElementById('notes-terms').innerHTML = safeAIHTML(state.notes_terms);
             document.getElementById('tax-type').value = state.tax_type || 'intra';
-            document.getElementById('discount-apply-to').value = state.discount_apply_to || 'total';
+            const overallVal = Math.max(0, parseFloat(state.discount_value != null ? state.discount_value : state.discount_percent) || 0);
+            const hasLineDisc = Array.isArray(state.items) && state.items.some(i => (parseFloat(i && i.discount_value) || 0) > 0);
+            const discOn = (state.discount_enabled === true) || overallVal > 0 || hasLineDisc;
+            const dChk = document.getElementById('enable-discount-toggle'); if (dChk) dChk.checked = discOn;
+            const mChk = document.getElementById('mob-enable-discount-toggle'); if (mChk) mChk.checked = discOn;
+            document.getElementById('discount-apply-to').value = discOn ? (state.discount_apply_to || (hasLineDisc ? 'line' : 'total')) : 'total';
             document.getElementById('discount-mode').value = state.discount_mode || 'percent';
-            document.getElementById('discount-value').value = Math.max(0,parseFloat(state.discount_value != null ? state.discount_value : state.discount_percent)||0);
+            document.getElementById('discount-value').value = discOn ? overallVal : 0;
             syncDiscountModeUI();
 
             const tbody = document.getElementById('items-body');
@@ -2168,7 +2390,7 @@
             document.getElementById('doc-currency').value='INR (₹)';
             window._manualQuoteSeqEdited=false; document.getElementById('doc-ref').value=''; autoGrowField(document.getElementById('doc-ref'));
             document.getElementById('doc-place').value='Maharashtra (27)';
-            document.getElementById('discount-apply-to').value='total';document.getElementById('discount-mode').value='percent';document.getElementById('discount-value').value='0';document.getElementById('tax-type').value='intra';syncDiscountModeUI();
+            const dChkNew=document.getElementById('enable-discount-toggle');if(dChkNew)dChkNew.checked=false;const mChkNew=document.getElementById('mob-enable-discount-toggle');if(mChkNew)mChkNew.checked=false;document.getElementById('discount-apply-to').value='total';document.getElementById('discount-mode').value='percent';document.getElementById('discount-value').value='0';document.getElementById('tax-type').value='intra';syncDiscountModeUI();
             document.getElementById('bill-to-address').innerHTML='';document.getElementById('ship-to-address').innerHTML='';document.getElementById('bill-to-gstin').value='';document.getElementById('ship-to-gstin').value='';document.getElementById('same-as-bill').checked=false;
             toggleSection('sow-section', true);
             toggleSection('mg-scope-section', true);
@@ -2211,8 +2433,59 @@
             Array.from(template.content.childNodes).forEach(child => out.appendChild(clean(child)));
             const holder = document.createElement('div'); holder.appendChild(out); return holder.innerHTML;
         }
+        function formatScopeBulletItem(rawItem) {
+            let s = String(rawItem == null ? '' : rawItem).trim();
+            if (!s) return '';
+            // Unescape literal <b>/<strong> tags if AI or pasted text escaped them
+            s = s.replace(/&lt;(\/?(?:b|strong|i|em))&gt;/gi, '<$1>');
+            // Convert markdown **Header:** to <strong>Header:</strong>
+            s = s.replace(/\*\*([^*]+?)\*\*/g, '<strong>$1</strong>');
+            // Strip leading bullet markers (-, *, •) outside tags
+            s = s.replace(/^[-*•]\s+/, '').trim();
+            if (!s) return '';
+            // If it already contains <b> or <strong>, sanitize safely (never escape <b> into text!)
+            if (/<(b|strong)\b/i.test(s)) {
+                return sanitizeRichHTML(s);
+            }
+            // Auto-bold lead-in header before first colon (e.g. "Consumables: Supply and replacement...")
+            const plain = sanitizeRichHTML(s);
+            const m = plain.match(/^([^:<\n]{2,48}:)(\s*[\s\S]*)$/);
+            if (m) {
+                return '<strong>' + m[1].trim() + '</strong>' + (m[2] ? ' ' + m[2].trim() : '');
+            }
+            return plain;
+        }
+        function formatScopeHTML(value) {
+            if (value == null || value === '') return '';
+            let items = [];
+            if (Array.isArray(value)) {
+                items = value.map(v => String(v == null ? '' : v).trim()).filter(Boolean);
+            } else {
+                const raw = String(value).trim();
+                if (!raw) return '';
+                if (/<li\b/i.test(raw)) {
+                    const tpl = document.createElement('template');
+                    tpl.innerHTML = raw;
+                    const lis = Array.from(tpl.content.querySelectorAll('li'));
+                    if (lis.length) {
+                        items = lis.map(li => li.innerHTML.trim()).filter(Boolean);
+                    }
+                }
+                if (!items.length) {
+                    const normalized = raw
+                        .replace(/&lt;(\/?(?:b|strong|i|em))&gt;/gi, '<$1>')
+                        .replace(/<br\s*\/?>/gi, '\n')
+                        .replace(/<\/(div|p)>/gi, '\n')
+                        .replace(/<(div|p)[^>]*>/gi, '');
+                    items = normalized.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+                }
+            }
+            const formatted = items.map(formatScopeBulletItem).filter(Boolean);
+            if (!formatted.length) return '';
+            return '<ul class="list-disc pl-4 m-0 space-y-0.5">' + formatted.map(li => '<li>' + li + '</li>').join('') + '</ul>';
+        }
         function safeAIHTML(value) {
-            if (Array.isArray(value)) return '<ul class="list-disc pl-4 m-0">' + value.map(v => '<li>' + escapeHTML(v) + '</li>').join('') + '</ul>';
+            if (Array.isArray(value)) return '<ul class="list-disc pl-4 m-0 space-y-0.5">' + value.map(v => '<li>' + formatScopeBulletItem(v) + '</li>').join('') + '</ul>';
             if (typeof value === 'string' && /<\/?[a-z][\s\S]*>/i.test(value)) return sanitizeRichHTML(value);
             return escapeHTML(value).replace(/\r?\n/g, '<br>');
         }
@@ -2404,7 +2677,7 @@
                     ? `COPILOT ORIGINAL AUDIT POINT:\n${item.text}\n\nUSER'S EXACT REVISION DIRECTION (FOLLOW THIS STRICTLY):\n${userRevisionText}`
                     : `APPROVED SUGGESTION TO INCORPORATE:\n${item.text}`;
                 const prompt = `You are the Senior Technical Quotation Engineer for MG Transformer Services & Supplies.
-Incorporate the following directive cleanly, completely, and accurately into the provided QUOTATION STATE JSON (updating Notes & Terms, Line Items, SOW, MG Scope, Client Scope, or fields as needed, keeping MG Scope and Client Scope strictly mutually exclusive with zero duplication, and formatting multi-point line item descriptions as <ul><li>...</li></ul>).
+Incorporate the following directive cleanly, completely, and accurately into the provided QUOTATION STATE JSON (updating Notes & Terms, Line Items, SOW, MG Scope, Client Scope, or fields as needed, keeping MG Scope and Client Scope strictly mutually exclusive with zero duplication, formatting sow_text, mg_scope_text, and client_scope_text as short specific "Short Header: concise description" arrays (no raw <b> tags), never adding a discount unless requested, and formatting multi-point line item descriptions as <ul><li>...</li></ul>).
 Return ONLY the updated valid JSON state object (same schema as QUOTATION STATE JSON).
 ${instructionBlock}
 
@@ -2422,9 +2695,9 @@ ${JSON.stringify(pendingAIState)}`;
                 window.deserializeState(pendingAIState);
                 document.getElementById('bill-to-address').innerHTML = safeAIHTML(pendingAIState.bill_to_address || '');
                 document.getElementById('ship-to-address').innerHTML = safeAIHTML(pendingAIState.ship_to_address || '');
-                document.getElementById('sow-text').innerHTML = safeAIHTML(pendingAIState.sow_text || '');
-                document.getElementById('mg-scope-text').innerHTML = safeAIHTML(pendingAIState.mg_scope_text || '');
-                document.getElementById('client-scope-text').innerHTML = safeAIHTML(pendingAIState.client_scope_text || '');
+                document.getElementById('sow-text').innerHTML = formatScopeHTML(pendingAIState.sow_text || '');
+                document.getElementById('mg-scope-text').innerHTML = formatScopeHTML(pendingAIState.mg_scope_text || '');
+                document.getElementById('client-scope-text').innerHTML = formatScopeHTML(pendingAIState.client_scope_text || '');
                 document.getElementById('notes-terms').innerHTML = safeAIHTML(pendingAIState.notes_terms || '');
                 window.calculate(); window.syncMobileFormFromDOM(); window.triggerDraftAutoSave();
                 renderAIReviewDiffs();
@@ -2459,7 +2732,7 @@ ${JSON.stringify(pendingAIState)}`;
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Rethinking...';
             try {
                 const prompt = `You are the Senior Technical Quotation Engineer for MG Transformer Services & Supplies.
-Revise and rethink the PROPOSED QUOTATION STATE JSON based on the user's feedback. Preserve all confirmed factual data, enforce strict mutual exclusivity between mg_scope_text and client_scope_text, format multi-point item descriptions as <ul><li>...</li></ul>, and return ONLY a valid JSON object matching the state schema plus an optional "copilot_suggestions" array of short actionable suggestions.
+Revise and rethink the PROPOSED QUOTATION STATE JSON based on the user's feedback. Preserve all confirmed factual data, enforce strict mutual exclusivity between mg_scope_text and client_scope_text, format sow_text/mg_scope_text/client_scope_text as short specific "Short Header: concise description" arrays (no raw <b> tags), never apply any discount unless explicitly requested, format multi-point item descriptions as <ul><li>...</li></ul>, and return ONLY a valid JSON object matching the state schema plus an optional "copilot_suggestions" array of short actionable suggestions.
 ORIGINAL REQUEST: ${window._lastAIPrompt || 'Quotation refinement'}
 USER REVISION / RETHINK COMMAND: ${feedback}
 PROPOSED QUOTATION STATE JSON:
@@ -2514,9 +2787,9 @@ ${JSON.stringify(pendingAIState)}`;
             window.deserializeState(state);
             document.getElementById('bill-to-address').innerHTML = safeAIHTML(state.bill_to_address || '');
             document.getElementById('ship-to-address').innerHTML = safeAIHTML(state.ship_to_address || '');
-            document.getElementById('sow-text').innerHTML = safeAIHTML(state.sow_text || '');
-            document.getElementById('mg-scope-text').innerHTML = safeAIHTML(state.mg_scope_text || '');
-            document.getElementById('client-scope-text').innerHTML = safeAIHTML(state.client_scope_text || '');
+            document.getElementById('sow-text').innerHTML = formatScopeHTML(state.sow_text || '');
+            document.getElementById('mg-scope-text').innerHTML = formatScopeHTML(state.mg_scope_text || '');
+            document.getElementById('client-scope-text').innerHTML = formatScopeHTML(state.client_scope_text || '');
             document.getElementById('notes-terms').innerHTML = safeAIHTML(state.notes_terms || '');
             window.calculate(); window.syncMobileFormFromDOM(); window.triggerDraftAutoSave(); window.closeAIReview(); window.switchView('editor'); showToast('AI changes applied to quotation!');
         };
@@ -2624,7 +2897,7 @@ ${JSON.stringify(pendingAIState)}`;
             try{
                 const state=window.serializeState();
                 const isNewQuote=!document.getElementById('internal_quote_id').value;
-                const parts=[{text:'You are the Senior Technical Quotation Engineer & Lead Generator for MG Transformer Services & Supplies. Operate in the driver\x27s seat: turn raw RFQs, inquiries, files, or brief user commands into a polished, tender-grade technical quotation while leaving final approval to the user. Interpret casual, abbreviated, or misspelled user input, but write every newly added or revised client-facing field in crisp, formal, technical business English. Preserve factual details, model numbers, ratings, dates, names, and amounts. Do not invent prices, GSTINs, or unstated commercial commitments.\nRETURN FORMAT: Return ONLY a valid JSON object matching the exact fields and shape of CURRENT STATE, plus an optional "copilot_suggestions" array of short strings highlighting any duplicates/overlaps you resolved, recommended technical/commercial additions or removals, or missing details (like rates/GSTIN) to confirm.\nLINE ITEMS RULE: Items must be an array of objects with name, desc, hsn, uom, qty, rate, discount_mode, discount_value. Whenever a single line item includes multiple sub-items, inclusions, components, tests, activities, or specifications, format its desc as a bulleted HTML list (<ul><li>Point 1</li><li>Point 2</li></ul>) with each point on its own line underneath the previous one; never lump multiple items into one run-on sentence. Keep existing line items unless asked to add, remove, or replace them.\nDISCOUNT RULE: If the user asks for per-item/line-wise discount, set discount_apply_to to "line" and update item discount fields; if asked for total/basic-value discount, set discount_apply_to to "total" and update discount_mode and discount_value. Do not apply both unless explicitly requested.\nSCOPE ARCHITECTURE & ANTI-DUPLICATION RULE (STRICT):\n- sow_text: High-level technical Scope of Work (what engineering work, testing, supply, or service is being executed).\n- mg_scope_text: Responsibilities strictly belonging to MG Transformer Services & Supplies (e.g., supply of specified materials/consumables, skilled manpower, PPE, standard tools/tackles, test kits, supervision, test reports).\n- client_scope_text: Responsibilities strictly belonging to the Client (e.g., site access, work permits, electrical shutdown/LOTO clearance, auxiliary power & utility water, safe storage space, crane/hydra if excluded from MG scope, inspection & sign-off).\n- MUTUAL EXCLUSIVITY & ZERO DUPLICATION: Audit all three sections together. NEVER list the same responsibility in both mg_scope_text and client_scope_text (e.g., if scaffolding, crane, consumables, or oil drums are in MG Scope, they MUST NOT appear in Client Scope, and vice versa). Remove redundant or duplicate points within any section. Return sow_text, mg_scope_text, and client_scope_text as clean arrays of concise strings.\nNEW VS EXISTING QUOTE BEHAVIOR: '+(isNewQuote?'This is a new quotation: proactively generate complete, pro-level technical sow_text, mg_scope_text, client_scope_text, and appropriate notes_terms (if empty) tailored to the transformer job described, and populate copilot_suggestions with any recommended add-ons, exclusions, or missing inputs.':'Preserve existing scopes unless the user asks to revise/audit them or new items/changes create an overlap or gap; if you spot duplicates or MG-vs-Client scope conflicts, flag them in copilot_suggestions or fix them when requested.')+'\nCURRENT STATE JSON:\n'+JSON.stringify(state)}];
+                const parts=[{text:'You are the Senior Technical Quotation Engineer & Lead Generator for MG Transformer Services & Supplies. Operate in the driver\x27s seat: turn raw RFQs, inquiries, files, or brief user commands into a polished, tender-grade technical quotation while leaving final approval to the user. Interpret casual, abbreviated, or misspelled user input, but write every newly added or revised client-facing field in crisp, formal, technical business English. Preserve factual details, model numbers, ratings, dates, names, and amounts. Do not invent prices, GSTINs, or unstated commercial commitments.\nRETURN FORMAT: Return ONLY a valid JSON object matching the exact fields and shape of CURRENT STATE, plus an optional "copilot_suggestions" array of short strings highlighting any duplicates/overlaps you resolved, recommended technical/commercial additions or removals, or missing details (like rates/GSTIN) to confirm.\nLINE ITEMS RULE: Items must be an array of objects with name, desc, hsn, uom, qty, rate, discount_mode, discount_value. Whenever a single line item includes multiple sub-items, inclusions, components, tests, activities, or specifications, format its desc as a bulleted HTML list (<ul><li>Point 1</li><li>Point 2</li></ul>) with each point on its own line underneath the previous one; never lump multiple items into one run-on sentence. Keep existing line items unless asked to add, remove, or replace them.\nDISCOUNT RULE: NEVER apply any discount by default (keep discount_enabled: false, discount_value: 0, and item discount_value: 0) UNLESS the user explicitly requests a discount. If the user asks for per-item/line-wise discount, set discount_enabled: true, discount_apply_to: "line", and update item discount fields; if asked for total/basic-value discount, set discount_enabled: true, discount_apply_to: "total", and update discount_mode and discount_value.\nSCOPE ARCHITECTURE, BOLD-HEADER FORMAT & CONCISENESS RULE (STRICT):\n- ALL THREE sections (sow_text, mg_scope_text, client_scope_text) MUST be returned as JSON arrays of short, specific strings formatted strictly as "Short Header: concise description" (e.g. "Consumables: Supply and replacement of orange silica gel and HT/LT gaskets.", "Site Access & Safety: Yard access, work permits, shutdown, LOTO isolation, and earthing.", "OLTC Servicing: Overhauling and servicing of CTR make OLTCs for TR-1 & TR-2."). Do NOT include raw HTML tags like <b>; the app automatically bolds the "Header:" prefix.\n- KEEP IT SHORT & SPECIFIC: Each bullet should be crisp and punchy (1-2 short lines max). Avoid long generic sentences; include detailed specs ONLY where specific technical or site information is required.\n- sow_text: Technical Scope of Work (what engineering work, testing, supply, or service is executed).\n- mg_scope_text: Responsibilities strictly belonging to MG Transformer Services & Supplies (Consumables, Equipment & Tools, Manpower & PPE, Site Execution, Documentation, Mobilization).\n- client_scope_text: Responsibilities strictly belonging to the Client (Site Access & Safety, Utilities, Storage, Spares & Oil, Inspection & Sign-off).\n- MUTUAL EXCLUSIVITY & ZERO DUPLICATION: Audit all three sections together. NEVER list the same responsibility in both mg_scope_text and client_scope_text. Remove redundant points.\nNEW VS EXISTING QUOTE BEHAVIOR: '+(isNewQuote?'This is a new quotation: proactively generate complete, pro-level technical sow_text, mg_scope_text, client_scope_text, and appropriate notes_terms (if empty) tailored to the transformer job described, and populate copilot_suggestions with any recommended add-ons, exclusions, or missing inputs.':'Preserve existing scopes unless the user asks to revise/audit them or new items/changes create an overlap or gap; if you spot duplicates or MG-vs-Client scope conflicts, flag them in copilot_suggestions or fix them when requested.')+'\nCURRENT STATE JSON:\n'+JSON.stringify(state)}];
                 if(input)parts.push({text:'\nUSER REQUEST / SOURCE MATERIAL:\n'+input});
                 for(const f of window.pendingFiles){
                     if(f.name&&(/\.(xls|xlsx|csv)$/i).test(f.name)){parts.push({text:'\nFILE '+f.name+' (CSV):\n'+await readExcelToCSV(f)});}
@@ -2688,7 +2961,7 @@ ${JSON.stringify(pendingAIState)}`;
         window.openGlobalAI=function(){
             document.getElementById('global-ai-modal').classList.remove('hidden');setTimeout(()=>document.getElementById('global-ai-modal').classList.remove('opacity-0'),10);
             const quoteContext=(window.quotesData||[]).slice().sort((a,b)=>(b.timestamp||0)-(a.timestamp||0)).slice(0,100).map(q=>({quoteNo:q.quoteNo||'',clientName:q.clientName||'',clientCity:q.clientCity||'',date:q.date||'',amount:q.amount||0,status:q.status||'Draft'}));
-            globalAIHistory=[{role:'user',parts:[{text:'You are the Lead Technical Quotation Generator & Senior Engineering Manager for MG Transformer Services & Supplies. Operate in the driver\x27s seat to build, audit, and refine complete, tender-grade quotations end-to-end while leaving revisions and final approval to the user.\nCOMMUNICATION & TECHNICAL QUALITY:\n- Always communicate in crisp, formal, professional technical English even if the user writes casually or in shorthand.\n- When generating or updating a quotation from an RFQ, inquiry, or notes, proactively draft or refine ALL relevant sections: client details, structured line items (with appropriate HSN/SAC & UOM), Scope of Work (sow_text), MG Scope (mg_scope_text), Client Scope (client_scope_text), and Notes & Terms (notes_terms). Never invent prices, GSTINs, or unconfirmed commercial figures — leave rate as 0 or flag missing figures in suggestions.\n- LINE ITEM DESCRIPTION RULE: Whenever a single line item includes multiple sub-items, inclusions, components, tests, activities, or specifications, format its desc as a bulleted HTML list (<ul><li>Point 1</li><li>Point 2</li></ul>) with each point on its own line underneath the previous one; never lump multiple items into one run-on sentence.\n- SCOPE AUDIT, ANTI-DUPLICATION & MUTUAL EXCLUSIVITY (MANDATORY ON EVERY DRAFT EDIT OR REVIEW):\n  1. sow_text = technical work/deliverables to be performed.\n  2. mg_scope_text = items, consumables, manpower, tools, test kits, PPE, supervision, and deliverables provided by MG Transformer Services & Supplies.\n  3. client_scope_text = site prerequisites and items provided by the Client (shutdown/LOTO, permits, site access, auxiliary power/water, storage, crane/forklift if excluded from MG scope, inspection/sign-off).\n  4. NEVER duplicate any item within a section or place the same responsibility in BOTH mg_scope_text and client_scope_text. If an item belongs in MG Scope, ensure it is NOT in Client Scope (and vice versa).\n  5. Proactively suggest valuable technical/commercial additions, exclusions, or removals (e.g., NABL lab testing, waste oil disposal, crane/hydra clarity, shutdown duration, safety compliance) in the "suggestions" array.\n  6. Return sow_text, mg_scope_text, and client_scope_text as clean arrays of concise strings.\n- DISCOUNT RULE: If asked for a line-wise discount, set discount_apply_to to "line" and update item discount fields; if asked for a quote-total/basic-value discount, set discount_apply_to to "total" and update discount_mode and discount_value. Do not apply both unless requested.\nRESPONSE FORMAT (JSON ONLY):\n- Whenever the user asks to create, build, edit, fix, audit, or polish the quotation (or feeds an inquiry/RFQ), return JSON ONLY: {"action":"edit","summary":"concise summary of changes made and conflicts resolved","suggestions":["proactive suggestion 1","proactive suggestion 2"],"state":<complete updated state object>}.\n- For pure Q&A, analytics, email drafting, or advisory review without modifying the draft yet, return JSON ONLY: {"action":"answer","answer":"formal professional answer including any proactive scope/risk suggestions"}.\nQUOTE SUMMARIES (up to 100): '+JSON.stringify(quoteContext)+'\nCURRENT DRAFT STATE: '+JSON.stringify(window.serializeState())}]},{role:'model',parts:[{text:'{"action":"answer","answer":"Ready. Share an RFQ, rough notes, or ask me to audit your current draft—I will build or refine the quotation, eliminate scope overlaps/duplications, and present changes and suggestions for your final approval."}'}]}];
+            globalAIHistory=[{role:'user',parts:[{text:'You are the Lead Technical Quotation Generator & Senior Engineering Manager for MG Transformer Services & Supplies. Operate in the driver\x27s seat to build, audit, and refine complete, tender-grade quotations end-to-end while leaving revisions and final approval to the user.\nCOMMUNICATION & TECHNICAL QUALITY:\n- Always communicate in crisp, formal, professional technical English even if the user writes casually or in shorthand.\n- When generating or updating a quotation from an RFQ, inquiry, or notes, proactively draft or refine ALL relevant sections: client details, structured line items (with appropriate HSN/SAC & UOM), Scope of Work (sow_text), MG Scope (mg_scope_text), Client Scope (client_scope_text), and Notes & Terms (notes_terms). Never invent prices, GSTINs, or unconfirmed commercial figures — leave rate as 0 or flag missing figures in suggestions.\n- LINE ITEM DESCRIPTION RULE: Whenever a single line item includes multiple sub-items, inclusions, components, tests, activities, or specifications, format its desc as a bulleted HTML list (<ul><li>Point 1</li><li>Point 2</li></ul>) with each point on its own line underneath the previous one; never lump multiple items into one run-on sentence.\n- SCOPE AUDIT, ANTI-DUPLICATION & MUTUAL EXCLUSIVITY (MANDATORY ON EVERY DRAFT EDIT OR REVIEW):\n  1. sow_text = technical work/deliverables to be performed.\n  2. mg_scope_text = items, consumables, manpower, tools, test kits, PPE, supervision, and deliverables provided by MG Transformer Services & Supplies.\n  3. client_scope_text = site prerequisites and items provided by the Client (shutdown/LOTO, permits, site access, auxiliary power/water, storage, crane/forklift if excluded from MG scope, inspection/sign-off).\n  4. NEVER duplicate any item within a section or place the same responsibility in BOTH mg_scope_text and client_scope_text. If an item belongs in MG Scope, ensure it is NOT in Client Scope (and vice versa).\n  5. Proactively suggest valuable technical/commercial additions, exclusions, or removals (e.g., NABL lab testing, waste oil disposal, crane/hydra clarity, shutdown duration, safety compliance) in the "suggestions" array.\n  6. MANDATORY BOLD-HEADER & SHORT FORMAT: Return sow_text, mg_scope_text, and client_scope_text as clean JSON arrays of SHORT, SPECIFIC strings strictly in "Short Header: concise description" format (1-2 short lines each; detailed only where specific technical/site info is needed; no raw <b> tags — the app auto-bolds "Header:").\n- DISCOUNT RULE: NEVER apply any discount by default (keep discount_enabled: false, discount_value: 0, item discount_value: 0) unless the user explicitly asks for a discount. If asked for a line-wise discount, set discount_enabled: true, discount_apply_to: "line"; if asked for total discount, set discount_enabled: true, discount_apply_to: "total".\nRESPONSE FORMAT (JSON ONLY):\n- Whenever the user asks to create, build, edit, fix, audit, or polish the quotation (or feeds an inquiry/RFQ), return JSON ONLY: {"action":"edit","summary":"concise summary of changes made and conflicts resolved","suggestions":["proactive suggestion 1","proactive suggestion 2"],"state":<complete updated state object>}.\n- For pure Q&A, analytics, email drafting, or advisory review without modifying the draft yet, return JSON ONLY: {"action":"answer","answer":"formal professional answer including any proactive scope/risk suggestions"}.\nQUOTE SUMMARIES (up to 100): '+JSON.stringify(quoteContext)+'\nCURRENT DRAFT STATE: '+JSON.stringify(window.serializeState())}]},{role:'model',parts:[{text:'{"action":"answer","answer":"Ready. Share an RFQ, rough notes, or ask me to audit your current draft—I will build or refine the quotation, eliminate scope overlaps/duplications, and present changes and suggestions for your final approval."}'}]}];
         };
         window.closeGlobalAI=function(){document.getElementById('global-ai-modal').classList.add('opacity-0');setTimeout(()=>document.getElementById('global-ai-modal').classList.add('hidden'),300);};
         window.sendGlobalAIMessage=async function(){
@@ -2836,6 +3109,7 @@ ${JSON.stringify(pendingAIState)}`;
             copy.doc_date = today;
             copy.valid_date = validD.toISOString().split('T')[0];
             copy.doc_seq_num = nextDirectoryQuoteSequence(today);
+            window._manualQuoteSeqEdited = false;
             document.getElementById('internal_quote_id').value = '';
             document.getElementById('editor_mode_text').innerHTML = 'Duplicated Draft';
             deserializeState(copy);
@@ -2964,39 +3238,29 @@ ${JSON.stringify(pendingAIState)}`;
             const qNo = document.getElementById('full-doc-num')?.innerText || 'DRAFT';
             const lines = htmlToCleanLines(st.bill_to_address || '');
             const clientName = lines[0] || 'Valued Client';
-            const briefAddr = lines.length > 1 ? lines.slice(1).join(', ') : '';
             const grandAmt = document.getElementById('grand-total')?.innerText || '₹ 0.00';
-            const briefSummary = buildBriefQuoteSummary(st.items);
             const msgLines = [
-                `📄 *QUOTATION SUBMITTED — MG TRANSFORMER SERVICES & SUPPLIES*`,
-                `━━━━━━━━━━━━━━━━━━━━━━`,
+                `*QUOTATION SUBMITTED — MG TRANSFORMER*`,
                 ``,
-                `Dear Sir / Madam,`,
-                `We are pleased to inform you that our quotation has been generated and submitted for your kind reference:`,
+                `*Client:* ${clientName}`,
+                st.bill_contact_name ? `*Attn:* ${st.bill_contact_name}` : null,
+                `*Quote No.:* ${qNo} (${formatDisplayDateIN(st.doc_date)})`,
+                `*Total (Incl. GST):* *${grandAmt}*`,
+                st.valid_date ? `*Valid Upto:* ${formatDisplayDateIN(st.valid_date)}` : null,
                 ``,
-                `🏢 *Client:*  ${clientName}`,
-                briefAddr ? `📍 *Location:*  ${briefAddr}` : null,
-                st.bill_contact_name ? `👤 *Attn:*  ${st.bill_contact_name}` : null,
-                ``,
-                `🔢 *Quotation No.:*  ${qNo}  (${formatDisplayDateIN(st.doc_date)})`,
-                `📋 *Scope Summary:*  ${briefSummary}`,
-                `💰 *Total Amount (Incl. GST):*  *${grandAmt}*`,
-                st.valid_date ? `⏳ *Valid Upto:*  ${formatDisplayDateIN(st.valid_date)}` : null,
-                ``,
-                `━━━━━━━━━━━━━━━━━━━━━━`,
-                `📧 _The formal PDF quotation has been mailed to your registered email address. An Ultra-HD preview image is shared here for quick reference._`,
-                ``,
-                `🙏 _We look forward to your valued Purchase Order. Please feel free to contact us for any technical or commercial clarification._`,
+                `Formal PDF has been sent to your email. HD preview image attached for quick reference.`,
                 ``,
                 `*MG Transformer Services & Supplies*`,
-                `📞 +91-8898517528 | +91-8591327528`
+                `+91-8898517528 | +91-8591327528`
             ];
             return msgLines.filter(l => l !== null).join('\n');
         }
 
-        // Ultra-HD Uncropped PNG Screenshot Engine for Instant WhatsApp Clipboard Sharing
+        // Genuine Ultra-HD Uncropped PNG Engine (Direct html2canvas 1.4.1 @ 3.5x, zero blur)
         async function generateUltraHdQuotePngBlob() {
-            if (typeof html2pdf === 'undefined') throw new Error('Image engine not loaded yet.');
+            if (typeof window.html2canvas === 'undefined' && typeof html2pdf === 'undefined') {
+                throw new Error('Image engine not loaded yet.');
+            }
             const orig = document.getElementById('document-area');
             const clone = orig.cloneNode(true);
 
@@ -3014,11 +3278,11 @@ ${JSON.stringify(pendingAIState)}`;
                 sp.textContent = v;
                 sp.className = ci.className.replace(/editable-input/g, '');
                 sp.style.cssText = oi.tagName === 'TEXTAREA'
-                    ? 'display:block;white-space:pre-wrap;word-break:break-word;border:none;background:transparent;width:100%;'
-                    : 'display:inline-block;border:none;background:transparent;';
+                    ? 'display:block;white-space:pre-wrap;word-break:break-word;border:none;background:transparent;width:100%;color:#1c1c1e;'
+                    : 'display:inline-block;border:none;background:transparent;color:#1c1c1e;';
                 ci.replaceWith(sp);
             });
-            clone.querySelectorAll('.no-print, .no-print-discount').forEach(n => n.remove());
+            clone.querySelectorAll('.no-print, .no-print-discount, .hidden').forEach(n => n.remove());
             clone.querySelectorAll('[contenteditable="true"]').forEach(el => { el.removeAttribute('contenteditable'); el.style.borderColor = 'transparent'; });
 
             const origQr = orig.querySelector('#qrcode canvas');
@@ -3031,28 +3295,32 @@ ${JSON.stringify(pendingAIState)}`;
             }
 
             const BASE_W = 820;
-            clone.style.cssText = `width:${BASE_W}px;max-width:none;min-height:0;height:auto;margin:0;padding:22px 24px 20px 24px;box-shadow:none;border:none;background:#ffffff;box-sizing:border-box;display:block;position:relative;overflow:visible;`;
+            clone.style.cssText = `width:${BASE_W}px;max-width:none;min-height:0;height:auto;margin:0;padding:24px 26px 22px 26px;box-shadow:none;border:none;background:#ffffff;color:#1c1c1e;box-sizing:border-box;display:block;position:relative;overflow:visible;`;
 
+            // Render at full opacity off-screen (never opacity:0.001 / height:1px which blurs fonts on desktop!)
             const host = document.createElement('div');
-            host.style.cssText = 'position:fixed;left:0;top:0;width:1200px;height:1px;overflow:hidden;opacity:0.001;pointer-events:none;z-index:-9999;background:#ffffff;';
+            host.style.cssText = `position:fixed;left:-12000px;top:0;width:${BASE_W + 40}px;height:auto;overflow:visible;opacity:1;pointer-events:none;z-index:-1;background:#ffffff;`;
             host.appendChild(clone);
             document.body.appendChild(host);
 
             try {
+                if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch(_) {} }
+                const imgs = Array.from(clone.querySelectorAll('img'));
+                await Promise.all(imgs.map(img => img.complete ? Promise.resolve() : new Promise(res => { img.onload = res; img.onerror = res; setTimeout(res, 1500); })));
                 await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
                 const actualW = Math.ceil(Math.max(clone.scrollWidth, clone.offsetWidth, BASE_W));
                 if (actualW > BASE_W) {
                     clone.style.width = actualW + 'px';
                     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
                 }
-                const totalH = Math.ceil(Math.max(clone.scrollHeight, clone.offsetHeight)) + 4;
-                // Adaptive Ultra-HD scale (2.8x for 1-2 page quotes, capped safely for browser max canvas height on very tall 5-6 page quotes)
-                const safeScale = Math.min(2.8, Math.max(1.5, Math.floor(14000 / Math.max(totalH, 1) * 10) / 10));
+                const totalH = Math.ceil(Math.max(clone.scrollHeight, clone.offsetHeight)) + 6;
+                // Genuine Ultra-HD 3.5x scale (~2870px wide, 300+ DPI crisp text), safely capped for very tall multi-page quotes
+                const safeScale = Math.min(3.5, Math.max(2.0, Math.floor((15000 / Math.max(totalH, 1)) * 10) / 10));
 
-                const canvas = await html2pdf().set({
-                    margin: 0,
-                    jsPDF: { unit: 'px', format: [actualW, totalH], hotfixes: ['px_scaling'] },
-                    html2canvas: {
+                let canvas;
+                if (typeof window.html2canvas === 'function') {
+                    canvas = await window.html2canvas(clone, {
                         scale: safeScale,
                         useCORS: true,
                         allowTaint: false,
@@ -3063,9 +3331,20 @@ ${JSON.stringify(pendingAIState)}`;
                         height: totalH,
                         windowWidth: actualW,
                         windowHeight: totalH,
-                        scrollX: 0, scrollY: 0
-                    }
-                }).from(clone).toCanvas().get('canvas');
+                        scrollX: 0, scrollY: 0,
+                        imageTimeout: 5000
+                    });
+                } else {
+                    canvas = await html2pdf().set({
+                        margin: 0,
+                        jsPDF: { unit: 'px', format: [actualW, totalH], hotfixes: ['px_scaling'] },
+                        html2canvas: {
+                            scale: safeScale, useCORS: true, allowTaint: false, logging: false,
+                            backgroundColor: '#ffffff', x: 0, y: 0, width: actualW, height: totalH,
+                            windowWidth: actualW, windowHeight: totalH, scrollX: 0, scrollY: 0
+                        }
+                    }).from(clone).toCanvas().get('canvas');
+                }
 
                 return await new Promise((resolve, reject) => {
                     canvas.toBlob(b => b ? resolve(b) : reject(new Error('PNG export failed')), 'image/png', 1.0);
@@ -3238,6 +3517,141 @@ ${JSON.stringify(pendingAIState)}`;
             if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(msg).then(() => showToast('Message copied!'));
         };
 
+        // ==================== DIRECT EMAIL SHARE (GMAIL / ZOHO MAIL / DEFAULT APP) ====================
+        function buildEmailQuoteDraft() {
+            const st = serializeState();
+            const qNo = document.getElementById('full-doc-num')?.innerText || 'DRAFT';
+            const lines = htmlToCleanLines(st.bill_to_address || '');
+            const clientName = lines[0] || 'Valued Client';
+            const grandAmt = document.getElementById('grand-total')?.innerText || '₹ 0.00';
+            const briefSummary = buildBriefQuoteSummary(st.items);
+            const dateDisp = formatDisplayDateIN(st.doc_date);
+            const validDisp = st.valid_date ? formatDisplayDateIN(st.valid_date) : '';
+            const greeting = st.bill_contact_name ? `Dear ${st.bill_contact_name},` : 'Dear Sir / Madam,';
+            const subject = `Quotation ${qNo} — ${clientName} | MG Transformer Services & Supplies`;
+            const bodyLines = [
+                greeting,
+                ``,
+                `Please find attached our formal Quotation (${qNo}, dated ${dateDisp}) for ${briefSummary}.`,
+                ``,
+                `Quotation Summary:`,
+                `- Client: ${clientName}`,
+                `- Quotation No.: ${qNo} (${dateDisp})`,
+                `- Total Amount (Incl. GST): ${grandAmt}`,
+                validDisp ? `- Valid Upto: ${validDisp}` : null,
+                ``,
+                `Kindly review and let us know if any technical or commercial clarification is required. We look forward to receiving your valued Purchase Order.`,
+                ``,
+                `Best regards,`,
+                `Mukund M. Gawale`,
+                `MG Transformer Services & Supplies`,
+                `Mob: +91-8898517528 | +91-8591327528`,
+                `Email: mukund.gawale@mgtransformer.com`
+            ];
+            return { subject, body: bodyLines.filter(l => l !== null).join('\n') };
+        }
+
+        window.openEmailModal = function() {
+            const draft = buildEmailQuoteDraft();
+            const pdfName = getQuotePdfFilename();
+            const hdr = document.getElementById('em-pdf-filename-preview');
+            if (hdr) hdr.textContent = 'PDF Attachment: ' + pdfName;
+            const lines = htmlToCleanLines(document.getElementById('bill-to-address')?.innerHTML || '');
+            const cName = (lines[0] || '').trim().toLowerCase();
+            let savedEmail = '';
+            if (cName) {
+                const match = (window.custMasterData || []).find(c => (c.name || '').trim().toLowerCase() === cName && c.email);
+                if (match) savedEmail = match.email;
+                if (!savedEmail) {
+                    try {
+                        const map = JSON.parse(safeGetLS('mg_quote_client_emails') || '{}');
+                        savedEmail = map[cName] || '';
+                    } catch(_) {}
+                }
+            }
+            document.getElementById('em-to').value = savedEmail;
+            document.getElementById('em-cc').value = safeGetLS('mg_quote_email_cc') || '';
+            document.getElementById('em-subject').value = draft.subject;
+            document.getElementById('em-body').value = draft.body;
+            const m = document.getElementById('email-modal');
+            m.classList.remove('hidden');
+            setTimeout(() => { m.classList.remove('opacity-0'); document.getElementById('email-modal-card').classList.remove('scale-95'); }, 10);
+        };
+
+        window.closeEmailModal = function() {
+            const m = document.getElementById('email-modal');
+            m.classList.add('opacity-0'); document.getElementById('email-modal-card').classList.add('scale-95');
+            setTimeout(() => m.classList.add('hidden'), 200);
+        };
+
+        window.saveNamedVectorPDFFromEmail = function() {
+            const origTitle = document.title;
+            document.title = getQuoteBaseFilename();
+            setTimeout(() => {
+                window.print();
+                setTimeout(() => { document.title = origTitle; }, 1500);
+            }, 100);
+        };
+
+        window.copyEmailDraftOnly = function() {
+            const sub = document.getElementById('em-subject')?.value || '';
+            const body = document.getElementById('em-body')?.value || '';
+            const txt = `Subject: ${sub}\n\n${body}`;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(txt).then(() => showToast('Email subject & body copied!'));
+            }
+        };
+
+        window.launchEmailShare = function(provider) {
+            const to = (document.getElementById('em-to')?.value || '').trim();
+            const cc = (document.getElementById('em-cc')?.value || '').trim();
+            const subject = (document.getElementById('em-subject')?.value || '').trim();
+            const body = (document.getElementById('em-body')?.value || '').trim();
+
+            // Remember client email & optional CC locally for next time
+            const lines = htmlToCleanLines(document.getElementById('bill-to-address')?.innerHTML || '');
+            const cName = (lines[0] || '').trim().toLowerCase();
+            if (cName && to) {
+                try {
+                    const map = JSON.parse(safeGetLS('mg_quote_client_emails') || '{}');
+                    map[cName] = to;
+                    safeSetLS('mg_quote_client_emails', JSON.stringify(map));
+                } catch(_) {}
+            }
+            safeSetLS('mg_quote_email_cc', cc);
+
+            if (provider === 'gmail') {
+                const params = new URLSearchParams({ view: 'cm', fs: '1', to, su: subject, body });
+                if (cc) params.set('cc', cc);
+                const url = 'https://mail.google.com/mail/?' + params.toString();
+                window.open(url, '_blank', 'noopener,noreferrer');
+                closeEmailModal();
+                showToast('Opened Gmail compose with pre-filled draft! Attach your saved PDF.');
+            } else if (provider === 'zoho') {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(body).catch(() => {});
+                }
+                const params = new URLSearchParams();
+                if (to) params.set('to', to);
+                if (cc) params.set('cc', cc);
+                if (subject) params.set('subject', subject);
+                if (body) params.set('body', body);
+                const url = 'https://mail.zoho.in/zm/#compose?' + params.toString();
+                window.open(url, '_blank', 'noopener,noreferrer');
+                closeEmailModal();
+                showToast('Opened Zoho Mail! Draft body also copied to clipboard (Ctrl+V if needed).');
+            } else {
+                const qp = [];
+                if (cc) qp.push('cc=' + encodeURIComponent(cc));
+                qp.push('subject=' + encodeURIComponent(subject));
+                qp.push('body=' + encodeURIComponent(body));
+                const mailtoUrl = 'mailto:' + encodeURIComponent(to) + '?' + qp.join('&');
+                window.location.href = mailtoUrl;
+                closeEmailModal();
+                showToast('Opening your default email app with pre-filled draft!');
+            }
+        };
+
         // ==================== ADAPTIVE ORIENTATION & MOBILE ENGINE ====================
         window.applyResponsiveLayout = function() {
             const pref = safeGetLS('mg_quote_layout_pref') || 'auto';
@@ -3325,7 +3739,7 @@ ${JSON.stringify(pendingAIState)}`;
                         <div><label class="mobile-label">UOM</label><input type="text" value="${escapeHTML(uom)}" class="mobile-input text-xs text-center uppercase" oninput="updMobQuoteRow(${idx},'uom',this.value)"></div>
                         <div><label class="mobile-label">HSN/SAC</label><input type="text" value="${escapeHTML(hsn)}" class="mobile-input text-xs text-center font-mono" oninput="updMobQuoteRow(${idx},'hsn',this.value)"></div>
                     </div>
-                    ${(document.getElementById('discount-apply-to')?.value === 'line') ? `
+                    ${(document.getElementById('enable-discount-toggle')?.checked && document.getElementById('discount-apply-to')?.value === 'line') ? `
                     <div class="pt-1 border-t border-slate-200/80">
                         <label class="mobile-label text-emerald-700">Line Item Discount</label>
                         <div class="flex gap-1.5">
@@ -3375,12 +3789,15 @@ ${JSON.stringify(pendingAIState)}`;
             sv('mob-contact-name', document.getElementById('bill-contact-name')?.innerText?.trim());
             sv('mob-contact-phone', document.getElementById('bill-contact-phone')?.innerText?.trim());
             sv('mob-tax-type', document.getElementById('tax-type')?.value || 'intra');
+            const dOn = !!document.getElementById('enable-discount-toggle')?.checked;
+            const mChk = document.getElementById('mob-enable-discount-toggle'); if (mChk) mChk.checked = dOn;
             const dApply = document.getElementById('discount-apply-to')?.value || 'total';
             sv('mob-disc-apply-to', dApply);
             sv('mob-disc-mode', document.getElementById('discount-mode')?.value || 'percent');
             sv('mob-disc-val', document.getElementById('discount-value')?.value || 0);
-            const ow = document.getElementById('mob-overall-disc-wrap'); if (ow) ow.classList.toggle('hidden', dApply === 'line');
-            const lh = document.getElementById('mob-line-disc-hint'); if (lh) lh.classList.toggle('hidden', dApply !== 'line');
+            const mc = document.getElementById('mob-discount-controls'); if (mc) mc.classList.toggle('hidden', !dOn);
+            const ow = document.getElementById('mob-overall-disc-wrap'); if (ow) ow.classList.toggle('hidden', !dOn || dApply === 'line');
+            const lh = document.getElementById('mob-line-disc-hint'); if (lh) lh.classList.toggle('hidden', !dOn || dApply !== 'line');
             const ms = document.getElementById('mob-same-ship'); if (ms) ms.checked = !!document.getElementById('same-as-bill')?.checked;
             const b = document.getElementById('mob-quote-badge'); if (b) b.textContent = document.getElementById('full-doc-num')?.innerText || '';
             const mp = document.getElementById('mob-fy-prefix'); if (mp) mp.textContent = document.getElementById('fy-prefix')?.innerText || 'Quote-';
@@ -3448,6 +3865,7 @@ ${JSON.stringify(pendingAIState)}`;
             else if (act === 'duplicate') duplicateQuote(id);
             else if (act === 'delete') deleteQuote(id);
             else if (act === 'whatsapp') { loadQuoteForEdit(id); setTimeout(() => openWhatsAppModal(), 150); }
+            else if (act === 'email') { loadQuoteForEdit(id); setTimeout(() => openEmailModal(), 150); }
         };
 
         // Native Android Phone Contact Picker API (HTTPS Chrome / Edge Mobile)
