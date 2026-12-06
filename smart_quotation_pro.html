@@ -1020,6 +1020,22 @@
                     </div>
                 </div>
 
+                <div class="space-y-2 mt-2 pt-3 border-t-2 border-slate-100">
+                    <div class="text-[10px] font-black text-blue-700 uppercase tracking-widest flex items-center gap-1.5">
+                        <i class="fa-solid fa-envelope-open-text"></i> Zoho Mail Direct Connect (Optional)
+                    </div>
+                    <input type="url" id="modal_zoho_bridge_url" class="w-full border-2 border-slate-300 rounded p-2 text-xs font-mono font-bold focus:border-blue-500 outline-none placeholder-slate-300" placeholder="https://your-zoho-bridge.workers.dev">
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="email" id="modal_zoho_from" class="w-full border-2 border-slate-300 rounded p-2 text-xs font-bold focus:border-blue-500 outline-none placeholder-slate-300" placeholder="mukund.gawale@mgtransformer.com">
+                        <div class="relative w-full">
+                            <input type="password" id="modal_zoho_bridge_key" class="w-full border-2 border-slate-300 rounded p-2 pr-8 text-xs font-mono font-bold focus:border-blue-500 outline-none placeholder-slate-300" placeholder="Bridge Secret">
+                            <button type="button" onclick="toggleKeyVis('modal_zoho_bridge_key', 'eye_zoho_key')" class="absolute right-2.5 top-1/2 transform -translate-y-1/2 text-slate-400 hover:text-blue-600 transition">
+                                <i id="eye_zoho_key" class="fa-solid fa-eye text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="flex items-start gap-2 pt-1">
                     <input type="checkbox" id="save_keys_local" class="mt-0.5 rounded border-slate-300 text-orange-600 w-3.5 h-3.5 cursor-pointer" checked>
                     <label for="save_keys_local" class="text-[11px] text-slate-700 font-bold cursor-pointer">Save securely in this browser.</label>
@@ -1118,14 +1134,20 @@
                     </div>
                     <button type="button" onclick="saveNamedVectorPDFFromEmail()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1.5 rounded-md text-[10px] font-black transition whitespace-nowrap shrink-0 shadow-sm"><i class="fa-solid fa-print mr-1"></i>Save / Print PDF</button>
                 </div>
+                <div id="em-zoho-status-bar" class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 flex items-center justify-between gap-2">
+                    <div id="em-zoho-status-text" class="text-[10.5px] font-bold text-slate-600 leading-tight"><i class="fa-solid fa-plug-circle-xmark text-amber-500 mr-1"></i>Zoho Direct API not connected yet — connect in Settings to send directly &amp; load all Zoho Contacts.</div>
+                    <button type="button" id="em-zoho-sync-btn" onclick="openSettingsFromEmail()" class="bg-white hover:bg-slate-100 text-blue-700 border border-blue-200 px-2.5 py-1 rounded text-[10px] font-black whitespace-nowrap shrink-0">Connect Zoho</button>
+                </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <div>
-                        <label class="text-[10px] font-black uppercase tracking-wider text-slate-500 block mb-0.5">To (Client Email)</label>
-                        <input type="email" id="em-to" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:border-indigo-500 outline-none" placeholder="client@company.com">
+                    <div class="relative">
+                        <label class="text-[10px] font-black uppercase tracking-wider text-slate-500 block mb-0.5">To (Search Zoho / Client Contacts)</label>
+                        <input type="text" id="em-to" autocomplete="off" oninput="filterEmailContactSuggestions('em-to', 'em-to-suggest')" onfocus="filterEmailContactSuggestions('em-to', 'em-to-suggest')" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:border-indigo-500 outline-none" placeholder="Type name or email...">
+                        <div id="em-to-suggest" class="suggest-dropdown"></div>
                     </div>
-                    <div>
+                    <div class="relative">
                         <label class="text-[10px] font-black uppercase tracking-wider text-slate-500 block mb-0.5">CC (Optional)</label>
-                        <input type="text" id="em-cc" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:border-indigo-500 outline-none" placeholder="optional@company.com">
+                        <input type="text" id="em-cc" autocomplete="off" oninput="filterEmailContactSuggestions('em-cc', 'em-cc-suggest')" onfocus="filterEmailContactSuggestions('em-cc', 'em-cc-suggest')" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:border-indigo-500 outline-none" placeholder="optional@company.com">
+                        <div id="em-cc-suggest" class="suggest-dropdown"></div>
                     </div>
                 </div>
                 <div>
@@ -1137,22 +1159,33 @@
                         <label class="text-[10px] font-black uppercase tracking-wider text-slate-500">Email Pre-Text Draft</label>
                         <button type="button" onclick="copyEmailDraftOnly()" class="text-[10px] font-bold text-indigo-600 hover:underline"><i class="fa-regular fa-copy mr-0.5"></i>Copy Subject &amp; Body</button>
                     </div>
-                    <textarea id="em-body" rows="7" class="w-full border border-slate-300 rounded-lg p-2 text-[11px] font-medium text-slate-800 focus:border-indigo-500 outline-none leading-snug"></textarea>
+                    <textarea id="em-body" rows="6" class="w-full border border-slate-300 rounded-lg p-2 text-[11px] font-medium text-slate-800 focus:border-indigo-500 outline-none leading-snug"></textarea>
+                </div>
+                <div id="em-zoho-direct-box" class="hidden bg-blue-50 border-2 border-blue-200 rounded-lg p-2.5 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <label class="flex items-center gap-1.5 text-[11px] font-black text-blue-900 cursor-pointer">
+                            <input type="checkbox" id="em-attach-pdf" class="w-3.5 h-3.5 accent-blue-600" checked> Auto-Attach Quotation PDF
+                        </label>
+                        <span id="em-zoho-from-badge" class="text-[10px] font-mono font-bold text-blue-700 truncate"></span>
+                    </div>
+                    <button type="button" id="em-zoho-send-btn" onclick="sendDirectViaZohoAPI()" class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-lg text-xs font-black uppercase tracking-wider transition flex items-center justify-center gap-2 shadow-md">
+                        <i class="fa-solid fa-paper-plane"></i> Send Directly via Zoho Mail Now
+                    </button>
                 </div>
                 <div class="space-y-2 pt-1 border-t border-slate-100">
-                    <div class="text-[10px] font-black uppercase tracking-wider text-slate-500">Choose How to Open Email Draft:</div>
+                    <div class="text-[10px] font-black uppercase tracking-wider text-slate-500">Or Open Draft In External Mail Client:</div>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <button type="button" onclick="launchEmailShare('default')" class="bg-slate-800 hover:bg-slate-900 text-white px-3 py-2.5 rounded-lg text-xs font-black transition flex items-center justify-center gap-1.5 shadow-sm" title="Opens Zoho Mail App / Default Mail Client with To, Subject & Body pre-filled">
+                            <i class="fa-solid fa-paper-plane"></i> Default Mail App
+                        </button>
                         <button type="button" onclick="launchEmailShare('gmail')" class="bg-red-600 hover:bg-red-700 text-white px-3 py-2.5 rounded-lg text-xs font-black transition flex items-center justify-center gap-1.5 shadow-sm">
                             <i class="fa-brands fa-google"></i> Gmail (Web)
                         </button>
-                        <button type="button" onclick="launchEmailShare('zoho')" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2.5 rounded-lg text-xs font-black transition flex items-center justify-center gap-1.5 shadow-sm">
-                            <i class="fa-solid fa-envelope-open-text"></i> Zoho Mail
-                        </button>
-                        <button type="button" onclick="launchEmailShare('default')" class="bg-slate-800 hover:bg-slate-900 text-white px-3 py-2.5 rounded-lg text-xs font-black transition flex items-center justify-center gap-1.5 shadow-sm">
-                            <i class="fa-solid fa-paper-plane"></i> Default App
+                        <button type="button" onclick="launchEmailShare('zoho')" class="bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-300 px-3 py-2.5 rounded-lg text-xs font-black transition flex items-center justify-center gap-1.5 shadow-sm" title="Opens Zoho Webmail & copies draft to clipboard">
+                            <i class="fa-solid fa-envelope-open-text"></i> Zoho Web
                         </button>
                     </div>
-                    <p class="text-[9.5px] text-slate-500 font-semibold leading-tight">Tip: On desktop, Gmail &amp; Zoho open directly in Chrome with pre-filled draft; Default App opens your installed mail client (or Gmail/Zoho app on phone).</p>
+                    <p class="text-[9.5px] text-slate-500 font-semibold leading-tight">Sharing automatically marks this quotation as <b>Sent</b>. Note: Zoho Webmail ignores URL pre-fill on Inbox load — use <b>Send Directly via Zoho Mail</b> (via Bridge) or <b>Default Mail App</b> (mailto) for pre-filled drafts.</p>
                 </div>
             </div>
         </div>
@@ -1449,10 +1482,13 @@
             document.getElementById('modal_gemini_key').value = localStorage.getItem('mg_quote_gemini_key') || '';
             document.getElementById('modal_firebase_key').value = localStorage.getItem('mg_quote_fb_key') || '';
             document.getElementById('modal_sync_pin').value = localStorage.getItem('mg_quote_sync_pin') || '';
+            document.getElementById('modal_zoho_bridge_url').value = localStorage.getItem('mg_quote_zoho_bridge_url') || '';
+            document.getElementById('modal_zoho_from').value = localStorage.getItem('mg_quote_zoho_from') || 'mukund.gawale@mgtransformer.com';
+            document.getElementById('modal_zoho_bridge_key').value = localStorage.getItem('mg_quote_zoho_bridge_key') || '';
             document.getElementById('save_keys_local').checked = localStorage.getItem('mg_quote_save_keys') !== 'false';
             
-            ['modal_gemini_key', 'modal_firebase_key', 'modal_sync_pin'].forEach(id => document.getElementById(id).type = 'password');
-            ['eye_gemini', 'eye_firebase', 'eye_pin'].forEach(id => document.getElementById(id).className = 'fa-solid fa-eye');
+            ['modal_gemini_key', 'modal_firebase_key', 'modal_sync_pin', 'modal_zoho_bridge_key'].forEach(id => document.getElementById(id).type = 'password');
+            ['eye_gemini', 'eye_firebase', 'eye_pin', 'eye_zoho_key'].forEach(id => document.getElementById(id).className = 'fa-solid fa-eye');
 
             const modal = document.getElementById('settings-modal');
             modal.classList.remove('hidden');
@@ -1471,10 +1507,15 @@
                 localStorage.setItem('mg_quote_gemini_key', document.getElementById('modal_gemini_key').value.trim());
                 localStorage.setItem('mg_quote_fb_key', document.getElementById('modal_firebase_key').value.trim());
                 localStorage.setItem('mg_quote_sync_pin', document.getElementById('modal_sync_pin').value.trim());
+                localStorage.setItem('mg_quote_zoho_bridge_url', document.getElementById('modal_zoho_bridge_url').value.trim().replace(/\/+$/, ''));
+                localStorage.setItem('mg_quote_zoho_from', document.getElementById('modal_zoho_from').value.trim());
+                localStorage.setItem('mg_quote_zoho_bridge_key', document.getElementById('modal_zoho_bridge_key').value.trim());
                 localStorage.setItem('mg_quote_save_keys', 'true');
             } else {
                 localStorage.removeItem('mg_quote_gemini_key'); localStorage.removeItem('mg_quote_fb_key');
-                localStorage.removeItem('mg_quote_sync_pin'); localStorage.setItem('mg_quote_save_keys', 'false');
+                localStorage.removeItem('mg_quote_sync_pin'); localStorage.removeItem('mg_quote_zoho_bridge_url');
+                localStorage.removeItem('mg_quote_zoho_from'); localStorage.removeItem('mg_quote_zoho_bridge_key');
+                localStorage.setItem('mg_quote_save_keys', 'false');
             }
             closeSettings(); window.location.reload(); 
         }
@@ -3465,6 +3506,9 @@ ${JSON.stringify(pendingAIState)}`;
                 console.warn('Clipboard PNG copy skipped:', e);
             }
 
+            // Auto-update quotation status to Sent
+            markCurrentQuoteAsSent('WhatsApp');
+
             // Open WhatsApp synchronously with prefilled formal alert message
             const win = window.open(waUrl, '_blank', 'noopener,noreferrer');
             if (!win) { const l = document.createElement('a'); l.href = waUrl; l.target = '_blank'; l.rel = 'noopener noreferrer'; document.body.appendChild(l); l.click(); l.remove(); }
@@ -3497,9 +3541,11 @@ ${JSON.stringify(pendingAIState)}`;
                 const file = new File([blob], fn, { type: 'image/png' });
                 if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
                     await navigator.share({ title: fn, text: msg, files: [file] });
+                    markCurrentQuoteAsSent('WhatsApp');
                     closeWhatsAppModal();
-                    showToast('Shared Ultra-HD PNG successfully!');
+                    showToast('Shared Ultra-HD PNG & marked quotation as Sent!');
                 } else {
+                    markCurrentQuoteAsSent('WhatsApp');
                     if (navigator.clipboard && typeof ClipboardItem !== 'undefined') {
                         await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).catch(() => downloadBlobFile(blob, fn));
                     } else {
@@ -3551,6 +3597,199 @@ ${JSON.stringify(pendingAIState)}`;
             return { subject, body: bodyLines.filter(l => l !== null).join('\n') };
         }
 
+        // Auto-mark quotation status as "Sent" on WhatsApp or Email share (never downgrades Accepted/Rejected)
+        window.markCurrentQuoteAsSent = async function(channel = 'Share') {
+            try {
+                const idEl = document.getElementById('internal_quote_id');
+                let docId = idEl ? idEl.value.trim() : '';
+                if (docId) {
+                    const existing = (window.quotesData || []).find(q => String(q.id) === String(docId));
+                    const curStatus = existing ? (existing.status || 'Draft') : 'Draft';
+                    if (curStatus === 'Accepted' || curStatus === 'Rejected' || curStatus === 'Sent') return;
+                    if (typeof window.changeQuoteStatus === 'function') {
+                        await window.changeQuoteStatus(docId, 'Sent');
+                    }
+                    const modeEl = document.getElementById('editor_mode_text');
+                    if (modeEl && existing && existing.quoteNo) {
+                        modeEl.innerHTML = `Editing <span class="text-orange-500">${escapeHTML(existing.quoteNo)}</span> <span class="ml-1 text-[10px] bg-orange-100 text-orange-700 px-1.5 py-0.5 rounded">SENT</span>`;
+                    }
+                } else {
+                    // Brand-new unsaved quotation: auto-save silently with status = 'Sent' so directory tracks it immediately
+                    window.ensureUniqueNewQuoteSeq();
+                    window.updateDocNumberDisplay(true);
+                    const state = window.serializeState();
+                    const newId = 'quote_' + Date.now();
+                    if (idEl) idEl.value = newId;
+                    const lines = htmlToCleanLines(state.bill_to_address || '');
+                    const clientName = lines[0] || 'Unknown Client';
+                    const clientCity = lines.length > 1 ? (lines[lines.length - 1].split(',')[0] || '').trim() : '';
+                    const parseMoney = elId => parseFloat((document.getElementById(elId)?.innerText || '0').replace(/[^\d.-]/g, '')) || 0;
+                    const payload = {
+                        date: state.doc_date || '',
+                        quoteNo: document.getElementById('full-doc-num')?.innerText || '',
+                        clientName,
+                        clientCity,
+                        basicAmount: parseMoney('basic-amount'),
+                        amount: parseMoney('grand-total'),
+                        status: 'Sent',
+                        timestamp: Date.now(),
+                        stateData: state
+                    };
+                    if (typeof window.saveQuoteToCloud === 'function') {
+                        await window.saveQuoteToCloud(newId, state, payload);
+                    }
+                }
+            } catch (e) {
+                console.warn('Auto-mark Sent skipped:', e);
+            }
+        };
+
+        window.__ZOHO_CONTACTS_CACHE__ = [];
+        try {
+            const cached = JSON.parse(safeGetLS('mg_quote_zoho_contacts_cache') || '[]');
+            if (Array.isArray(cached)) window.__ZOHO_CONTACTS_CACHE__ = cached;
+        } catch(_) {}
+
+        window.openSettingsFromEmail = function() {
+            closeEmailModal();
+            setTimeout(() => openSettings(), 220);
+        };
+
+        function getAllMergedEmailContacts() {
+            const seen = new Set();
+            const list = [];
+            const add = (name, email, source) => {
+                const em = String(email || '').trim();
+                if (!em || !em.includes('@')) return;
+                const key = em.toLowerCase();
+                if (seen.has(key)) return;
+                seen.add(key);
+                list.push({ name: String(name || '').trim(), email: em, source });
+            };
+            (window.__ZOHO_CONTACTS_CACHE__ || []).forEach(c => add(c.name || c.displayName || '', c.email || c.emailId || '', 'Zoho'));
+            (window.custMasterData || []).forEach(c => add(c.contact_name ? `${c.contact_name} (${c.name || ''})` : (c.name || ''), c.email || '', 'Client'));
+            try {
+                const map = JSON.parse(safeGetLS('mg_quote_client_emails') || '{}');
+                Object.entries(map).forEach(([k, v]) => add(k, v, 'Saved'));
+            } catch(_) {}
+            return list;
+        }
+
+        window.filterEmailContactSuggestions = function(inputId, dropdownId) {
+            const inp = document.getElementById(inputId);
+            const dd = document.getElementById(dropdownId);
+            if (!inp || !dd) return;
+            const parts = inp.value.split(',');
+            const q = (parts[parts.length - 1] || '').trim().toLowerCase();
+            const all = getAllMergedEmailContacts();
+            const matches = q
+                ? all.filter(c => c.email.toLowerCase().includes(q) || c.name.toLowerCase().includes(q))
+                : all;
+            if (!matches.length) { dd.style.display = 'none'; return; }
+            dd.innerHTML = '';
+            matches.slice(0, 10).forEach(m => {
+                const div = document.createElement('div');
+                div.className = 'suggest-item flex items-center justify-between gap-2';
+                div.innerHTML = `<div class="min-w-0 truncate"><strong class="text-slate-800">${escapeHTML(m.name || m.email)}</strong>${m.name ? ` <span class="text-[10px] text-slate-500">&lt;${escapeHTML(m.email)}&gt;</span>` : ''}</div><span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 shrink-0">${escapeHTML(m.source)}</span>`;
+                div.onmousedown = (e) => {
+                    e.preventDefault();
+                    parts[parts.length - 1] = m.email;
+                    inp.value = parts.map(p => p.trim()).filter(Boolean).join(', ');
+                    dd.style.display = 'none';
+                };
+                dd.appendChild(div);
+            });
+            dd.style.display = 'block';
+        };
+        document.addEventListener('click', (e) => {
+            ['em-to', 'em-cc'].forEach(id => {
+                const inp = document.getElementById(id), dd = document.getElementById(id + '-suggest');
+                if (inp && dd && e.target !== inp && !dd.contains(e.target)) dd.style.display = 'none';
+            });
+        });
+
+        window.syncZohoContacts = async function(silent = false) {
+            const bridgeUrl = (safeGetLS('mg_quote_zoho_bridge_url') || '').trim().replace(/\/+$/, '');
+            const bridgeKey = (safeGetLS('mg_quote_zoho_bridge_key') || '').trim();
+            if (!bridgeUrl) return;
+            const stEl = document.getElementById('em-zoho-status-text');
+            if (stEl && !silent) stEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-blue-600 mr-1"></i>Syncing Zoho Mail contacts...';
+            try {
+                const res = await fetch(bridgeUrl + '/contacts', {
+                    method: 'GET',
+                    headers: bridgeKey ? { 'x-bridge-key': bridgeKey } : {}
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+                const contacts = Array.isArray(data.contacts) ? data.contacts : [];
+                window.__ZOHO_CONTACTS_CACHE__ = contacts;
+                safeSetLS('mg_quote_zoho_contacts_cache', JSON.stringify(contacts));
+                if (stEl) stEl.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i>Zoho Mail Connected &bull; <b>${contacts.length}</b> contacts synced`;
+                if (!silent) showToast(`Synced ${contacts.length} Zoho Mail contacts!`);
+            } catch (err) {
+                if (stEl) stEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-amber-600 mr-1"></i>Zoho Bridge reachable issue: ${escapeHTML(err.message)}`;
+                if (!silent) showToast('Zoho contacts sync failed: ' + err.message, 'error');
+            }
+        };
+
+        async function generateQuotePdfBase64ForEmail() {
+            const blob = await generateUltraHdQuotePngBlob();
+            const b64 = await new Promise((resolve, reject) => {
+                const rd = new FileReader();
+                rd.onload = () => resolve(String(rd.result || '').split(',')[1] || '');
+                rd.onerror = () => reject(new Error('Failed to encode attachment'));
+                rd.readAsDataURL(blob);
+            });
+            return { fileName: getQuoteBaseFilename() + '_HD.png', mimeType: 'image/png', base64: b64 };
+        }
+
+        window.sendDirectViaZohoAPI = async function() {
+            const bridgeUrl = (safeGetLS('mg_quote_zoho_bridge_url') || '').trim().replace(/\/+$/, '');
+            const bridgeKey = (safeGetLS('mg_quote_zoho_bridge_key') || '').trim();
+            const fromAddress = (safeGetLS('mg_quote_zoho_from') || 'mukund.gawale@mgtransformer.com').trim();
+            if (!bridgeUrl) { openSettingsFromEmail(); return; }
+
+            const to = (document.getElementById('em-to')?.value || '').trim();
+            const cc = (document.getElementById('em-cc')?.value || '').trim();
+            const subject = (document.getElementById('em-subject')?.value || '').trim();
+            const body = (document.getElementById('em-body')?.value || '').trim();
+            if (!to) return showToast('Enter at least one recipient email in To.', 'error');
+
+            const btn = document.getElementById('em-zoho-send-btn');
+            const origHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending via Zoho Mail...';
+            try {
+                let attachment = null;
+                if (document.getElementById('em-attach-pdf')?.checked) {
+                    attachment = await generateQuotePdfBase64ForEmail();
+                }
+                const res = await fetch(bridgeUrl + '/send', {
+                    method: 'POST',
+                    headers: Object.assign({ 'Content-Type': 'application/json' }, bridgeKey ? { 'x-bridge-key': bridgeKey } : {}),
+                    body: JSON.stringify({ fromAddress, toAddress: to, ccAddress: cc, subject, content: body, attachment })
+                });
+                const data = await res.json();
+                if (!res.ok || data.error) throw new Error(data.error || ('HTTP ' + res.status));
+
+                // Remember client email locally
+                const lines = htmlToCleanLines(document.getElementById('bill-to-address')?.innerHTML || '');
+                const cName = (lines[0] || '').trim().toLowerCase();
+                if (cName && to) {
+                    try { const map = JSON.parse(safeGetLS('mg_quote_client_emails') || '{}'); map[cName] = to; safeSetLS('mg_quote_client_emails', JSON.stringify(map)); } catch(_) {}
+                }
+                safeSetLS('mg_quote_email_cc', cc);
+                await markCurrentQuoteAsSent('Zoho Email');
+                closeEmailModal();
+                showToast('Quotation sent directly via Zoho Mail & status marked Sent!');
+            } catch (err) {
+                showToast('Zoho send failed: ' + err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+            }
+        };
+
         window.openEmailModal = function() {
             const draft = buildEmailQuoteDraft();
             const pdfName = getQuotePdfFilename();
@@ -3573,6 +3812,24 @@ ${JSON.stringify(pendingAIState)}`;
             document.getElementById('em-cc').value = safeGetLS('mg_quote_email_cc') || '';
             document.getElementById('em-subject').value = draft.subject;
             document.getElementById('em-body').value = draft.body;
+
+            const bridgeUrl = (safeGetLS('mg_quote_zoho_bridge_url') || '').trim();
+            const zBox = document.getElementById('em-zoho-direct-box');
+            const stEl = document.getElementById('em-zoho-status-text');
+            const syncBtn = document.getElementById('em-zoho-sync-btn');
+            const fromBadge = document.getElementById('em-zoho-from-badge');
+            if (bridgeUrl) {
+                if (zBox) zBox.classList.remove('hidden');
+                if (fromBadge) fromBadge.textContent = 'From: ' + (safeGetLS('mg_quote_zoho_from') || 'mukund.gawale@mgtransformer.com');
+                if (stEl) stEl.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i>Zoho Mail Connected &bull; <b>${(window.__ZOHO_CONTACTS_CACHE__ || []).length}</b> contacts loaded`;
+                if (syncBtn) { syncBtn.textContent = 'Sync Contacts'; syncBtn.onclick = () => syncZohoContacts(false); }
+                if (!(window.__ZOHO_CONTACTS_CACHE__ || []).length) syncZohoContacts(true);
+            } else {
+                if (zBox) zBox.classList.add('hidden');
+                if (stEl) stEl.innerHTML = '<i class="fa-solid fa-plug-circle-xmark text-amber-500 mr-1"></i>Zoho Direct API not connected yet — connect in Settings to send directly &amp; load Zoho Contacts.';
+                if (syncBtn) { syncBtn.textContent = 'Connect Zoho'; syncBtn.onclick = () => openSettingsFromEmail(); }
+            }
+
             const m = document.getElementById('email-modal');
             m.classList.remove('hidden');
             setTimeout(() => { m.classList.remove('opacity-0'); document.getElementById('email-modal-card').classList.remove('scale-95'); }, 10);
@@ -3619,6 +3876,7 @@ ${JSON.stringify(pendingAIState)}`;
                 } catch(_) {}
             }
             safeSetLS('mg_quote_email_cc', cc);
+            markCurrentQuoteAsSent('Email');
 
             if (provider === 'gmail') {
                 const params = new URLSearchParams({ view: 'cm', fs: '1', to, su: subject, body });
