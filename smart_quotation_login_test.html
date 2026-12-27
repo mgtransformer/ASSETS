@@ -5859,10 +5859,9 @@ window.addEventListener('load',()=>{
   const current=()=>document.getElementById('internal_quote_id')?.value||'';
   const guard=(n,blocked,msg)=>{const f=window[n]; if(typeof f!=='function') return;
     window[n]=function(...a){ if(staff()&&blocked(...a)){ alert(msg); return; } return f.apply(this,a); };};
-  const noEdit='This quotation is approved. You can view, print or share it. Ask the owner for any change.';
-  ['loadQuoteForEdit','reviseQuoteFromDirectory','duplicateQuote'].forEach(n=>guard(n,id=>locked(id),noEdit));
-  guard('reviseCurrentQuote',()=>locked(current()),noEdit);
-  guard('switchView',v=>/edit|form/i.test(v)&&locked(current()),noEdit);
+  const noEdit='This quotation is approved. You can view, print or share it. To change it, use Revise or Duplicate.';
+  guard('loadQuoteForEdit',id=>!window.mgRevising&&locked(id),noEdit);
+  const rv=window.reviseQuoteFromDirectory; if(rv) window.reviseQuoteFromDirectory=function(...a){ window.mgRevising=true; try{return rv.apply(this,a);} finally{window.mgRevising=false;} };
   const wait='This quotation is not approved yet. It can be printed or shared after approval.';
   guard('shareQuoteFromDirectory',id=>!locked(id),wait);
   ['openWhatsAppModal','openEmailModal','saveNamedVectorPDF','saveNamedVectorPDFFromEmail','printQuotePreview','downloadQuotePreviewHTML','downloadUltraHdQuotePngOnly','nativeShareQuotePNG'].forEach(n=>guard(n,()=>!locked(n.includes('Preview')?window.mgPreviewId:current()),wait));
