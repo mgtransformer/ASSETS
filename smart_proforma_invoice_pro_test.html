@@ -10,9 +10,9 @@
 
     <meta name="theme-color" content="#059669">
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -175,7 +175,7 @@
         }
     </style>
 </head>
-<body class="flex flex-col min-h-screen"><div id="mgGate" style="position:fixed;inset:0;z-index:99999;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px"><b>MG Transformer staff sign in</b><button disabled style="padding:10px 18px;border:1px solid #333;border-radius:8px">Sign in with Google</button><p></p></div>
+<body class="flex flex-col min-h-screen"><div id="mgGate" style="position:fixed;inset:0;z-index:99999;background:linear-gradient(145deg,#0f172a 0%,#1e293b 55%,#0f172a 100%);display:flex;align-items:center;justify-content:center;padding:20px;font-family:'Inter',system-ui,sans-serif"><div style="width:100%;max-width:410px;background:#ffffff;border-radius:18px;padding:32px 28px;box-shadow:0 24px 60px rgba(0,0,0,0.45);border-top:4px solid #ea580c;text-align:center"><img src="./MG_LOGO_WITH_NAME-removebg-preview.png" onerror="this.style.display='none'" alt="MG Transformer" style="height:48px;width:auto;margin:0 auto 14px;display:block;object-fit:contain"><h2 style="margin:0 0 6px;font-size:20px;font-weight:800;color:#0f172a;letter-spacing:-0.01em">MG Transformer Workspace</h2><p style="margin:0 0 22px;font-size:13px;line-height:1.5;color:#475569">Sign in with your authorized Google account to access Proforma Invoice PRO.</p><div id="mgGateKeyWrap" style="display:none;margin-bottom:14px;text-align:left"><label style="display:block;font-size:11px;font-weight:700;color:#334155;margin-bottom:5px;text-transform:uppercase;letter-spacing:0.04em">One-Time Firebase Web API Key</label><input id="mgGateKeyInput" type="password" placeholder="Paste Firebase API Key (AIzaSy...)" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:13px;outline:none;margin-bottom:10px"><button id="mgGateKeySave" type="button" style="width:100%;padding:10px 16px;border:none;border-radius:10px;background:#ea580c;color:#fff;font-size:13px;font-weight:700;cursor:pointer">Continue to Google Sign-In</button></div><button id="mgGateBtn" type="button" disabled style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 18px;border:1.5px solid #cbd5e1;border-radius:10px;background:#ffffff;color:#0f172a;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,0.06)"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Continue with Google</span></button><p id="mgGateMsg" style="margin:12px 0 0;min-height:18px;font-size:12px;font-weight:600;color:#dc2626"></p></div></div>
 
     <script>
         var __IS_FROZEN_PI__ = false;
@@ -1172,14 +1172,23 @@
             const today=new Date().toDateString();
             if(localStorage.getItem('mg_login_day')!==today && auth.currentUser) await signOut(auth);
             if(!role(auth.currentUser)){
-                const box=document.getElementById('mgGate'); box.querySelector('button').disabled=false;
-                await new Promise(done=>box.querySelector('button').onclick=async()=>{
+                const box=document.getElementById('mgGate');
+                const btn=document.getElementById('mgGateBtn')||box?.querySelector('button');
+                const msg=document.getElementById('mgGateMsg')||box?.querySelector('p');
+                if(btn){ btn.style.display='flex'; btn.disabled=false; }
+                await new Promise(done=>{ btn.onclick=async()=>{
+                    btn.disabled=true; if(msg) msg.textContent='';
                     try{ const r=await signInWithPopup(auth,new GoogleAuthProvider());
-                        if(role(r.user)){box.remove();done();} else {await signOut(auth); box.querySelector('p').textContent='This account is not approved.';}
-                    }catch(e){box.querySelector('p').textContent=e.message;}
-                });
+                        if(role(r.user)){ box?.remove(); done(); }
+                        else { await signOut(auth); if(msg) msg.textContent='This Google account is not authorized for MG Transformer Workspace.'; btn.disabled=false; }
+                    }catch(e){ if(msg) msg.textContent=e.message; btn.disabled=false; }
+                }; });
             }
-            window.mgRole=role(auth.currentUser); localStorage.setItem('mg_login_day',today); document.getElementById('mgGate')?.remove();
+            window.mgRole=role(auth.currentUser);
+            const em=(auth.currentUser?.email||'').toLowerCase();
+            window.mgUserName=em===OWNER?'Mukund':(em.startsWith('akshay')?'Akshay':(em.startsWith('soham')?'Soham':(auth.currentUser?.displayName||'Team Member').split(' ')[0]));
+            localStorage.setItem('mg_login_day',today);
+            document.getElementById('mgGate')?.remove();
         }
 
         const MY_FIREBASE_CONFIG = {
@@ -1199,14 +1208,44 @@
 
         async function initFirebase() {
             try {
-                if (window.__IS_FROZEN_PI__) { document.getElementById('mgGate')?.remove(); return; }
-                if (window.location.protocol === 'content:') { document.getElementById('mgGate')?.remove(); throw new Error("Opened from local Downloads (content://). Open via HTTPS for Cloud Sync."); }
+                if (window.__IS_FROZEN_PI__) {
+                    document.getElementById('mgGate')?.remove();
+                    window.mgAuthComplete = true;
+                    if (typeof window.initAppAfterAuth === 'function') window.initAppAfterAuth();
+                    return;
+                }
+                if (window.location.protocol === 'content:' || window.location.protocol === 'file:') {
+                    document.getElementById('mgGate')?.remove();
+                    window.mgAuthComplete = true;
+                    throw new Error("Opened locally (file/content). Open via HTTPS for Google Sign-In & Cloud Sync.");
+                }
                 let fbKey = '', pin = '';
                 try {
                     fbKey = localStorage.getItem('mg_quote_fb_key') || localStorage.getItem('mg_dc_fb_key') || '';
                     pin = localStorage.getItem('mg_quote_sync_pin') || localStorage.getItem('mg_dc_sync_pin') || '';
                 } catch(err) {}
-                if (!fbKey || !pin) { document.getElementById('mgGate')?.remove(); throw new Error("Credentials missing. Running local only."); }
+                if (!fbKey) {
+                    const wrap = document.getElementById('mgGateKeyWrap');
+                    const inp = document.getElementById('mgGateKeyInput');
+                    const saveBtn = document.getElementById('mgGateKeySave');
+                    const gBtn = document.getElementById('mgGateBtn');
+                    const msg = document.getElementById('mgGateMsg');
+                    if (wrap && inp && saveBtn) {
+                        wrap.style.display = 'block';
+                        if (gBtn) gBtn.style.display = 'none';
+                        fbKey = await new Promise(resolve => {
+                            saveBtn.onclick = () => {
+                                const v = (inp.value || '').trim();
+                                if (!v) { if (msg) msg.textContent = 'Please enter your Firebase Web API Key to continue.'; return; }
+                                try { localStorage.setItem('mg_quote_fb_key', v); } catch(_) {}
+                                if (msg) msg.textContent = '';
+                                wrap.style.display = 'none';
+                                if (gBtn) gBtn.style.display = 'flex';
+                                resolve(v);
+                            };
+                        });
+                    }
+                }
 
                 document.getElementById('cloud-status').innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Connecting...';
                 if (!app) {
@@ -1216,6 +1255,18 @@
                 }
 
                 await mgLogin(auth);
+                window.mgAuthComplete = true;
+                if (typeof window.initAppAfterAuth === 'function') window.initAppAfterAuth();
+                if (typeof window.showToast === 'function' && window.mgUserName) {
+                    window.showToast(`Welcome${window.mgRole === 'owner' ? ' back' : ''}, ${window.mgUserName}${window.mgRole === 'owner' ? ' (Owner)' : ''}`);
+                }
+
+                try { pin = localStorage.getItem('mg_quote_sync_pin') || localStorage.getItem('mg_dc_sync_pin') || ''; } catch(_) {}
+                if (!pin) {
+                    document.getElementById('cloud-status').innerHTML = '<i class="fa-solid fa-key text-amber-400"></i> PIN Needed';
+                    setTimeout(() => { if (typeof window.openSettings === 'function') window.openSettings(); }, 450);
+                    return;
+                }
 
                 onAuthStateChanged(auth, (user) => {
                     if (user) {
@@ -1231,6 +1282,8 @@
                 });
             } catch(e) {
                 console.warn(e.message);
+                document.getElementById('mgGate')?.remove();
+                window.mgAuthComplete = true;
                 document.getElementById('cloud-status').innerHTML = '<i class="fa-solid fa-hard-drive text-amber-500"></i> LOCAL ONLY';
                 db = null; userId = null;
                 try {
@@ -1239,6 +1292,7 @@
                     window.itemMasterData = JSON.parse(localStorage.getItem('mg_quote_local_items')) || [];
                     window.custMasterData = JSON.parse(localStorage.getItem('mg_quote_local_custs')) || [];
                 } catch(_) {}
+                if (typeof window.initAppAfterAuth === 'function') window.initAppAfterAuth();
                 if (typeof window.updateFYDropdown === 'function') window.updateFYDropdown();
                 if (typeof window.renderDashboard === 'function') window.renderDashboard();
                 if (typeof window.tryResolvePendingURLParams === 'function') window.tryResolvePendingURLParams();
@@ -3211,7 +3265,9 @@ CURRENT PI STATE JSON:\n${JSON.stringify(state)}` }];
             } catch (err) { if (err.name !== 'AbortError') showToast('Contacts error: ' + err.message, 'error'); }
         };
 
-        window.onload = function() {
+        window.initAppAfterAuth = function() {
+            if (window._mgAppInited) return;
+            window._mgAppInited = true;
             applyResponsiveLayout();
             if (window.__IS_FROZEN_PI__) {
                 switchView('editor'); resetPIHistory(); return;
@@ -3224,10 +3280,16 @@ CURRENT PI STATE JSON:\n${JSON.stringify(state)}` }];
             tryResolvePendingURLParams();
 
             if (!window._urlParamHandled) {
-                if (safeGetLS('mg_quote_fb_key') && safeGetLS('mg_quote_sync_pin')) switchView('dashboard');
-                else { switchView('editor'); setTimeout(() => showAlert('Welcome to Proforma Invoice PRO', 'Click Settings to verify your shared Firebase Key, Sync PIN & Gemini API Key.', 'info'), 900); }
+                switchView('dashboard');
             }
             resetPIHistory();
+        };
+
+        window.onload = function() {
+            applyResponsiveLayout();
+            if (window.__IS_FROZEN_PI__ || window.mgAuthComplete) {
+                window.initAppAfterAuth();
+            }
         };
     </script>
 <script>
@@ -3255,7 +3317,7 @@ window.addEventListener('load',()=>{
   const pv=window.previewPI; if(pv) window.previewPI=function(id){window.mgPreviewId=id; return pv.apply(this,arguments);};
 });
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 window.addEventListener('load',()=>{
   const box=document.getElementById('wa-message-preview'); if(!box) return;
