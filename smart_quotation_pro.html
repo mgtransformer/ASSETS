@@ -201,7 +201,7 @@
         }
     </style>
 </head>
-<body class="flex flex-col min-h-screen"><div id="mgGate" style="position:fixed;inset:0;z-index:99999;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px"><b>MG Transformer staff sign in</b><button disabled style="padding:10px 18px;border:1px solid #333;border-radius:8px">Sign in with Google</button><p></p></div>
+<body class="flex flex-col min-h-screen">
 
     <script>
         var __IS_FROZEN_QUOTE__ = false; 
@@ -227,7 +227,7 @@
             <button onclick="switchView('dashboard')" id="btn-nav-dash" class="bg-slate-800 text-slate-300 hover:bg-slate-700 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-sm border border-slate-700 whitespace-nowrap" title="Directory">
                 <i class="fa-solid fa-folder-open"></i> <span class="hidden sm:inline">Directory</span>
             </button>
-            <button onclick="createNewQuote(); switchView('editor');" id="btn-nav-new" class="bg-orange-600 text-white hover:bg-orange-700 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-sm border border-orange-700 whitespace-nowrap" title="New Quote">
+            <button onclick="switchView('editor'); createNewQuote();" id="btn-nav-new" class="bg-orange-600 text-white hover:bg-orange-700 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-sm border border-orange-700 whitespace-nowrap" title="New Quote">
                 <i class="fa-solid fa-plus"></i> <span class="hidden sm:inline">New Quote</span>
             </button>
             <a href="./smart_proforma_invoice_pro.html" class="bg-slate-800 text-emerald-300 hover:bg-slate-700 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-sm border border-slate-700 whitespace-nowrap" title="Open Proforma Invoice PRO">
@@ -287,7 +287,7 @@
                 </div>
             </div>
             <div id="mobile_dash_list" class="mobile-only-block divide-y divide-slate-200 bg-white pb-24 flex-1"></div>
-            <button onclick="createNewQuote(); switchView('editor');" class="mobile-only-flex fixed bottom-5 right-5 z-30 w-14 h-14 rounded-full bg-slate-900 hover:bg-orange-600 text-white shadow-2xl items-center justify-center text-2xl transition active:scale-95 border-2 border-orange-500" title="New Quotation">
+            <button onclick="switchView('editor'); createNewQuote();" class="mobile-only-flex fixed bottom-5 right-5 z-30 w-14 h-14 rounded-full bg-slate-900 hover:bg-orange-600 text-white shadow-2xl items-center justify-center text-2xl transition active:scale-95 border-2 border-orange-500" title="New Quotation">
                 <i class="fa-solid fa-plus"></i>
             </button>
 
@@ -1415,39 +1415,8 @@
     <!-- Firebase Logic -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc as _setDoc, deleteDoc as _deleteDoc, onSnapshot, collection, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-        const OWNER='mukund.gawale.0@gmail.com';
-        const STAFF=['akshay.mgtransformer@gmail.com','soham.mgtransformer@gmail.com'];
-        const isOwner=()=>window.mgRole==='owner';
-        const LOCKED=['Approved','Sent','Accepted'];
-        function deny(m){ alert(m); throw new Error(m); }
-        async function setDoc(ref,data,opt){
-            if(!isOwner() && ref.path.includes('/quotations/')){
-                const old=await getDoc(ref);
-                if(old.exists() && data.status==='Sent' && ['Approved','Sent'].includes(old.data().status)) return _setDoc(ref,{status:'Sent'},{merge:true});
-                if(old.exists() && LOCKED.includes(old.data().status)) deny('This quotation is approved. Only the owner can change it.');
-                if(data.status && data.status!=='Draft') data={...data,status:'Draft'};
-            }
-            return _setDoc(ref,data,opt);
-        }
-        async function deleteDoc(ref){ if(!isOwner()) deny('Only the owner can delete.'); return _deleteDoc(ref); }
-        async function mgLogin(auth){
-            await auth.authStateReady();
-            const role=u=>{const e=u&&u.email&&u.email.toLowerCase(); return e===OWNER?'owner':STAFF.includes(e)?'staff':null;};
-            const today=new Date().toDateString();
-            if(localStorage.getItem('mg_login_day')!==today && auth.currentUser) await signOut(auth);
-            if(!role(auth.currentUser)){
-                const box=document.getElementById('mgGate'); box.querySelector('button').disabled=false;
-                await new Promise(done=>box.querySelector('button').onclick=async()=>{
-                    try{ const r=await signInWithPopup(auth,new GoogleAuthProvider());
-                        if(role(r.user)){box.remove();done();} else {await signOut(auth); box.querySelector('p').textContent='This account is not approved.';}
-                    }catch(e){box.querySelector('p').textContent=e.message;}
-                });
-            }
-            window.mgRole=role(auth.currentUser); localStorage.setItem('mg_login_day',today); document.getElementById('mgGate')?.remove();
-        }
-
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const MY_FIREBASE_CONFIG = {
             authDomain: "mg-quotation-pro.firebaseapp.com",
@@ -1473,7 +1442,7 @@
                     fbKey = localStorage.getItem('mg_quote_fb_key') || localStorage.getItem('mg_dc_fb_key') || '';
                     pin = localStorage.getItem('mg_quote_sync_pin') || localStorage.getItem('mg_dc_sync_pin') || '';
                 } catch(err) {}
-                if(!fbKey || !pin) { document.getElementById("mgGate")?.remove(); throw new Error("Credentials missing. Running local only."); }
+                if(!fbKey || !pin) throw new Error("Credentials missing. Running local only.");
 
                 document.getElementById('cloud-status').innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Connecting...';
                 if (!app) { 
@@ -1482,7 +1451,10 @@
                     db = getFirestore(app); 
                 }
                 
-                await mgLogin(auth);
+                await Promise.race([
+                    signInAnonymously(auth),
+                    new Promise((_, rej) => setTimeout(() => rej(new Error("Cloud Sync timed out.")), 7000))
+                ]);
                 
                 onAuthStateChanged(auth, (user) => {
                     if (user) {
@@ -3976,7 +3948,6 @@ ${JSON.stringify(pendingAIState)}`;
         }
 
         // Genuine Ultra-HD Uncropped PNG Engine (Direct html2canvas 1.4.1 @ 3.5x, zero blur)
-        window.mgQuotePng = () => generateUltraHdQuotePngBlob(); window.mgQuoteName = () => getQuoteBaseFilename();
         async function generateUltraHdQuotePngBlob() {
             if (typeof window.html2canvas === 'undefined' && typeof html2pdf === 'undefined') {
                 throw new Error('Image engine not loaded yet.');
@@ -4022,8 +3993,6 @@ ${JSON.stringify(pendingAIState)}`;
             host.style.cssText = `position:fixed;left:-12000px;top:0;width:${BASE_W + 40}px;height:auto;overflow:visible;opacity:1;pointer-events:none;z-index:-1;background:#ffffff;`;
             host.appendChild(clone);
             document.body.appendChild(host);
-            const imgFix = document.createElement('style'); imgFix.textContent = 'img{display:inline-block !important}'; document.head.appendChild(imgFix);
-            const tw = document.createTreeWalker(clone, NodeFilter.SHOW_TEXT); while (tw.nextNode()) { const t = tw.currentNode; if (t.nodeValue.includes('&amp;')) t.nodeValue = t.nodeValue.replace(/&amp;/g, '&'); }
 
             try {
                 if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch(_) {} }
@@ -4069,10 +4038,6 @@ ${JSON.stringify(pendingAIState)}`;
                 }
 
                 return await new Promise((resolve, reject) => {
-                imgFix.remove();
-                { const pad = Math.round(canvas.width * 0.03); const out = document.createElement('canvas');
-                  out.width = canvas.width + pad * 2; out.height = canvas.height + pad * 2;
-                  const c = out.getContext('2d'); c.fillStyle = '#ffffff'; c.fillRect(0, 0, out.width, out.height); c.drawImage(canvas, pad, pad); canvas = out; }
                     canvas.toBlob(b => b ? resolve(b) : reject(new Error('PNG export failed')), 'image/png', 1.0);
                 });
             } finally {
@@ -5851,63 +5816,5 @@ ${JSON.stringify(pendingAIState)}`;
             resetQuoteHistory();
         };
     </script>
-<script>
-window.addEventListener('load',()=>{
-  ['exportSelectedQuotes','exportLocalBackup','downloadDirectoryCSV','handleRestoreBackup','deleteQuote','deleteMasterRecord','deleteMasterRecordFromCloud'].forEach(n=>{
-    const f=window[n]; if(typeof f!=='function') return;
-    window[n]=function(...a){ if(window.mgRole!=='owner'){ alert('Only the owner can do this.'); return; } return f.apply(this,a); };
-  });
-});
-</script>
-<script>
-window.addEventListener('load',()=>{
-  const LOCKED=['Approved','Sent','Accepted'];
-  const staff=()=>window.mgRole!=='owner';
-  const locked=id=>{const q=(window.quotesData||[]).find(x=>String(x.id)===String(id)); return !!q&&LOCKED.includes(q.status);};
-  const current=()=>document.getElementById('internal_quote_id')?.value||'';
-  const guard=(n,blocked,msg)=>{const f=window[n]; if(typeof f!=='function') return;
-    window[n]=function(...a){ if(staff()&&blocked(...a)){ alert(msg); return; } return f.apply(this,a); };};
-  const noEdit='This quotation is approved. You can view, print or share it. To change it, use Revise or Duplicate.';
-  guard('loadQuoteForEdit',id=>!window.mgRevising&&locked(id),noEdit);
-  const rv=window.reviseQuoteFromDirectory; if(rv) window.reviseQuoteFromDirectory=function(...a){ window.mgRevising=true; try{return rv.apply(this,a);} finally{window.mgRevising=false;} };
-  const wait='This quotation is not approved yet. It can be printed or shared after approval.';
-  guard('shareQuoteFromDirectory',id=>!locked(id),wait);
-  ['openWhatsAppModal','openEmailModal','saveNamedVectorPDF','saveNamedVectorPDFFromEmail','printQuotePreview','downloadQuotePreviewHTML','downloadUltraHdQuotePngOnly','nativeShareQuotePNG'].forEach(n=>guard(n,()=>!locked(n.includes('Preview')?window.mgPreviewId:current()),wait));
-  const pv=window.previewQuote; if(pv) window.previewQuote=function(id){window.mgPreviewId=id; return pv.apply(this,arguments);};
-});
-</script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script>
-window.addEventListener('load',()=>{
-  [['wa-message-preview'],['em-body']].forEach(([id])=>{
-    const box=document.getElementById(id); if(!box) return;
-    const btn=document.createElement('button'); btn.type='button'; let file=null, key='';
-    const label='Make PDF to share';
-    btn.textContent=label; btn.style.cssText='display:block;width:100%;margin:8px 0;padding:10px;border-radius:8px;background:#c2410c;color:#fff;font-weight:700';
-    box.after(btn);
-    const stamp=()=>JSON.stringify(window.serializeState());
-    btn.onclick=async()=>{
-      try{
-        if(file && key===stamp()){
-          if(navigator.canShare && navigator.canShare({files:[file]})) await navigator.share({files:[file],text:box.value});
-          else { const l=document.createElement('a'); l.href=URL.createObjectURL(file); l.download=file.name; l.click(); }
-          btn.textContent=label; file=null; return;
-        }
-        btn.disabled=true; btn.textContent='Preparing PDF...';
-        key=stamp();
-        const png=await window.mgQuotePng(); const img=await createImageBitmap(png);
-        const w=595, h=Math.round(img.height*w/img.width);
-        const c=document.createElement('canvas'); c.width=Math.min(img.width,2000); c.height=Math.round(img.height*c.width/img.width);
-        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-        const doc=new window.jspdf.jsPDF({unit:'pt',format:[w,h],orientation:h>w?'p':'l'});
-        doc.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',0,0,w,h);
-        file=new File([doc.output('blob')],window.mgQuoteName()+'.pdf',{type:'application/pdf'});
-        btn.textContent='Share PDF now';
-      }catch(e){ if(e.name!=='AbortError'){ alert('PDF failed: '+e.message); btn.textContent=label; file=null; } }
-      finally{ btn.disabled=false; }
-    };
-  });
-});
-</script>
 </body>
 </html>
