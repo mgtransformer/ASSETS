@@ -201,7 +201,7 @@
         }
     </style>
 </head>
-<body class="flex flex-col min-h-screen">
+<body class="flex flex-col min-h-screen"><div id="mgGate" style="position:fixed;inset:0;z-index:99999;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px"><b>MG Transformer staff sign in</b><button disabled style="padding:10px 18px;border:1px solid #333;border-radius:8px">Sign in with Google</button><p></p></div>
 
     <script>
         var __IS_FROZEN_QUOTE__ = false; 
@@ -227,7 +227,7 @@
             <button onclick="switchView('dashboard')" id="btn-nav-dash" class="bg-slate-800 text-slate-300 hover:bg-slate-700 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-sm border border-slate-700 whitespace-nowrap" title="Directory">
                 <i class="fa-solid fa-folder-open"></i> <span class="hidden sm:inline">Directory</span>
             </button>
-            <button onclick="switchView('editor'); createNewQuote();" id="btn-nav-new" class="bg-orange-600 text-white hover:bg-orange-700 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-sm border border-orange-700 whitespace-nowrap" title="New Quote">
+            <button onclick="createNewQuote(); switchView('editor');" id="btn-nav-new" class="bg-orange-600 text-white hover:bg-orange-700 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-sm border border-orange-700 whitespace-nowrap" title="New Quote">
                 <i class="fa-solid fa-plus"></i> <span class="hidden sm:inline">New Quote</span>
             </button>
             <a href="./smart_proforma_invoice_pro.html" class="bg-slate-800 text-emerald-300 hover:bg-slate-700 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-sm border border-slate-700 whitespace-nowrap" title="Open Proforma Invoice PRO">
@@ -287,7 +287,7 @@
                 </div>
             </div>
             <div id="mobile_dash_list" class="mobile-only-block divide-y divide-slate-200 bg-white pb-24 flex-1"></div>
-            <button onclick="switchView('editor'); createNewQuote();" class="mobile-only-flex fixed bottom-5 right-5 z-30 w-14 h-14 rounded-full bg-slate-900 hover:bg-orange-600 text-white shadow-2xl items-center justify-center text-2xl transition active:scale-95 border-2 border-orange-500" title="New Quotation">
+            <button onclick="createNewQuote(); switchView('editor');" class="mobile-only-flex fixed bottom-5 right-5 z-30 w-14 h-14 rounded-full bg-slate-900 hover:bg-orange-600 text-white shadow-2xl items-center justify-center text-2xl transition active:scale-95 border-2 border-orange-500" title="New Quotation">
                 <i class="fa-solid fa-plus"></i>
             </button>
 
@@ -1415,8 +1415,38 @@
     <!-- Firebase Logic -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc as _setDoc, deleteDoc as _deleteDoc, onSnapshot, collection, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        const OWNER='mukund.gawale.0@gmail.com';
+        const STAFF=['akshay.mgtransformer@gmail.com','soham.mgtransformer@gmail.com'];
+        const isOwner=()=>window.mgRole==='owner';
+        const LOCKED=['Approved','Sent','Accepted'];
+        function deny(m){ alert(m); throw new Error(m); }
+        async function setDoc(ref,data,opt){
+            if(!isOwner() && ref.path.includes('/quotations/')){
+                const old=await getDoc(ref);
+                if(old.exists() && LOCKED.includes(old.data().status)) deny('This quotation is approved. Only the owner can change it.');
+                if(data.status && data.status!=='Draft') data={...data,status:'Draft'};
+            }
+            return _setDoc(ref,data,opt);
+        }
+        async function deleteDoc(ref){ if(!isOwner()) deny('Only the owner can delete.'); return _deleteDoc(ref); }
+        async function mgLogin(auth){
+            await auth.authStateReady();
+            const role=u=>{const e=u&&u.email&&u.email.toLowerCase(); return e===OWNER?'owner':STAFF.includes(e)?'staff':null;};
+            const today=new Date().toDateString();
+            if(localStorage.getItem('mg_login_day')!==today && auth.currentUser) await signOut(auth);
+            if(!role(auth.currentUser)){
+                const box=document.getElementById('mgGate'); box.querySelector('button').disabled=false;
+                await new Promise(done=>box.querySelector('button').onclick=async()=>{
+                    try{ const r=await signInWithPopup(auth,new GoogleAuthProvider());
+                        if(role(r.user)){box.remove();done();} else {await signOut(auth); box.querySelector('p').textContent='This account is not approved.';}
+                    }catch(e){box.querySelector('p').textContent=e.message;}
+                });
+            }
+            window.mgRole=role(auth.currentUser); localStorage.setItem('mg_login_day',today); document.getElementById('mgGate')?.remove();
+        }
+
 
         const MY_FIREBASE_CONFIG = {
             authDomain: "mg-quotation-pro.firebaseapp.com",
@@ -1442,7 +1472,7 @@
                     fbKey = localStorage.getItem('mg_quote_fb_key') || localStorage.getItem('mg_dc_fb_key') || '';
                     pin = localStorage.getItem('mg_quote_sync_pin') || localStorage.getItem('mg_dc_sync_pin') || '';
                 } catch(err) {}
-                if(!fbKey || !pin) throw new Error("Credentials missing. Running local only.");
+                if(!fbKey || !pin) { document.getElementById("mgGate")?.remove(); throw new Error("Credentials missing. Running local only."); }
 
                 document.getElementById('cloud-status').innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Connecting...';
                 if (!app) { 
@@ -1451,10 +1481,7 @@
                     db = getFirestore(app); 
                 }
                 
-                await Promise.race([
-                    signInAnonymously(auth),
-                    new Promise((_, rej) => setTimeout(() => rej(new Error("Cloud Sync timed out.")), 7000))
-                ]);
+                await mgLogin(auth);
                 
                 onAuthStateChanged(auth, (user) => {
                     if (user) {
@@ -5816,5 +5843,30 @@ ${JSON.stringify(pendingAIState)}`;
             resetQuoteHistory();
         };
     </script>
+<script>
+window.addEventListener('load',()=>{
+  ['exportSelectedQuotes','exportLocalBackup','downloadDirectoryCSV','handleRestoreBackup','deleteQuote','deleteMasterRecord','deleteMasterRecordFromCloud'].forEach(n=>{
+    const f=window[n]; if(typeof f!=='function') return;
+    window[n]=function(...a){ if(window.mgRole!=='owner'){ alert('Only the owner can do this.'); return; } return f.apply(this,a); };
+  });
+});
+</script>
+<script>
+window.addEventListener('load',()=>{
+  const LOCKED=['Approved','Sent','Accepted'];
+  const staff=()=>window.mgRole!=='owner';
+  const locked=id=>{const q=(window.quotesData||[]).find(x=>String(x.id)===String(id)); return !!q&&LOCKED.includes(q.status);};
+  const current=()=>document.getElementById('internal_quote_id')?.value||'';
+  const guard=(n,blocked,msg)=>{const f=window[n]; if(typeof f!=='function') return;
+    window[n]=function(...a){ if(staff()&&blocked(...a)){ alert(msg); return; } return f.apply(this,a); };};
+  const noEdit='This quotation is approved. You can view, print or share it. To change it, use Revise or Duplicate.';
+  guard('loadQuoteForEdit',id=>!window.mgRevising&&locked(id),noEdit);
+  const rv=window.reviseQuoteFromDirectory; if(rv) window.reviseQuoteFromDirectory=function(...a){ window.mgRevising=true; try{return rv.apply(this,a);} finally{window.mgRevising=false;} };
+  const wait='This quotation is not approved yet. It can be printed or shared after approval.';
+  guard('shareQuoteFromDirectory',id=>!locked(id),wait);
+  ['openWhatsAppModal','openEmailModal','saveNamedVectorPDF','saveNamedVectorPDFFromEmail','printQuotePreview','downloadQuotePreviewHTML','downloadUltraHdQuotePngOnly','nativeShareQuotePNG'].forEach(n=>guard(n,()=>!locked(n.includes('Preview')?window.mgPreviewId:current()),wait));
+  const pv=window.previewQuote; if(pv) window.previewQuote=function(id){window.mgPreviewId=id; return pv.apply(this,arguments);};
+});
+</script>
 </body>
 </html>
