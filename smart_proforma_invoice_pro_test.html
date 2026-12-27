@@ -1785,7 +1785,7 @@
                         <td class="text-center space-x-1 whitespace-nowrap">
                             <button onclick="previewPI(${escapeHTML(JSON.stringify(String(p.id)))})" class="text-slate-400 hover:text-indigo-600 bg-slate-50 hover:bg-indigo-50 px-2 py-1.5 rounded border border-slate-200 transition" title="Preview"><i class="fa-solid fa-eye"></i></button>
                             <button onclick="duplicatePI(${escapeHTML(JSON.stringify(String(p.id)))})" class="text-slate-400 hover:text-amber-600 bg-slate-50 hover:bg-amber-50 px-2 py-1.5 rounded border border-slate-200 transition" title="Duplicate"><i class="fa-solid fa-copy"></i></button>
-                            <button onclick="loadPIForEdit(${escapeHTML(JSON.stringify(String(p.id)))})" class="text-slate-400 hover:text-blue-600 bg-slate-50 hover:bg-blue-50 px-2 py-1.5 rounded border border-slate-200 transition" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                            <button onclick="loadPIForEdit(${escapeHTML(JSON.stringify(String(p.id)))})" class="${(window.mgRole !== 'owner' && ['approved','sent','part paid','paid'].includes(String(p.status||'').trim().toLowerCase())) ? 'text-amber-600 bg-amber-50 hover:bg-amber-100 border-amber-300' : 'text-slate-400 hover:text-blue-600 bg-slate-50 hover:bg-blue-50 border-slate-200'} px-2 py-1.5 rounded border transition" title="${(window.mgRole !== 'owner' && ['approved','sent','part paid','paid'].includes(String(p.status||'').trim().toLowerCase())) ? 'Locked — Owner Control Only' : 'Edit'}"><i class="fa-solid ${(window.mgRole !== 'owner' && ['approved','sent','part paid','paid'].includes(String(p.status||'').trim().toLowerCase())) ? 'fa-lock' : 'fa-pen'}"></i></button>
                             <button onclick="deletePI(${escapeHTML(JSON.stringify(String(p.id)))})" class="text-slate-400 hover:text-red-600 bg-slate-50 hover:bg-red-50 px-2 py-1.5 rounded border border-slate-200 transition" title="Delete"><i class="fa-solid fa-trash"></i></button>
                         </td>
                     </tr>`;
@@ -1858,7 +1858,15 @@
 
         window.loadPIForEdit = function(id) {
             const p = (window.piData || []).find(x => String(x.id) === String(id));
-            if (p && p.stateData) {
+            if (!p) return;
+            const normStatus = String(p.status || 'Draft').trim().toLowerCase();
+            if (window.mgRole !== 'owner' && ['approved', 'sent', 'part paid', 'paid'].includes(normStatus)) {
+                const warnMsg = `Proforma Invoice ${p.piNo || ''} is marked as "${p.status}" and is locked under Owner Control.\n\nOnly the Owner can edit locked Proforma Invoices. You can Preview, Print, Share, or use Duplicate to create a new draft.`;
+                if (typeof window.showAlert === 'function') window.showAlert('Owner Control — Editing Locked', warnMsg, 'error');
+                else alert(warnMsg);
+                return;
+            }
+            if (p.stateData) {
                 document.getElementById('internal_pi_id').value = p.id;
                 document.getElementById('source_quote_id').value = p.sourceQuoteId || p.stateData.source_quote_id || '';
                 document.getElementById('source_quote_no').value = p.quoteRef || p.stateData.quote_ref || '';
@@ -3348,18 +3356,17 @@ window.addEventListener('load',()=>{
 </script>
 <script>
 window.addEventListener('load',()=>{
-  const LOCKED=['Approved','Sent','Part Paid','Paid'];
+  const LOCKED=['approved','sent','part paid','paid'];
   const staff=()=>window.mgRole!=='owner';
-  const locked=id=>{const p=(window.piData||[]).find(x=>String(x.id)===String(id)); return !!p&&LOCKED.includes(p.status);};
+  const locked=id=>{const p=(window.piData||[]).find(x=>String(x.id)===String(id)); return !!p&&LOCKED.includes(String(p.status||'').trim().toLowerCase());};
   const current=()=>document.getElementById('internal_pi_id')?.value||'';
-  const guard=(n,blocked,msg)=>{const f=window[n]; if(typeof f!=='function') return;
-    window[n]=function(...a){ if(staff()&&blocked(...a)){ alert(msg); return; } return f.apply(this,a); };};
-  const noEdit='This Proforma Invoice is approved. You can view, print or share it. To change it, use Duplicate.';
-  guard('loadPIForEdit',id=>locked(id),noEdit);
-  const wait='This Proforma Invoice is not approved yet. It can be printed or shared after approval.';
-  guard('sharePIFromDirectory',id=>!locked(id),wait);
-  ['openWhatsAppModal','launchEmailShare','saveNamedVectorPDF','printPIPreview','downloadPIPreviewHTML','downloadUltraHdPIPngOnly','nativeSharePIPNG','saveAsHTMLOffline'].forEach(n=>guard(n,()=>!locked(n.includes('Preview')?window.mgPreviewId:current()),wait));
-  const origPrint=window.print; if(typeof origPrint==='function') window.print=function(...a){ if(!window.__IS_FROZEN_PI__&&staff()&&!locked(current())){ alert(wait); return; } return origPrint.apply(this,a); };
+  const warn=(title,msg)=>{ if(typeof window.showAlert==='function') window.showAlert(title,msg,'error'); else alert(msg); };
+  const guard=(n,blocked,title,msg)=>{const f=window[n]; if(typeof f!=='function') return;
+    window[n]=function(...a){ if(staff()&&blocked(...a)){ warn(title,msg); return; } return f.apply(this,a); };};
+  const wait='This Proforma Invoice is not approved yet. It can be printed or shared only after Owner approval.';
+  guard('sharePIFromDirectory',id=>!locked(id),'Approval Required',wait);
+  ['openWhatsAppModal','launchEmailShare','saveNamedVectorPDF','printPIPreview','downloadPIPreviewHTML','downloadUltraHdPIPngOnly','nativeSharePIPNG','saveAsHTMLOffline'].forEach(n=>guard(n,()=>!locked(n.includes('Preview')?window.mgPreviewId:current()),'Approval Required',wait));
+  const origPrint=window.print; if(typeof origPrint==='function') window.print=function(...a){ if(!window.__IS_FROZEN_PI__&&staff()&&!locked(current())){ warn('Approval Required',wait); return; } return origPrint.apply(this,a); };
   const pv=window.previewPI; if(pv) window.previewPI=function(id){window.mgPreviewId=id; return pv.apply(this,arguments);};
 });
 </script>
