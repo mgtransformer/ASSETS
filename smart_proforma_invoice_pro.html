@@ -10,9 +10,9 @@
 
     <meta name="theme-color" content="#059669">
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -26,9 +26,6 @@
             --erp-gold: #d97706;
         }
         body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #0f172a; overflow-x: hidden; }
-        body.mg-locked { background-color: #0f172a !important; overflow: hidden !important; }
-        body.mg-locked #app-header, body.mg-locked main, body.mg-locked .modal-backdrop { display: none !important; }
-        @keyframes mgSpin { to { transform: rotate(360deg); } }
 
         /* Editor Specific Styles */
         .document-container { background: #ffffff; max-width: 210mm; min-height: 297mm; margin: 0 auto; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); padding: 10mm; box-sizing: border-box; font-size: 11px; line-height: 1.4; color: #000; }
@@ -102,7 +99,6 @@
 
         /* PI Status Colors */
         .status-draft { background-color: #e0f2fe; color: #0284c7; border-color: #bae6fd; }
-        .status-approved { background-color: #fef9c3; color: #ca8a04; border-color: #fde047; }
         .status-sent { background-color: #ffedd5; color: #ea580c; border-color: #fed7aa; }
         .status-partpaid { background-color: #fef3c7; color: #b45309; border-color: #fcd34d; }
         .status-paid { background-color: #dcfce7; color: #15803d; border-color: #86efac; }
@@ -178,7 +174,7 @@
         }
     </style>
 </head>
-<body class="flex flex-col min-h-screen mg-locked"><div id="mgGate" style="position:fixed;inset:0;z-index:99999;background:linear-gradient(145deg,#0f172a 0%,#1e293b 55%,#0f172a 100%);display:flex;align-items:center;justify-content:center;padding:20px;font-family:'Inter',system-ui,sans-serif"><div style="width:100%;max-width:420px;background:#ffffff;border-radius:18px;padding:30px 26px;box-shadow:0 24px 60px rgba(0,0,0,0.45);border-top:4px solid #ea580c;text-align:center"><img src="./MG_LOGO_WITH_NAME-removebg-preview.png" onerror="this.style.display='none'" alt="MG Transformer" style="height:46px;width:auto;margin:0 auto 14px;display:block;object-fit:contain"><h2 id="mgGateTitle" style="margin:0 0 6px;font-size:20px;font-weight:800;color:#0f172a;letter-spacing:-0.01em">MG Transformer Workspace</h2><p id="mgGateSub" style="margin:0 0 20px;font-size:13px;line-height:1.5;color:#475569">Sign in with your authorized Google account to access Proforma Invoice PRO.</p><div id="mgGateKeyWrap" style="display:none;margin-bottom:14px;text-align:left"><label style="display:block;font-size:11px;font-weight:700;color:#334155;margin-bottom:5px;text-transform:uppercase;letter-spacing:0.04em">Firebase Web API Key (Required to connect Google Sign-In)</label><input id="mgGateKeyInput" type="password" placeholder="Paste Firebase API Key (AIzaSy...)" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:13px;outline:none;margin-bottom:10px"><button id="mgGateKeySave" type="button" style="width:100%;padding:10px 16px;border:none;border-radius:10px;background:#ea580c;color:#fff;font-size:13px;font-weight:700;cursor:pointer">Continue to Google Sign-In</button></div><button id="mgGateBtn" type="button" disabled style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 18px;border:1.5px solid #cbd5e1;border-radius:10px;background:#ffffff;color:#0f172a;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,0.06)"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Continue with Google</span></button><div id="mgGateSetupWrap" style="display:none;text-align:left"><div style="margin-bottom:10px"><label style="display:block;font-size:11px;font-weight:700;color:#334155;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.04em">1. Firebase Web API Key</label><input id="mgSetupFb" type="password" placeholder="AIzaSy..." style="width:100%;box-sizing:border-box;padding:9px 12px;border:1.5px solid #cbd5e1;border-radius:9px;font-size:13px;outline:none"></div><div style="margin-bottom:10px"><label style="display:block;font-size:11px;font-weight:700;color:#334155;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.04em">2. Gemini API Key</label><input id="mgSetupGemini" type="password" placeholder="AIzaSy..." style="width:100%;box-sizing:border-box;padding:9px 12px;border:1.5px solid #cbd5e1;border-radius:9px;font-size:13px;outline:none"></div><div style="margin-bottom:14px"><label style="display:block;font-size:11px;font-weight:700;color:#334155;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.04em">3. Device Sync PIN</label><input id="mgSetupPin" type="password" placeholder="Enter shared Sync PIN" style="width:100%;box-sizing:border-box;padding:9px 12px;border:1.5px solid #cbd5e1;border-radius:9px;font-size:13px;outline:none"></div><button id="mgSetupSaveBtn" type="button" style="width:100%;padding:11px 16px;border:none;border-radius:10px;background:#059669;color:#fff;font-size:14px;font-weight:700;cursor:pointer">Save &amp; Open Dashboard</button></div><div id="mgGateLoading" style="display:none;padding:14px 0"><div style="width:28px;height:28px;border:3px solid #e2e8f0;border-top-color:#ea580c;border-radius:50%;margin:0 auto 10px;animation:mgSpin 0.8s linear infinite"></div><div id="mgGateLoadText" style="font-size:13px;font-weight:700;color:#334155">Syncing your workspace &amp; Proforma Invoices...</div></div><p id="mgGateMsg" style="margin:12px 0 0;min-height:18px;font-size:12px;font-weight:600;color:#dc2626"></p></div></div>
+<body class="flex flex-col min-h-screen">
 
     <script>
         var __IS_FROZEN_PI__ = false;
@@ -244,7 +240,6 @@
                 <div class="flex items-center overflow-x-auto no-scrollbar px-2 border-t border-slate-100 gap-1" id="mobile-status-tabs">
                     <button onclick="setDashboardFilter('All')" id="m-tab-All" class="mobile-tab-active px-3 py-2.5 text-xs font-bold text-slate-600 whitespace-nowrap">All (<span id="m-count-All">0</span>)</button>
                     <button onclick="setDashboardFilter('Draft')" id="m-tab-Draft" class="px-3 py-2.5 text-xs font-bold text-slate-500 whitespace-nowrap">Draft (<span id="m-count-Draft">0</span>)</button>
-                    <button onclick="setDashboardFilter('Approved')" id="m-tab-Approved" class="px-3 py-2.5 text-xs font-bold text-slate-500 whitespace-nowrap">Approved (<span id="m-count-Approved">0</span>)</button>
                     <button onclick="setDashboardFilter('Sent')" id="m-tab-Sent" class="px-3 py-2.5 text-xs font-bold text-slate-500 whitespace-nowrap">Sent (<span id="m-count-Sent">0</span>)</button>
                     <button onclick="setDashboardFilter('Part Paid')" id="m-tab-Part Paid" class="px-3 py-2.5 text-xs font-bold text-slate-500 whitespace-nowrap">Part Paid (<span id="m-count-Part Paid">0</span>)</button>
                     <button onclick="setDashboardFilter('Paid')" id="m-tab-Paid" class="px-3 py-2.5 text-xs font-bold text-slate-500 whitespace-nowrap">Paid (<span id="m-count-Paid">0</span>)</button>
@@ -256,7 +251,7 @@
                 <i class="fa-solid fa-plus"></i>
             </button>
 
-            <div class="desktop-only-grid grid-cols-2 md:grid-cols-7 gap-2 shrink-0">
+            <div class="desktop-only-grid grid-cols-2 md:grid-cols-6 gap-2 shrink-0">
                 <div onclick="setDashboardFilter('All')" class="cursor-pointer bg-white p-3 rounded-xl border-2 border-slate-200 hover:border-slate-400 shadow-sm flex flex-col items-center transition-all" id="filter-All">
                     <span class="text-[10px] font-black uppercase text-slate-500">All PIs</span>
                     <span class="text-lg font-black text-slate-800" id="count-All">0</span>
@@ -264,10 +259,6 @@
                 <div onclick="setDashboardFilter('Draft')" class="cursor-pointer bg-blue-50 p-3 rounded-xl border-2 border-blue-200 hover:border-blue-400 shadow-sm flex flex-col items-center transition-all" id="filter-Draft">
                     <span class="text-[10px] font-black uppercase text-blue-600">Drafts</span>
                     <span class="text-lg font-black text-blue-700" id="count-Draft">0</span>
-                </div>
-                <div onclick="setDashboardFilter('Approved')" class="cursor-pointer bg-yellow-50 p-3 rounded-xl border-2 border-yellow-200 hover:border-yellow-400 shadow-sm flex flex-col items-center transition-all" id="filter-Approved">
-                    <span class="text-[10px] font-black uppercase text-yellow-600">Approved</span>
-                    <span class="text-lg font-black text-yellow-700" id="count-Approved">0</span>
                 </div>
                 <div onclick="setDashboardFilter('Sent')" class="cursor-pointer bg-orange-50 p-3 rounded-xl border-2 border-orange-200 hover:border-orange-400 shadow-sm flex flex-col items-center transition-all" id="filter-Sent">
                     <span class="text-[10px] font-black uppercase text-orange-600">Sent</span>
@@ -1152,54 +1143,8 @@
     <!-- ==================== FIREBASE CLOUD SYNC (SHARED WITH QUOTATION PRO) ==================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc as _setDoc, deleteDoc as _deleteDoc, onSnapshot, collection, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-        const OWNER='mukund.gawale.0@gmail.com';
-        const STAFF=['akshay.mgtransformer@gmail.com','soham.mgtransformer@gmail.com'];
-        const isOwner=()=>window.mgRole==='owner';
-        const LOCKED=['Approved','Sent','Part Paid','Paid'];
-        function deny(m){ alert(m); throw new Error(m); }
-        async function setDoc(ref,data,opt){
-            if(!isOwner() && ref.path.includes('/proforma_invoices/')){
-                const old=await getDoc(ref);
-                if(old.exists() && data.status==='Sent' && ['Approved','Sent'].includes(old.data().status)) return _setDoc(ref,{status:'Sent'},{merge:true});
-                if(old.exists() && LOCKED.includes(old.data().status)) deny('This Proforma Invoice is approved. Only the owner can change it.');
-                if(data.status && data.status!=='Draft') data={...data,status:'Draft'};
-            }
-            return _setDoc(ref,data,opt);
-        }
-        async function deleteDoc(ref){ if(!isOwner()) deny('Only the owner can delete.'); return _deleteDoc(ref); }
-        function mgUnlockApp(){
-            window.mgAuthComplete = true;
-            if (typeof window.initAppAfterAuth === 'function') window.initAppAfterAuth();
-            document.body.classList.remove('mg-locked');
-            document.getElementById('mgGate')?.remove();
-            if (typeof window.showToast === 'function' && window.mgUserName) {
-                window.showToast(`Welcome${window.mgRole === 'owner' ? ' back' : ''}, ${window.mgUserName}${window.mgRole === 'owner' ? ' (Owner)' : ''}`);
-            }
-        }
-        async function mgLogin(auth){
-            await auth.authStateReady();
-            const role=u=>{const e=u&&u.email&&u.email.toLowerCase(); return e===OWNER?'owner':STAFF.includes(e)?'staff':null;};
-            const today=new Date().toDateString();
-            if(localStorage.getItem('mg_login_day')!==today && auth.currentUser) await signOut(auth);
-            if(!role(auth.currentUser)){
-                const btn=document.getElementById('mgGateBtn');
-                const msg=document.getElementById('mgGateMsg');
-                if(btn){ btn.style.display='flex'; btn.disabled=false; }
-                await new Promise(done=>{ btn.onclick=async()=>{
-                    btn.disabled=true; if(msg) msg.textContent='';
-                    try{ const r=await signInWithPopup(auth,new GoogleAuthProvider());
-                        if(role(r.user)){ done(); }
-                        else { await signOut(auth); if(msg) msg.textContent='This Google account is not authorized for MG Transformer Workspace.'; btn.disabled=false; }
-                    }catch(e){ if(msg) msg.textContent=e.message; btn.disabled=false; }
-                }; });
-            }
-            window.mgRole=role(auth.currentUser);
-            const em=(auth.currentUser?.email||'').toLowerCase();
-            window.mgUserName=em===OWNER?'Mukund':(em.startsWith('akshay')?'Akshay':(em.startsWith('soham')?'Soham':(auth.currentUser?.displayName||'Team Member').split(' ')[0]));
-            localStorage.setItem('mg_login_day',today);
-        }
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const MY_FIREBASE_CONFIG = {
             authDomain: "mg-quotation-pro.firebaseapp.com",
@@ -1210,7 +1155,6 @@
         };
         let app, db, auth, userId;
         let piPath = '', quotesPath = '', itemMasterPath = '', custMasterPath = '';
-        let _firstSyncDone = null;
 
         window.piData = [];
         window.quotesData = [];
@@ -1219,45 +1163,13 @@
 
         async function initFirebase() {
             try {
-                if (window.__IS_FROZEN_PI__) {
-                    mgUnlockApp();
-                    return;
-                }
-                if (window.location.protocol === 'content:' || window.location.protocol === 'file:') {
-                    const msg = document.getElementById('mgGateMsg');
-                    const gBtn = document.getElementById('mgGateBtn');
-                    if (gBtn) gBtn.style.display = 'none';
-                    if (msg) msg.textContent = 'Please open via the live HTTPS web link for Google Sign-In.';
-                    return;
-                }
-                let fbKey = '', geminiKey = '', pin = '';
+                if (window.location.protocol === 'content:') throw new Error("Opened from local Downloads (content://). Open via HTTPS for Cloud Sync.");
+                let fbKey = '', pin = '';
                 try {
-                    fbKey = (localStorage.getItem('mg_quote_fb_key') || localStorage.getItem('mg_dc_fb_key') || '').trim();
-                    geminiKey = (localStorage.getItem('mg_quote_gemini_key') || '').trim();
-                    pin = (localStorage.getItem('mg_quote_sync_pin') || localStorage.getItem('mg_dc_sync_pin') || '').trim();
+                    fbKey = localStorage.getItem('mg_quote_fb_key') || localStorage.getItem('mg_dc_fb_key') || '';
+                    pin = localStorage.getItem('mg_quote_sync_pin') || localStorage.getItem('mg_dc_sync_pin') || '';
                 } catch(err) {}
-                if (!fbKey) {
-                    const wrap = document.getElementById('mgGateKeyWrap');
-                    const inp = document.getElementById('mgGateKeyInput');
-                    const saveBtn = document.getElementById('mgGateKeySave');
-                    const gBtn = document.getElementById('mgGateBtn');
-                    const msg = document.getElementById('mgGateMsg');
-                    if (wrap && inp && saveBtn) {
-                        wrap.style.display = 'block';
-                        if (gBtn) gBtn.style.display = 'none';
-                        fbKey = await new Promise(resolve => {
-                            saveBtn.onclick = () => {
-                                const v = (inp.value || '').trim();
-                                if (!v) { if (msg) msg.textContent = 'Please enter your Firebase Web API Key to continue.'; return; }
-                                try { localStorage.setItem('mg_quote_fb_key', v); } catch(_) {}
-                                if (msg) msg.textContent = '';
-                                wrap.style.display = 'none';
-                                if (gBtn) gBtn.style.display = 'flex';
-                                resolve(v);
-                            };
-                        });
-                    }
-                }
+                if (!fbKey || !pin) throw new Error("Credentials missing. Running local only.");
 
                 document.getElementById('cloud-status').innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Connecting...';
                 if (!app) {
@@ -1266,81 +1178,36 @@
                     db = getFirestore(app);
                 }
 
-                // Step 1: Google Sign-In
-                await mgLogin(auth);
+                await Promise.race([
+                    signInAnonymously(auth),
+                    new Promise((_, rej) => setTimeout(() => rej(new Error("Cloud Sync timed out.")), 7000))
+                ]);
 
-                // Step 2: Verify Firebase API Key, Gemini API Key & Device Sync PIN BEFORE showing dashboard
-                try {
-                    fbKey = (localStorage.getItem('mg_quote_fb_key') || fbKey || '').trim();
-                    geminiKey = (localStorage.getItem('mg_quote_gemini_key') || '').trim();
-                    pin = (localStorage.getItem('mg_quote_sync_pin') || localStorage.getItem('mg_dc_sync_pin') || '').trim();
-                } catch(_) {}
-                if (!fbKey || !geminiKey || !pin) {
-                    const gBtn = document.getElementById('mgGateBtn');
-                    const setupWrap = document.getElementById('mgGateSetupWrap');
-                    const title = document.getElementById('mgGateTitle');
-                    const sub = document.getElementById('mgGateSub');
-                    const msg = document.getElementById('mgGateMsg');
-                    const fInp = document.getElementById('mgSetupFb');
-                    const gInp = document.getElementById('mgSetupGemini');
-                    const pInp = document.getElementById('mgSetupPin');
-                    const sBtn = document.getElementById('mgSetupSaveBtn');
-                    if (gBtn) gBtn.style.display = 'none';
-                    if (title) title.textContent = `Welcome, ${window.mgUserName || 'Team'}`;
-                    if (sub) sub.textContent = 'Complete your workspace credentials below to unlock the dashboard.';
-                    if (fInp) fInp.value = fbKey;
-                    if (gInp) gInp.value = geminiKey;
-                    if (pInp) pInp.value = pin;
-                    if (setupWrap) setupWrap.style.display = 'block';
-                    await new Promise(resolve => {
-                        sBtn.onclick = () => {
-                            const nf = (fInp.value || '').trim();
-                            const ng = (gInp.value || '').trim();
-                            const np = (pInp.value || '').trim();
-                            if (!nf || !ng || !np) {
-                                if (msg) msg.textContent = 'Please enter Firebase API Key, Gemini API Key, and Device Sync PIN.';
-                                return;
-                            }
-                            fbKey = nf; geminiKey = ng; pin = np;
-                            try {
-                                localStorage.setItem('mg_quote_fb_key', fbKey);
-                                localStorage.setItem('mg_quote_gemini_key', geminiKey);
-                                localStorage.setItem('mg_quote_sync_pin', pin);
-                            } catch(_) {}
-                            if (msg) msg.textContent = '';
-                            setupWrap.style.display = 'none';
-                            resolve();
-                        };
-                    });
-                }
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        userId = `custom_sync_${pin}`;
+                        piPath = `artifacts/mg-pi-pro/users/${userId}/proforma_invoices`;
+                        quotesPath = `artifacts/mg-quote-pro/users/${userId}/quotations`;
+                        itemMasterPath = `artifacts/mg-quote-pro/users/${userId}/item_master`;
+                        custMasterPath = `artifacts/mg-quote-pro/users/${userId}/customer_master`;
 
-                // Step 3: Sync cloud data while still behind the gate, then reveal dashboard cleanly
-                const gBtn = document.getElementById('mgGateBtn');
-                const loadBox = document.getElementById('mgGateLoading');
-                const sub = document.getElementById('mgGateSub');
-                if (gBtn) gBtn.style.display = 'none';
-                if (sub) sub.textContent = 'Authenticated. Preparing your live dashboard...';
-                if (loadBox) loadBox.style.display = 'block';
-
-                const firstSyncPromise = new Promise(resolve => { _firstSyncDone = resolve; });
-                userId = `custom_sync_${pin}`;
-                piPath = `artifacts/mg-pi-pro/users/${userId}/proforma_invoices`;
-                quotesPath = `artifacts/mg-quote-pro/users/${userId}/quotations`;
-                itemMasterPath = `artifacts/mg-quote-pro/users/${userId}/item_master`;
-                custMasterPath = `artifacts/mg-quote-pro/users/${userId}/customer_master`;
-                document.getElementById('cloud-status').innerHTML = '<i class="fa-solid fa-cloud text-emerald-400"></i> Cloud Synced';
-                setupListeners();
-
-                await Promise.race([firstSyncPromise, new Promise(r => setTimeout(r, 3500))]);
-                mgUnlockApp();
+                        document.getElementById('cloud-status').innerHTML = '<i class="fa-solid fa-cloud text-emerald-400"></i> Cloud Synced';
+                        setupListeners();
+                    }
+                });
             } catch(e) {
                 console.warn(e.message);
-                const msg = document.getElementById('mgGateMsg');
-                const loadBox = document.getElementById('mgGateLoading');
-                const gBtn = document.getElementById('mgGateBtn');
-                if (loadBox) loadBox.style.display = 'none';
-                if (gBtn) { gBtn.style.display = 'flex'; gBtn.disabled = false; }
-                if (msg) msg.textContent = e.message || 'Sign-in failed. Please try again.';
+                document.getElementById('cloud-status').innerHTML = '<i class="fa-solid fa-hard-drive text-amber-500"></i> LOCAL ONLY';
+                db = null; userId = null;
+                try {
+                    window.piData = JSON.parse(localStorage.getItem('mg_pi_local_data')) || [];
+                    window.quotesData = JSON.parse(localStorage.getItem('mg_quote_local_data')) || [];
+                    window.itemMasterData = JSON.parse(localStorage.getItem('mg_quote_local_items')) || [];
+                    window.custMasterData = JSON.parse(localStorage.getItem('mg_quote_local_custs')) || [];
+                } catch(_) {}
+                if (typeof window.updateFYDropdown === 'function') window.updateFYDropdown();
+                if (typeof window.renderDashboard === 'function') window.renderDashboard();
+                if (typeof window.tryResolvePendingURLParams === 'function') window.tryResolvePendingURLParams();
             }
         }
 
@@ -1352,7 +1219,6 @@
                 window.piData = [];
                 snap.forEach(d => window.piData.push({ id: d.id, ...d.data() }));
                 try { localStorage.setItem('mg_pi_local_data', JSON.stringify(window.piData)); } catch(_) {}
-                if (_firstSyncDone) { const fn = _firstSyncDone; _firstSyncDone = null; fn(); }
                 const seqDate = document.getElementById('doc-date').value;
                 if (!document.getElementById('internal_pi_id').value && !window._manualPISeqEdited && seqDate) {
                     document.getElementById('doc-seq-num').value = window.nextDirectoryPISequence(seqDate);
@@ -1485,28 +1351,16 @@
         };
 
         window.changePIStatus = async function(id, newStatus) {
-            const existing = (window.piData || []).find(p => p.id === id);
-            if (!isOwner()) {
-                const cur = (existing && existing.status) || 'Draft';
-                if (!(newStatus === 'Sent' && ['Approved', 'Sent'].includes(cur))) {
-                    alert(LOCKED.includes(cur)
-                        ? 'This Proforma Invoice is approved. Only the owner can change it.'
-                        : 'Only the owner can approve or change Proforma Invoice status.');
-                    window.renderDashboard();
-                    return false;
-                }
-            }
             if (!db || !userId) {
                 const row = (window.piData || []).find(p => p.id === id);
                 if (row) { row.status = newStatus; try { localStorage.setItem('mg_pi_local_data', JSON.stringify(window.piData)); } catch(_) {} window.renderDashboard(); }
-                return true;
+                return;
             }
             try {
                 await setDoc(doc(db, piPath, id), { status: newStatus }, { merge: true });
                 const idx = window.piData.findIndex(p => p.id === id);
                 if (idx > -1) { window.piData[idx].status = newStatus; window.renderDashboard(); }
-                return true;
-            } catch (e) { console.error(e); window.renderDashboard(); return false; }
+            } catch (e) { console.error(e); }
         };
 
         window.deletePI = async function(id) {
@@ -1680,7 +1534,6 @@
         function getStatusColor(status) {
             switch(status) {
                 case 'Draft': return 'blue-400';
-                case 'Approved': return 'yellow-400';
                 case 'Sent': return 'orange-400';
                 case 'Part Paid': return 'amber-400';
                 case 'Paid': return 'emerald-400';
@@ -1690,7 +1543,7 @@
         }
         function setDashboardFilter(status) {
             currentStatusFilter = status;
-            ['All', 'Draft', 'Approved', 'Sent', 'Part Paid', 'Paid', 'Cancelled'].forEach(s => {
+            ['All', 'Draft', 'Sent', 'Part Paid', 'Paid', 'Cancelled'].forEach(s => {
                 const el = document.getElementById(`filter-${s}`);
                 if (el) { el.classList.remove('ring-4', 'ring-opacity-50', `ring-${getStatusColor(s)}`); el.classList.add('border-2'); }
                 const mt = document.getElementById(`m-tab-${s}`);
@@ -1703,10 +1556,9 @@
         window.setDashboardFilter = setDashboardFilter;
 
         function getStatusBadge(status, id) {
-            const cls = { 'Draft':'status-draft', 'Approved':'status-approved', 'Sent':'status-sent', 'Part Paid':'status-partpaid', 'Paid':'status-paid', 'Cancelled':'status-cancelled' }[status] || 'status-draft';
+            const cls = { 'Draft':'status-draft', 'Sent':'status-sent', 'Part Paid':'status-partpaid', 'Paid':'status-paid', 'Cancelled':'status-cancelled' }[status] || 'status-draft';
             return `<select onchange="changePIStatus(${escapeHTML(JSON.stringify(String(id)))}, this.value)" class="text-[10px] font-black px-2 py-1 rounded border uppercase tracking-wider cursor-pointer outline-none ${cls}">
                 <option value="Draft" ${status==='Draft'?'selected':''}>Draft</option>
-                <option value="Approved" ${status==='Approved'?'selected':''}>Approved</option>
                 <option value="Sent" ${status==='Sent'?'selected':''}>Sent</option>
                 <option value="Part Paid" ${status==='Part Paid'?'selected':''}>Part Paid</option>
                 <option value="Paid" ${status==='Paid'?'selected':''}>Paid</option>
@@ -1741,7 +1593,7 @@
             const tbody = document.getElementById('dash_table_body'); tbody.innerHTML = '';
             const search = (document.getElementById('dash_search')?.value || '').toLowerCase();
             const selectedFy = document.getElementById('dash_fy')?.value || 'All';
-            const counts = { All: 0, Draft: 0, Approved: 0, Sent: 0, 'Part Paid': 0, Paid: 0, Cancelled: 0 };
+            const counts = { All: 0, Draft: 0, Sent: 0, 'Part Paid': 0, Paid: 0, Cancelled: 0 };
 
             const filtered = (window.piData || []).filter(p => {
                 const fyMatch = selectedFy === 'All' || getFY(p.date) === selectedFy;
@@ -1785,7 +1637,7 @@
                         <td class="text-center space-x-1 whitespace-nowrap">
                             <button onclick="previewPI(${escapeHTML(JSON.stringify(String(p.id)))})" class="text-slate-400 hover:text-indigo-600 bg-slate-50 hover:bg-indigo-50 px-2 py-1.5 rounded border border-slate-200 transition" title="Preview"><i class="fa-solid fa-eye"></i></button>
                             <button onclick="duplicatePI(${escapeHTML(JSON.stringify(String(p.id)))})" class="text-slate-400 hover:text-amber-600 bg-slate-50 hover:bg-amber-50 px-2 py-1.5 rounded border border-slate-200 transition" title="Duplicate"><i class="fa-solid fa-copy"></i></button>
-                            <button onclick="loadPIForEdit(${escapeHTML(JSON.stringify(String(p.id)))})" class="${(window.mgRole !== 'owner' && ['approved','sent','part paid','paid'].includes(String(p.status||'').trim().toLowerCase())) ? 'text-amber-600 bg-amber-50 hover:bg-amber-100 border-amber-300' : 'text-slate-400 hover:text-blue-600 bg-slate-50 hover:bg-blue-50 border-slate-200'} px-2 py-1.5 rounded border transition" title="${(window.mgRole !== 'owner' && ['approved','sent','part paid','paid'].includes(String(p.status||'').trim().toLowerCase())) ? 'Locked — Owner Control Only' : 'Edit'}"><i class="fa-solid ${(window.mgRole !== 'owner' && ['approved','sent','part paid','paid'].includes(String(p.status||'').trim().toLowerCase())) ? 'fa-lock' : 'fa-pen'}"></i></button>
+                            <button onclick="loadPIForEdit(${escapeHTML(JSON.stringify(String(p.id)))})" class="text-slate-400 hover:text-blue-600 bg-slate-50 hover:bg-blue-50 px-2 py-1.5 rounded border border-slate-200 transition" title="Edit"><i class="fa-solid fa-pen"></i></button>
                             <button onclick="deletePI(${escapeHTML(JSON.stringify(String(p.id)))})" class="text-slate-400 hover:text-red-600 bg-slate-50 hover:bg-red-50 px-2 py-1.5 rounded border border-slate-200 transition" title="Delete"><i class="fa-solid fa-trash"></i></button>
                         </td>
                     </tr>`;
@@ -1839,7 +1691,7 @@
             document.getElementById('pi-preview-title').textContent = (p.piNo || 'PI') + ' — ' + (p.clientName || 'Client');
             let html = '<!DOCTYPE html>' + document.documentElement.outerHTML;
             html = html.replace('var __IS_FROZEN_PI__ = false;', 'var __IS_FROZEN_PI__ = true;');
-            const style = '<style>html,body{background:#fff!important;height:auto!important;min-height:100%!important;overflow:auto!important}#mgGate,#app-header,#dashboard-view,.no-print,.modal-backdrop{display:none!important}#editor-view{display:block!important;overflow:visible!important;background:#fff!important;padding:0!important}#document-area{margin:0 auto!important;box-shadow:none!important}</style>';
+            const style = '<style>html,body{background:#fff!important;height:auto!important;min-height:100%!important;overflow:auto!important}#app-header,#dashboard-view,.no-print,.modal-backdrop{display:none!important}#editor-view{display:block!important;overflow:visible!important;background:#fff!important;padding:0!important}#document-area{margin:0 auto!important;box-shadow:none!important}</style>';
             html = html.replace('</head>', style + '</head>');
             frame.onload = function() {
                 try {
@@ -1858,15 +1710,7 @@
 
         window.loadPIForEdit = function(id) {
             const p = (window.piData || []).find(x => String(x.id) === String(id));
-            if (!p) return;
-            const normStatus = String(p.status || 'Draft').trim().toLowerCase();
-            if (window.mgRole !== 'owner' && ['approved', 'sent', 'part paid', 'paid'].includes(normStatus)) {
-                const warnMsg = `Proforma Invoice ${p.piNo || ''} is marked as "${p.status}" and is locked under Owner Control.\n\nOnly the Owner can edit locked Proforma Invoices. You can Preview, Print, Share, or use Duplicate to create a new draft.`;
-                if (typeof window.showAlert === 'function') window.showAlert('Owner Control — Editing Locked', warnMsg, 'error');
-                else alert(warnMsg);
-                return;
-            }
-            if (p.stateData) {
+            if (p && p.stateData) {
                 document.getElementById('internal_pi_id').value = p.id;
                 document.getElementById('source_quote_id').value = p.sourceQuoteId || p.stateData.source_quote_id || '';
                 document.getElementById('source_quote_no').value = p.quoteRef || p.stateData.quote_ref || '';
@@ -3029,7 +2873,6 @@ CURRENT PI STATE JSON:\n${JSON.stringify(state)}` }];
             return msgLines.filter(l => l !== null).join('\n');
         }
 
-        window.mgPIPng = () => generateUltraHdPIPngBlob(); window.mgPIName = () => getPIBaseFilename();
         async function generateUltraHdPIPngBlob() {
             if (typeof html2pdf === 'undefined') throw new Error('Image engine not loaded.');
             const orig = document.getElementById('document-area'), clone = orig.cloneNode(true);
@@ -3261,7 +3104,7 @@ CURRENT PI STATE JSON:\n${JSON.stringify(state)}` }];
                 const d = p.date ? new Date(p.date) : new Date(p.timestamp || Date.now());
                 const dTxt = isNaN(d) ? (p.date || 'N/A') : d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
                 const st = p.status || 'Draft';
-                const stCls = st === 'Paid' ? 'text-emerald-600' : (st === 'Part Paid' ? 'text-amber-600' : (st === 'Approved' ? 'text-yellow-600' : (st === 'Cancelled' ? 'text-red-600' : (st === 'Sent' ? 'text-orange-600' : 'text-blue-600'))));
+                const stCls = st === 'Paid' ? 'text-emerald-600' : (st === 'Part Paid' ? 'text-amber-600' : (st === 'Cancelled' ? 'text-red-600' : (st === 'Sent' ? 'text-orange-600' : 'text-blue-600')));
                 const idArg = escapeHTML(JSON.stringify(String(p.id)));
                 return `<div onmousedown="startPILP(event,${idArg})" onmouseup="cancelPILP()" onmouseleave="cancelPILP()" ontouchstart="startPILP(event,${idArg})" ontouchend="cancelPILP()" ontouchmove="cancelPILP()" oncontextmenu="event.preventDefault();openMobileActionSheet(${idArg});" onclick="handleMobilePITap(${idArg})" class="px-4 py-3.5 active:bg-emerald-50/70 transition cursor-pointer flex justify-between items-start gap-3 select-none">
                     <div class="min-w-0 flex-1 space-y-0.5">
@@ -3282,28 +3125,18 @@ CURRENT PI STATE JSON:\n${JSON.stringify(state)}` }];
             activeSheetPIId = p.id;
             document.getElementById('mas-pi-no').textContent = p.piNo || 'PI';
             document.getElementById('mas-client').textContent = p.clientName || 'Client';
-            document.getElementById('mas-status-grid').innerHTML = ['Draft', 'Approved', 'Sent', 'Part Paid', 'Paid', 'Cancelled'].map(st =>
+            document.getElementById('mas-status-grid').innerHTML = ['Draft', 'Sent', 'Part Paid', 'Paid', 'Cancelled'].map(st =>
                 `<button onclick="changePIStatusFromSheet('${st}')" class="px-2 py-2 rounded-lg border text-[10.5px] font-black transition ${(p.status||'Draft')===st?'bg-emerald-600 text-white border-emerald-600 shadow-sm':'bg-slate-50 text-slate-700 border-slate-200'}">${st}</button>`
             ).join('');
             const sh = document.getElementById('mobile-pi-action-sheet'); sh.classList.remove('hidden');
             setTimeout(() => { sh.classList.remove('opacity-0'); document.getElementById('mobile-pi-action-card').classList.remove('translate-y-6'); }, 10);
         };
         window.closeMobileActionSheet = () => { const sh = document.getElementById('mobile-pi-action-sheet'); sh.classList.add('opacity-0'); document.getElementById('mobile-pi-action-card').classList.add('translate-y-6'); setTimeout(() => sh.classList.add('hidden'), 200); };
-        window.changePIStatusFromSheet = async (st) => { if (!activeSheetPIId) return; const ok = await changePIStatus(activeSheetPIId, st); closeMobileActionSheet(); if (ok) showToast('Status updated to ' + st); };
-        window.sharePIFromDirectory = function(id) {
-            const p = (window.piData || []).find(x => String(x.id) === String(id));
-            if (!p || !p.stateData) return showAlert('Share Unavailable', 'No saved PI data to share.', 'info');
-            document.getElementById('internal_pi_id').value = p.id;
-            document.getElementById('source_quote_id').value = p.sourceQuoteId || p.stateData.source_quote_id || '';
-            document.getElementById('source_quote_no').value = p.quoteRef || p.stateData.quote_ref || '';
-            deserializeState(JSON.parse(JSON.stringify(p.stateData)));
-            calculate();
-            openWhatsAppModal();
-        };
+        window.changePIStatusFromSheet = async (st) => { if (!activeSheetPIId) return; await changePIStatus(activeSheetPIId, st); closeMobileActionSheet(); showToast('Status updated to ' + st); };
         window.runMobileSheetAction = (act) => {
             const id = activeSheetPIId; closeMobileActionSheet(); if (!id) return;
             if (act === 'edit') loadPIForEdit(id); else if (act === 'preview') previewPI(id); else if (act === 'duplicate') duplicatePI(id); else if (act === 'delete') deletePI(id);
-            else if (act === 'whatsapp') sharePIFromDirectory(id);
+            else if (act === 'whatsapp') { loadPIForEdit(id); setTimeout(() => openWhatsAppModal(), 150); }
         };
 
         window.pickPhoneContact = async function() {
@@ -3319,9 +3152,7 @@ CURRENT PI STATE JSON:\n${JSON.stringify(state)}` }];
             } catch (err) { if (err.name !== 'AbortError') showToast('Contacts error: ' + err.message, 'error'); }
         };
 
-        window.initAppAfterAuth = function() {
-            if (window._mgAppInited) return;
-            window._mgAppInited = true;
+        window.onload = function() {
             applyResponsiveLayout();
             if (window.__IS_FROZEN_PI__) {
                 switchView('editor'); resetPIHistory(); return;
@@ -3334,72 +3165,11 @@ CURRENT PI STATE JSON:\n${JSON.stringify(state)}` }];
             tryResolvePendingURLParams();
 
             if (!window._urlParamHandled) {
-                switchView('dashboard');
+                if (safeGetLS('mg_quote_fb_key') && safeGetLS('mg_quote_sync_pin')) switchView('dashboard');
+                else { switchView('editor'); setTimeout(() => showAlert('Welcome to Proforma Invoice PRO', 'Click Settings to verify your shared Firebase Key, Sync PIN & Gemini API Key.', 'info'), 900); }
             }
             resetPIHistory();
         };
-
-        window.onload = function() {
-            applyResponsiveLayout();
-            if (window.__IS_FROZEN_PI__ || window.mgAuthComplete) {
-                window.initAppAfterAuth();
-            }
-        };
     </script>
-<script>
-window.addEventListener('load',()=>{
-  ['exportSelectedPIs','exportLocalBackup','handleRestoreBackup','deletePI'].forEach(n=>{
-    const f=window[n]; if(typeof f!=='function') return;
-    window[n]=function(...a){ if(window.mgRole!=='owner'){ alert('Only the owner can do this.'); return; } return f.apply(this,a); };
-  });
-});
-</script>
-<script>
-window.addEventListener('load',()=>{
-  const LOCKED=['approved','sent','part paid','paid'];
-  const staff=()=>window.mgRole!=='owner';
-  const locked=id=>{const p=(window.piData||[]).find(x=>String(x.id)===String(id)); return !!p&&LOCKED.includes(String(p.status||'').trim().toLowerCase());};
-  const current=()=>document.getElementById('internal_pi_id')?.value||'';
-  const warn=(title,msg)=>{ if(typeof window.showAlert==='function') window.showAlert(title,msg,'error'); else alert(msg); };
-  const guard=(n,blocked,title,msg)=>{const f=window[n]; if(typeof f!=='function') return;
-    window[n]=function(...a){ if(staff()&&blocked(...a)){ warn(title,msg); return; } return f.apply(this,a); };};
-  const wait='This Proforma Invoice is not approved yet. It can be printed or shared only after Owner approval.';
-  guard('sharePIFromDirectory',id=>!locked(id),'Approval Required',wait);
-  ['openWhatsAppModal','launchEmailShare','saveNamedVectorPDF','printPIPreview','downloadPIPreviewHTML','downloadUltraHdPIPngOnly','nativeSharePIPNG','saveAsHTMLOffline'].forEach(n=>guard(n,()=>!locked(n.includes('Preview')?window.mgPreviewId:current()),'Approval Required',wait));
-  const origPrint=window.print; if(typeof origPrint==='function') window.print=function(...a){ if(!window.__IS_FROZEN_PI__&&staff()&&!locked(current())){ warn('Approval Required',wait); return; } return origPrint.apply(this,a); };
-  const pv=window.previewPI; if(pv) window.previewPI=function(id){window.mgPreviewId=id; return pv.apply(this,arguments);};
-});
-</script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script>
-window.addEventListener('load',()=>{
-  const box=document.getElementById('wa-message-preview'); if(!box) return;
-  const btn=document.createElement('button'); btn.type='button'; let file=null, key='';
-  const label='Make PDF to share';
-  btn.textContent=label; btn.style.cssText='display:block;width:100%;margin:8px 0;padding:10px;border-radius:8px;background:#c2410c;color:#fff;font-weight:700';
-  box.after(btn);
-  const stamp=()=>JSON.stringify(window.serializeState());
-  btn.onclick=async()=>{
-    try{
-      if(file && key===stamp()){
-        if(navigator.canShare && navigator.canShare({files:[file]})) await navigator.share({files:[file],text:box.value});
-        else { const l=document.createElement('a'); l.href=URL.createObjectURL(file); l.download=file.name; l.click(); }
-        btn.textContent=label; file=null; return;
-      }
-      btn.disabled=true; btn.textContent='Preparing PDF...';
-      key=stamp();
-      const png=await window.mgPIPng(); const img=await createImageBitmap(png);
-      const w=595, h=Math.round(img.height*w/img.width);
-      const c=document.createElement('canvas'); c.width=Math.min(img.width,2000); c.height=Math.round(img.height*c.width/img.width);
-      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-      const doc=new window.jspdf.jsPDF({unit:'pt',format:[w,h],orientation:h>w?'p':'l'});
-      doc.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',0,0,w,h);
-      file=new File([doc.output('blob')],window.mgPIName()+'.pdf',{type:'application/pdf'});
-      btn.textContent='Share PDF now';
-    }catch(e){ if(e.name!=='AbortError'){ alert('PDF failed: '+e.message); btn.textContent=label; file=null; } }
-    finally{ btn.disabled=false; }
-  };
-});
-</script>
 </body>
 </html>
