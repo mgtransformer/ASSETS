@@ -334,12 +334,91 @@
       let curGroup = [];
       let curH = 0;
 
+      const makeTableChunk = (origTbl, theadEl, colgroupEl, rowNodes, keepTopMargin, keepBottomMargin) => {
+        const t = origTbl.cloneNode(false);
+        if (!keepTopMargin) t.removeAttribute('id');
+        if (colgroupEl) t.appendChild(colgroupEl.cloneNode(true));
+        if (theadEl) t.appendChild(theadEl.cloneNode(true));
+        const tb = document.createElement('tbody');
+        rowNodes.forEach(r => tb.appendChild(r));
+        t.appendChild(tb);
+        if (!keepTopMargin) t.style.marginTop = '0px';
+        if (!keepBottomMargin) t.style.marginBottom = '0px';
+        return t;
+      };
+
       children.forEach(ch => {
         const cs = global.getComputedStyle(ch);
         const mt = parseFloat(cs.marginTop) || 0;
         const mb = parseFloat(cs.marginBottom) || 0;
         const blockH = ch.offsetHeight + mt + mb;
-        if (curGroup.length > 0 && (curH + blockH) > maxPagePx) {
+
+        // Fits cleanly on the current page as-is
+        if ((curH + blockH) <= maxPagePx) {
+          curGroup.push(ch);
+          curH += blockH;
+          return;
+        }
+
+        // Check if this block is a multi-row BOQ / Items table (repeat <thead> across pages like Chrome Print)
+        const tbl = ch.tagName === 'TABLE'
+          ? ch
+          : (ch.children.length === 1 && ch.firstElementChild?.tagName === 'TABLE' ? ch.firstElementChild : null);
+        const thead = tbl ? tbl.querySelector(':scope > thead') : null;
+        const tbody = tbl ? tbl.querySelector(':scope > tbody') : null;
+        const colgroup = tbl ? tbl.querySelector(':scope > colgroup') : null;
+        const rows = tbody ? Array.from(tbody.querySelectorAll(':scope > tr')).filter(r => r.offsetHeight > 0) : [];
+
+        if (tbl && thead && rows.length > 1) {
+          const theadH = thead.offsetHeight || 28;
+          const rowHeights = rows.map(r => r.offsetHeight || 24);
+          let rIdx = 0;
+          let isFirstChunk = true;
+
+          while (rIdx < rows.length) {
+            let avail = maxPagePx - curH - (isFirstChunk ? mt : 0) - 4;
+            if (curGroup.length > 0 && (theadH + rowHeights[rIdx]) > avail) {
+              pageGroups.push(curGroup);
+              curGroup = [];
+              curH = 0;
+              avail = maxPagePx - 4;
+            }
+
+            let used = theadH;
+            const chunkRows = [];
+            while (rIdx < rows.length) {
+              const rh = rowHeights[rIdx];
+              if (chunkRows.length > 0 && (used + rh) > avail) break;
+              chunkRows.push(rows[rIdx]);
+              used += rh;
+              rIdx++;
+            }
+
+            const isLastChunk = (rIdx >= rows.length);
+            const chunkTbl = makeTableChunk(tbl, thead, colgroup, chunkRows, isFirstChunk, isLastChunk);
+            let nodeToPush = chunkTbl;
+            if (ch !== tbl) {
+              const wrapClone = ch.cloneNode(false);
+              if (!isFirstChunk) wrapClone.removeAttribute('id');
+              wrapClone.appendChild(chunkTbl);
+              nodeToPush = wrapClone;
+            }
+
+            curGroup.push(nodeToPush);
+            curH += used + (isFirstChunk ? mt : 0) + (isLastChunk ? mb : 0);
+            isFirstChunk = false;
+
+            if (!isLastChunk) {
+              pageGroups.push(curGroup);
+              curGroup = [];
+              curH = 0;
+            }
+          }
+          return;
+        }
+
+        // Non-splittable section box (Header, Bill/Ship, Totals, SOW, MG/Client Scope, Notes, Bank/Sign)
+        if (curGroup.length > 0) {
           pageGroups.push(curGroup);
           curGroup = [ch];
           curH = blockH;
