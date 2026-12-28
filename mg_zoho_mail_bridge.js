@@ -166,6 +166,234 @@
     return JsPDF;
   }
 
+  let _modernShotLoadPromise = null;
+  async function ensureModernScreenshot() {
+    if (global.modernScreenshot && typeof global.modernScreenshot.domToCanvas === 'function') {
+      return global.modernScreenshot;
+    }
+    if (!_modernShotLoadPromise) {
+      _modernShotLoadPromise = new Promise((resolve) => {
+        const sc = document.createElement('script');
+        sc.src = 'https://' + 'cdn.jsdelivr.net/npm/modern-screenshot@4.6.0/dist/index.js';
+        sc.async = true;
+        sc.onload = () => resolve(global.modernScreenshot || null);
+        sc.onerror = () => resolve(null);
+        document.head.appendChild(sc);
+      });
+    }
+    return await _modernShotLoadPromise;
+  }
+
+  function formatIsoDateIN(val) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(val || '').trim());
+    return m ? `${m[3]}-${m[2]}-${m[1]}` : String(val || '');
+  }
+
+  async function inlineImageAsDataUrl(imgEl) {
+    const src = imgEl.getAttribute('src') || '';
+    if (!src || src.startsWith('data:')) return;
+    try {
+      const loaded = await new Promise((resolve, reject) => {
+        const tmp = new Image();
+        tmp.crossOrigin = 'anonymous';
+        tmp.onload = () => resolve(tmp);
+        tmp.onerror = reject;
+        tmp.src = src;
+        setTimeout(() => reject(new Error('timeout')), 3500);
+      });
+      const w = loaded.naturalWidth || loaded.width;
+      const h = loaded.naturalHeight || loaded.height;
+      if (!w || !h) return;
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      c.getContext('2d').drawImage(loaded, 0, 0, w, h);
+      imgEl.src = c.toDataURL('image/png');
+    } catch (_) {}
+  }
+
+  async function renderElementNativeCanvas(el, widthPx, heightPx, scale) {
+    const ms = await ensureModernScreenshot();
+    if (ms && typeof ms.domToCanvas === 'function') {
+      try {
+        return await ms.domToCanvas(el, {
+          scale,
+          width: widthPx,
+          height: heightPx,
+          backgroundColor: '#ffffff',
+          style: { margin: '0', boxShadow: 'none' }
+        });
+      } catch (e) {
+        console.warn('Native browser SVG renderer fallback to html2canvas:', e);
+      }
+    }
+    if (typeof global.html2canvas === 'function') {
+      return await global.html2canvas(el, {
+        scale,
+        useCORS: true,
+        allowTaint: false,
+        logging: false,
+        backgroundColor: '#ffffff',
+        x: 0, y: 0,
+        width: widthPx,
+        height: heightPx,
+        windowWidth: widthPx,
+        windowHeight: heightPx,
+        scrollX: 0, scrollY: 0
+      });
+    }
+    throw new Error('No rendering engine available for PDF generation.');
+  }
+
+  async function buildSmartDomPdfBlob(origRoot) {
+    const JsPDF = await ensureJsPDF();
+    const clone = origRoot.cloneNode(true);
+
+    const origInputs = origRoot.querySelectorAll('input, select, textarea');
+    const cloneInputs = clone.querySelectorAll('input, select, textarea');
+    origInputs.forEach((oi, idx) => {
+      const ci = cloneInputs[idx];
+      if (!ci) return;
+      if (oi.type === 'hidden' || oi.type === 'checkbox') { ci.remove(); return; }
+      const sp = document.createElement('span');
+      let v = oi.tagName === 'SELECT'
+        ? (oi.options[oi.selectedIndex]?.text || oi.value || '')
+        : (oi.value || '');
+      if (oi.type === 'date' && v) v = formatIsoDateIN(v);
+      sp.textContent = v;
+      sp.className = (ci.className || '').replace(/editable-input|overflow-hidden/g, '');
+      sp.style.cssText = oi.tagName === 'TEXTAREA'
+        ? 'display:block;white-space:pre-wrap;word-break:break-word;border:none;background:transparent;width:100%;height:auto;min-height:0;overflow:visible;line-height:1.4;color:#1c1c1e;'
+        : 'display:inline-block;border:none;background:transparent;height:auto;overflow:visible;line-height:1.35;color:#1c1c1e;';
+      ci.replaceWith(sp);
+    });
+
+    const origCanvases = origRoot.querySelectorAll('canvas');
+    const cloneCanvases = clone.querySelectorAll('canvas');
+    origCanvases.forEach((oc, idx) => {
+      const cc = cloneCanvases[idx];
+      if (!cc) return;
+      try {
+        const im = document.createElement('img');
+        im.src = oc.toDataURL('image/png');
+        const cs = global.getComputedStyle(oc);
+        im.style.width = (oc.style.width || cs.width || '78px');
+        im.style.height = (oc.style.height || cs.height || '78px');
+        im.style.display = 'block';
+        cc.replaceWith(im);
+      } catch (_) {}
+    });
+
+    clone.querySelectorAll('.no-print, .no-print-discount, .no-print-advance, .hidden').forEach(n => n.remove());
+    clone.querySelectorAll('[contenteditable="true"]').forEach(el => {
+      el.removeAttribute('contenteditable');
+      el.style.borderColor = 'transparent';
+    });
+    clone.querySelectorAll('*').forEach(el => {
+      if (el.classList && el.classList.contains('overflow-hidden')) el.classList.remove('overflow-hidden');
+      if (el.style && el.style.overflow === 'hidden') el.style.overflow = 'visible';
+    });
+
+    const PAGE_W_PX = 794;
+    const pageW = 210;
+    const pageH = 297;
+    const marginX = 6;
+    const marginY = 6.5;
+    const usableW = pageW - marginX * 2;
+    const usableH = pageH - marginY * 2;
+    const maxPagePx = Math.floor(PAGE_W_PX * (usableH / usableW));
+
+    const applyPageBoxStyle = (el) => {
+      el.style.cssText = `width:${PAGE_W_PX}px;max-width:${PAGE_W_PX}px;min-height:0;height:auto;margin:0;padding:0;box-shadow:none;border:none;background:#ffffff;color:#1c1c1e;box-sizing:border-box;display:block;position:relative;overflow:visible;`;
+    };
+    if (!clone.classList.contains('pdf-export-root')) clone.classList.add('pdf-export-root');
+    applyPageBoxStyle(clone);
+
+    const host = document.createElement('div');
+    host.style.cssText = `position:fixed;left:-14000px;top:0;width:${PAGE_W_PX + 20}px;height:auto;overflow:visible;opacity:1;pointer-events:none;z-index:-1;background:#ffffff;`;
+    host.appendChild(clone);
+    document.body.appendChild(host);
+
+    try {
+      if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (_) {} }
+      const imgs = Array.from(clone.querySelectorAll('img'));
+      await Promise.all(imgs.map(im => inlineImageAsDataUrl(im)));
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+      const children = Array.from(clone.children).filter(ch => {
+        const cs = global.getComputedStyle(ch);
+        return cs.display !== 'none' && cs.visibility !== 'hidden' && ch.offsetHeight > 0;
+      });
+
+      const pageGroups = [];
+      let curGroup = [];
+      let curH = 0;
+
+      children.forEach(ch => {
+        const cs = global.getComputedStyle(ch);
+        const mt = parseFloat(cs.marginTop) || 0;
+        const mb = parseFloat(cs.marginBottom) || 0;
+        const blockH = ch.offsetHeight + mt + mb;
+        if (curGroup.length > 0 && (curH + blockH) > maxPagePx) {
+          pageGroups.push(curGroup);
+          curGroup = [ch];
+          curH = blockH;
+        } else {
+          curGroup.push(ch);
+          curH += blockH;
+        }
+      });
+      if (curGroup.length > 0) pageGroups.push(curGroup);
+
+      const pdf = new JsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
+      let pdfPageCount = 0;
+
+      for (let i = 0; i < pageGroups.length; i++) {
+        const pageWrap = clone.cloneNode(false);
+        applyPageBoxStyle(pageWrap);
+        pageGroups[i].forEach(ch => pageWrap.appendChild(ch));
+        host.innerHTML = '';
+        host.appendChild(pageWrap);
+        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+        const actualH = Math.ceil(Math.max(pageWrap.scrollHeight, pageWrap.offsetHeight)) + 4;
+        const renderScale = 2.4;
+        const canvas = await renderElementNativeCanvas(pageWrap, PAGE_W_PX, actualH, renderScale);
+
+        if (actualH <= maxPagePx * 1.04) {
+          if (pdfPageCount > 0) pdf.addPage();
+          const drawH = Math.min(usableH, actualH * (usableW / PAGE_W_PX));
+          const drawW = drawH === usableH ? (PAGE_W_PX * (drawH / actualH)) : usableW;
+          const offsetX = (pageW - drawW) / 2;
+          pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', offsetX, marginY, drawW, drawH, undefined, 'FAST');
+          pdfPageCount++;
+        } else {
+          const slicePx = Math.floor(maxPagePx * renderScale);
+          let yOff = 0;
+          while (yOff < canvas.height - 6) {
+            const sh = Math.min(slicePx, canvas.height - yOff);
+            const sc = document.createElement('canvas');
+            sc.width = canvas.width;
+            sc.height = sh;
+            const sctx = sc.getContext('2d');
+            sctx.fillStyle = '#ffffff';
+            sctx.fillRect(0, 0, sc.width, sh);
+            sctx.drawImage(canvas, 0, yOff, canvas.width, sh, 0, 0, canvas.width, sh);
+            if (pdfPageCount > 0) pdf.addPage();
+            const drawH = (sh / canvas.width) * usableW;
+            pdf.addImage(sc.toDataURL('image/jpeg', 0.95), 'JPEG', marginX, marginY, usableW, drawH, undefined, 'FAST');
+            pdfPageCount++;
+            yOff += sh;
+          }
+        }
+      }
+
+      return pdf.output('blob');
+    } finally {
+      host.remove();
+    }
+  }
+
   async function pngBlobToPdfBlob(pngBlob) {
     const JsPDF = await ensureJsPDF();
     const dataUrl = await new Promise((resolve, reject) => {
@@ -426,12 +654,20 @@
                 <span class="text-[10px] font-black uppercase tracking-wider text-blue-900">Attachment:</span>
                 <select id="mgz-attach-mode" class="border border-blue-300 bg-white rounded px-2 py-1 text-[11px] font-bold text-slate-800 outline-none focus:border-blue-600">
                   <option value="pdf" selected>Auto-Attach PDF (Recommended)</option>
+                  <option value="file">Attach Saved PDF from PC (Chrome Print)</option>
                   <option value="png">Auto-Attach Ultra-HD PNG</option>
                   <option value="none">No Attachment (Text Only)</option>
                 </select>
               </div>
               <button type="button" id="mgz-print-pdf-btn" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-2 py-1 rounded text-[10px] font-black transition" title="Save Vector PDF via Print dialog">
                 <i class="fa-solid fa-print mr-1 text-rose-600"></i>Save / Print PDF
+              </button>
+            </div>
+            <div id="mgz-custom-file-row" class="hidden flex items-center justify-between gap-2 bg-white border border-blue-200 rounded-md px-2.5 py-1.5">
+              <input type="file" id="mgz-custom-file" accept=".pdf,.png,.jpg,.jpeg" class="hidden">
+              <span id="mgz-custom-file-label" class="text-[10.5px] font-semibold text-slate-600 truncate">No PDF selected yet</span>
+              <button type="button" id="mgz-custom-file-btn" class="shrink-0 bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-300 px-2 py-0.5 rounded text-[10px] font-black transition">
+                <i class="fa-solid fa-folder-open mr-1"></i>Choose PDF
               </button>
             </div>
 
@@ -483,6 +719,20 @@
       } else {
         global.print();
       }
+    });
+    const attachSel = document.getElementById('mgz-attach-mode');
+    const customRow = document.getElementById('mgz-custom-file-row');
+    const customInp = document.getElementById('mgz-custom-file');
+    const customLbl = document.getElementById('mgz-custom-file-label');
+    document.getElementById('mgz-custom-file-btn').addEventListener('click', () => customInp.click());
+    attachSel.addEventListener('change', () => {
+      const isFile = attachSel.value === 'file';
+      customRow.classList.toggle('hidden', !isFile);
+      if (isFile && (!customInp.files || !customInp.files.length)) customInp.click();
+    });
+    customInp.addEventListener('change', () => {
+      const f = customInp.files && customInp.files[0];
+      customLbl.textContent = f ? `${f.name} (${Math.max(1, Math.round(f.size / 1024))} KB)` : 'No PDF selected yet';
     });
     document.getElementById('mgz-send-btn').addEventListener('click', sendDirect);
     document.getElementById('mgz-zoho-web-btn').addEventListener('click', () => launchFallback('zoho'));
@@ -672,13 +922,27 @@
     if (mode === 'none' || !activeAdapter) return null;
     const safeBase = String(baseFileName || 'MG_Document').replace(/[\/\\:*?"<>|]+/g, '_');
 
+    if (mode === 'file') {
+      const f = document.getElementById('mgz-custom-file')?.files?.[0];
+      if (!f) throw new Error('Please choose your saved PDF file first.');
+      const base64 = await blobToBase64(f);
+      return { fileName: f.name || (safeBase + '.pdf'), mimeType: f.type || 'application/pdf', base64 };
+    }
+
     if (mode === 'pdf') {
       let pdfBlob = null;
       if (typeof activeAdapter.getPdfBlob === 'function') {
         pdfBlob = await activeAdapter.getPdfBlob();
-      } else if (typeof activeAdapter.getPngBlob === 'function') {
-        const pngBlob = await activeAdapter.getPngBlob();
-        pdfBlob = await pngBlobToPdfBlob(pngBlob);
+      } else {
+        const domRoot = (typeof activeAdapter.getPdfRoot === 'function' ? activeAdapter.getPdfRoot() : null)
+          || document.getElementById('document-area')
+          || document.getElementById('po-a4-sheet');
+        if (domRoot) {
+          pdfBlob = await buildSmartDomPdfBlob(domRoot);
+        } else if (typeof activeAdapter.getPngBlob === 'function') {
+          const pngBlob = await activeAdapter.getPngBlob();
+          pdfBlob = await pngBlobToPdfBlob(pngBlob);
+        }
       }
       if (!pdfBlob) throw new Error('Could not generate PDF attachment.');
       const base64 = await blobToBase64(pdfBlob);
