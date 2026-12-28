@@ -1,0 +1,31 @@
+{
+  "id": "/smart_po_pro.html",
+  "name": "MG Smart Purchase Order PRO",
+  "short_name": "PO PRO",
+  "description": "AI-Powered Purchase Order Generator with Google Sign-In, Owner Control, Inventory & Purchase Recon Sync for MG Transformer Services & Supplies",
+  "start_url": "/smart_po_pro.html",
+  "scope": "/smart_po_pro.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f172a",
+  "theme_color": "#ea580c",
+  "categories": [
+    "business",
+    "productivity",
+    "finance"
+  ],
+  "icons": [
+    {
+      "src": "/icons/icon_po_192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon_po_512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

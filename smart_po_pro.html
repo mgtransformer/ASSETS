@@ -1,0 +1,3010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Smart Purchase Order PRO — MG Transformer</title>
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="MG PO PRO">
+  <link rel="manifest" href="./smart_po_manifest.json">
+  <link rel="icon" type="image/png" href="./icons/icon_po_192.png">
+  <link rel="apple-touch-icon" href="./icons/icon_po_192.png">
+
+  <!-- Zero-Glitch CSS Lock from Millisecond 0 -->
+  <style id="mg-lock-style">
+    body.mg-locked {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: #0b162c;
+    }
+    body.mg-locked #app-header,
+    body.mg-locked main,
+    body.mg-locked .modal-backdrop,
+    body.mg-locked #mobile-bottom-bar {
+      display: none !important;
+    }
+    #mgGate {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: radial-gradient(circle at top right, #1e3a8a 0%, #0f172a 55%, #070d1a 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: #0f172a;
+    }
+    #mgGate.hidden-gate {
+      display: none !important;
+    }
+    .mg-gate-card {
+      width: 100%;
+      max-width: 430px;
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 28px 26px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+      border-top: 5px solid #ea580c;
+      text-align: center;
+    }
+    .mg-gate-logo {
+      width: 168px;
+      max-width: 75%;
+      height: auto;
+      margin: 0 auto 12px auto;
+      display: block;
+      object-fit: contain;
+    }
+    .mg-gate-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #132F5C;
+      margin: 0 0 4px 0;
+      letter-spacing: -0.02em;
+    }
+    .mg-gate-sub {
+      font-size: 12.5px;
+      color: #475569;
+      margin: 0 0 18px 0;
+      line-height: 1.45;
+    }
+    .mg-gate-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: #eff6ff;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .mg-gate-btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      transition: all 0.15s ease;
+    }
+    .mg-gate-btn:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+    .mg-gate-btn-primary {
+      background: #132F5C;
+      color: #ffffff;
+      border-color: #132F5C;
+    }
+    .mg-gate-btn-primary:hover {
+      background: #1e40af;
+    }
+    .mg-gate-input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 12.5px;
+      margin-bottom: 10px;
+      outline: none;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    .mg-gate-input:focus {
+      border-color: #1e40af;
+      background: #ffffff;
+    }
+    .mg-gate-label {
+      display: block;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+    .mg-gate-err {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 12px;
+      text-align: left;
+      display: none;
+    }
+    .mg-gate-err.show { display: block; }
+    .mg-gate-spinner {
+      width: 34px;
+      height: 34px;
+      border: 3px solid #e2e8f0;
+      border-top-color: #ea580c;
+      border-radius: 50%;
+      margin: 10px auto 12px auto;
+      animation: mg-spin 0.8s linear infinite;
+    }
+    @keyframes mg-spin { to { transform: rotate(360deg); } }
+    .mg-gate-foot {
+      font-size: 10.5px;
+      color: #94a3b8;
+      margin-top: 14px;
+      line-height: 1.4;
+    }
+    .mg-step-box { display: none; }
+    .mg-step-box.active { display: block; }
+  </style>
+
+  <!-- Fonts & Tailwind -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+
+  <!-- Deferred Heavy Libraries (Zero Startup Jank) -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+  <style>
+    :root {
+      --mg-navy: #132F5C;
+      --mg-navy-mid: #1e40af;
+      --mg-orange: #ea580c;
+      --mg-ink: #1c1c1e;
+      --mg-border: #1e293b;
+      --mg-header-bg: #f1f5f9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #e2e8f0;
+      color: var(--mg-ink);
+      margin: 0;
+    }
+
+    /* Hide numeric input spinners */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] { -moz-appearance: textfield; }
+
+    /* A4 Document Canvas */
+    .a4-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      color: var(--mg-ink);
+      margin: 0 auto;
+      padding: 8mm 9mm;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+      position: relative;
+      font-size: 10.5px;
+      line-height: 1.38;
+    }
+    .erp-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .erp-table th, .erp-table td {
+      border: 1px solid #334155;
+      padding: 4px 6px;
+      vertical-align: top;
+    }
+    .erp-table th {
+      background-color: #f1f5f9;
+      color: #132F5C;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 9.5px;
+      letter-spacing: 0.03em;
+    }
+    .doc-input, .doc-editable {
+      background: transparent;
+      border: 1px dashed transparent;
+      outline: none;
+      width: 100%;
+      color: var(--mg-ink);
+      font-family: inherit;
+      font-size: inherit;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+    .doc-input:hover, .doc-input:focus,
+    .doc-editable:hover, .doc-editable:focus {
+      border-color: #60a5fa;
+      background-color: #eff6ff;
+    }
+    .doc-editable:empty::before {
+      content: attr(data-placeholder);
+      color: #94a3b8;
+      pointer-events: none;
+    }
+    .doc-textarea {
+      resize: none;
+      overflow: hidden;
+    }
+
+    /* Mobile Mode Overrides */
+    body.view-mobile .desktop-only-a4 { display: none; }
+    body.view-mobile .mobile-editor-panel { display: block; }
+    body.view-desktop .mobile-editor-panel { display: none; }
+    body.view-desktop .desktop-only-a4 { display: block; }
+
+    @media (max-width: 767px) {
+      body.view-auto .desktop-only-a4 { display: none; }
+      body.view-auto .mobile-editor-panel { display: block; }
+    }
+    @media (min-width: 768px) {
+      body.view-auto .mobile-editor-panel { display: none; }
+      body.view-auto .desktop-only-a4 { display: block; }
+    }
+
+    /* Scaled A4 Preview Wrapper on Mobile */
+    .a4-preview-scale-wrap {
+      overflow-x: auto;
+      background: #cbd5e1;
+      padding: 12px;
+      border-radius: 10px;
+    }
+
+    .drag-active {
+      border-color: #ea580c !important;
+      background-color: #fff7ed !important;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(2px);
+      z-index: 9000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.hidden { display: none !important; }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      #mgGate, #app-header, #dashboard-view, #editor-toolbar, #mobile-bottom-bar,
+      .mobile-editor-panel, .no-print, .modal-backdrop, #toast-container {
+        display: none !important;
+      }
+      main, #editor-view, .desktop-only-a4 {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+      }
+      .a4-sheet {
+        box-shadow: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        min-height: auto !important;
+        border: none !important;
+      }
+      .erp-table th {
+        background-color: #f1f5f9 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .print-navy-row {
+        background-color: #132F5C !important;
+        color: #ffffff !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .doc-input, .doc-editable {
+        border: none !important;
+        background: transparent !important;
+      }
+      input[type="date"]::-webkit-calendar-picker-indicator {
+        display: none;
+        -webkit-appearance: none;
+      }
+      .doc-editable:empty::before { content: ""; }
+      @page {
+        size: A4 portrait;
+        margin: 6mm 5mm;
+      }
+    }
+  </style>
+</head>
+<body class="mg-locked view-auto">
+
+  <!-- ===================================================================== -->
+  <!-- BRANDED #mgGate: 3-STEP GOOGLE SIGN-IN + CREDENTIALS + SYNC LOCK       -->
+  <!-- ===================================================================== -->
+  <div id="mgGate" role="dialog" aria-modal="true" aria-label="MG Transformer Workspace Sign In">
+    <div class="mg-gate-card">
+      <img src="https://mgtransformer.com/MG_LOGO_WITH_NAME-removebg-preview.png"
+           alt="MG Transformer"
+           class="mg-gate-logo">
+      <div class="mg-gate-badge">Smart Purchase Order PRO</div>
+      <h1 class="mg-gate-title">MG Transformer Workspace</h1>
+      <p class="mg-gate-sub" id="mg-gate-subtitle">Sign in with your authorized Google account to access Smart Purchase Order PRO.</p>
+
+      <!-- Step 0: One-time Firebase API key prompt on fresh browser -->
+      <div id="mg-step-fbkey" class="mg-step-box">
+        <label class="mg-gate-label" for="gate-fb-key">Firebase Web API Key (One-Time Setup)</label>
+        <input type="password" id="gate-fb-key" class="mg-gate-input" placeholder="AIzaSy... (from mg-quotation-pro project)">
+        <button type="button" class="mg-gate-btn mg-gate-btn-primary" onclick="saveGateFirebaseKey()">
+          Continue to Google Sign-In
+        </button>
+        <p class="mg-gate-foot">Required once per browser so Firebase Auth can launch Google Sign-In.</p>
+      </div>
+
+      <!-- Step 1: Google Sign-In -->
+      <div id="mg-step-login" class="mg-step-box active">
+        <button type="button" class="mg-gate-btn" onclick="triggerGoogleSignIn()" id="gate-google-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+          </svg>
+          Sign in with Google
+        </button>
+        <p class="mg-gate-foot">Authorized access only: Owner (Mukund) &amp; Engineers (Akshay, Soham). Daily re-authentication enforced.</p>
+      </div>
+
+      <!-- Step 2: Workspace Credentials Check -->
+      <div id="mg-step-creds" class="mg-step-box">
+        <label class="mg-gate-label" for="gate-cred-fb">Firebase Web API Key (mg-quotation-pro)</label>
+        <input type="password" id="gate-cred-fb" class="mg-gate-input" placeholder="AIzaSy...">
+        <label class="mg-gate-label" for="gate-cred-gemini">Google Gemini API Key</label>
+        <input type="password" id="gate-cred-gemini" class="mg-gate-input" placeholder="AIzaSy...">
+        <label class="mg-gate-label" for="gate-cred-pin">Workspace Device Sync PIN</label>
+        <input type="text" id="gate-cred-pin" class="mg-gate-input" placeholder="Enter shared ERP Sync PIN">
+        <button type="button" class="mg-gate-btn mg-gate-btn-primary" onclick="saveGateWorkspaceCreds()">
+          Save &amp; Open Dashboard
+        </button>
+      </div>
+
+      <!-- Step 3: Live Syncing Spinner -->
+      <div id="mg-step-sync" class="mg-step-box">
+        <div class="mg-gate-spinner"></div>
+        <div style="font-size:13px;font-weight:700;color:#132F5C;">Syncing live Purchase Orders &amp; Directories...</div>
+        <p class="mg-gate-foot" id="mg-sync-status-text">Connecting to mg-quotation-pro Firestore</p>
+      </div>
+
+      <div id="mg-gate-error" class="mg-gate-err"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN APP HEADER (Slate-900 + Orange-500 border ERP standard)          -->
+  <!-- ===================================================================== -->
+  <header id="app-header" class="bg-slate-900 text-white border-b-4 border-orange-500 sticky top-0 z-40 shadow-lg no-print">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 flex-wrap">
+      <div class="flex items-center gap-2.5 min-w-0 cursor-pointer" onclick="showView('dashboard')">
+        <div class="w-8 h-8 rounded-lg bg-orange-600 flex items-center justify-center shadow shrink-0">
+          <i class="fa-solid fa-file-invoice text-white text-sm"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-sm sm:text-base tracking-tight truncate">Smart Purchase Order <span class="text-orange-400">PRO</span></span>
+            <span id="cloud-status-badge" class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-700 text-slate-200 border border-slate-600">LOCAL</span>
+          </div>
+          <div class="text-[10px] text-slate-400 hidden sm:block">MG Transformer ERP • Linked to Inventory &amp; Purchase Recon</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <span id="user-role-badge" class="text-[10px] font-bold px-2 py-1 rounded-full bg-blue-900/80 text-blue-200 border border-blue-700 flex items-center gap-1">
+          <i class="fa-solid fa-shield-halved"></i> <span id="user-role-label">Owner</span>
+        </span>
+
+        <!-- Adaptive View Mode Toggle -->
+        <div class="hidden md:flex bg-slate-800 rounded-lg p-0.5 border border-slate-700 text-[10px] font-bold">
+          <button type="button" onclick="setViewMode('auto')" id="vm-auto" class="px-2 py-1 rounded bg-orange-600 text-white">Auto</button>
+          <button type="button" onclick="setViewMode('phone')" id="vm-phone" class="px-2 py-1 rounded text-slate-300 hover:text-white">Phone</button>
+          <button type="button" onclick="setViewMode('desktop')" id="vm-desktop" class="px-2 py-1 rounded text-slate-300 hover:text-white">Desktop</button>
+        </div>
+
+        <button type="button" onclick="showView('dashboard')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">
+          <i class="fa-solid fa-table-list sm:mr-1"></i><span class="hidden sm:inline">Directory</span>
+        </button>
+        <button type="button" onclick="createNewPO()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-orange-600 hover:bg-orange-500 text-white transition shadow">
+          <i class="fa-solid fa-plus sm:mr-1"></i><span class="hidden sm:inline">New PO</span>
+        </button>
+        <button type="button" onclick="openSettingsModal()" class="px-2 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 border border-slate-700 transition" title="Settings & Recon Links">
+          <i class="fa-solid fa-gear"></i>
+        </button>
+        <button type="button" onclick="handleSignOut()" class="px-2 py-1.5 rounded-lg text-xs font-bold bg-rose-900/70 hover:bg-rose-800 border border-rose-700 text-rose-100 transition" title="Sign Out">
+          <i class="fa-solid fa-right-from-bracket"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT                                                          -->
+  <!-- ===================================================================== -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-5 py-4 pb-24">
+
+    <!-- ======================= DASHBOARD VIEW ============================ -->
+    <section id="dashboard-view" class="space-y-4">
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200">
+          <div class="text-[10px] font-bold uppercase text-slate-500 tracking-wider">Total POs</div>
+          <div class="text-2xl font-extrabold text-slate-900 mt-1" id="kpi-total-pos">0</div>
+          <div class="text-[11px] text-slate-500 mt-0.5"><span id="kpi-draft-count">0</span> drafts • <span id="kpi-approved-count">0</span> approved</div>
+        </div>
+        <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200">
+          <div class="text-[10px] font-bold uppercase text-slate-500 tracking-wider">Total PO Value</div>
+          <div class="text-2xl font-extrabold text-blue-800 mt-1" id="kpi-total-value">₹0</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">Incl. GST (active records)</div>
+        </div>
+        <div class="bg-white rounded-xl p-3.5 shadow-sm border border-orange-200">
+          <div class="text-[10px] font-bold uppercase text-orange-600 tracking-wider">Delivery Alerts</div>
+          <div class="text-2xl font-extrabold text-orange-600 mt-1" id="kpi-due-alerts">0</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">Due within 3 days / overdue</div>
+        </div>
+        <div class="bg-white rounded-xl p-3.5 shadow-sm border border-emerald-200">
+          <div class="text-[10px] font-bold uppercase text-emerald-700 tracking-wider">Recon &amp; Stock</div>
+          <div class="text-2xl font-extrabold text-emerald-700 mt-1" id="kpi-recon-linked">0</div>
+          <div class="text-[11px] text-slate-500 mt-0.5"><span id="kpi-stock-posted">0</span> posted to stock ledger</div>
+        </div>
+      </div>
+
+      <!-- Directory Navigation Tabs + Owner Actions -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+          <button type="button" onclick="switchDirTab('pos')" id="tab-pos" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white whitespace-nowrap">
+            <i class="fa-solid fa-file-contract mr-1"></i>Purchase Orders
+          </button>
+          <button type="button" onclick="switchDirTab('vendors')" id="tab-vendors" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap">
+            <i class="fa-solid fa-building mr-1"></i>Vendors (<span id="count-vendors">0</span>)
+          </button>
+          <button type="button" onclick="switchDirTab('items')" id="tab-items" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap">
+            <i class="fa-solid fa-boxes-stacked mr-1"></i>Items &amp; Stock (<span id="count-items">0</span>)
+          </button>
+          <button type="button" onclick="switchDirTab('ledger')" id="tab-ledger" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap">
+            <i class="fa-solid fa-book mr-1"></i>Stock Ledger (<span id="count-ledger">0</span>)
+          </button>
+        </div>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button type="button" onclick="openAIBuilderModal()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-purple-600 hover:bg-purple-700 text-white transition">
+            <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>AI PO Builder
+          </button>
+          <button type="button" onclick="exportReconCSV()" id="btn-export-recon" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition">
+            <i class="fa-solid fa-file-excel mr-1"></i>Recon Export
+          </button>
+          <button type="button" onclick="downloadBackupJSON()" id="btn-backup-json" class="owner-only-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition">
+            <i class="fa-solid fa-download mr-1"></i>Backup
+          </button>
+          <button type="button" onclick="document.getElementById('restore-file-input').click()" id="btn-restore-json" class="owner-only-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition">
+            <i class="fa-solid fa-upload mr-1"></i>Restore
+          </button>
+          <input type="file" id="restore-file-input" accept="application/json" class="hidden" onchange="restoreBackupJSON(event)">
+        </div>
+      </div>
+
+      <!-- TAB 1: PURCHASE ORDERS DIRECTORY -->
+      <div id="dir-panel-pos" class="space-y-3">
+        <div class="bg-white rounded-xl p-3 shadow-sm border border-slate-200 flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
+          <div class="relative flex-1">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input type="text" id="po-search-input" oninput="renderPODirectory()" placeholder="Search PO No, Vendor, GSTIN, Item, Ref..." class="w-full pl-8 pr-3 py-1.5 border border-slate-300 rounded-lg text-xs outline-none focus:border-blue-600">
+          </div>
+          <div class="flex gap-1.5 overflow-x-auto pb-0.5 sm:pb-0 text-[11px] font-bold" id="status-filter-bar">
+            <button type="button" onclick="setStatusFilter('all')" data-sf="all" class="sf-btn px-2.5 py-1 rounded-full bg-slate-900 text-white whitespace-nowrap">All</button>
+            <button type="button" onclick="setStatusFilter('Draft')" data-sf="Draft" class="sf-btn px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 whitespace-nowrap">Draft</button>
+            <button type="button" onclick="setStatusFilter('Approved')" data-sf="Approved" class="sf-btn px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 whitespace-nowrap">Approved</button>
+            <button type="button" onclick="setStatusFilter('Sent')" data-sf="Sent" class="sf-btn px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 whitespace-nowrap">Sent</button>
+            <button type="button" onclick="setStatusFilter('Partially Received')" data-sf="Partially Received" class="sf-btn px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 whitespace-nowrap">Part Recd</button>
+            <button type="button" onclick="setStatusFilter('Received')" data-sf="Received" class="sf-btn px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 whitespace-nowrap">Received</button>
+          </div>
+        </div>
+
+        <div id="po-directory-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- TAB 2: VENDORS DIRECTORY -->
+      <div id="dir-panel-vendors" class="hidden space-y-3">
+        <div class="bg-white rounded-xl p-3 shadow-sm border border-slate-200 flex items-center justify-between gap-2">
+          <input type="text" id="vendor-search-input" oninput="renderVendorDirectory()" placeholder="Search Vendor Name, GSTIN, City..." class="flex-1 px-3 py-1.5 border border-slate-300 rounded-lg text-xs outline-none focus:border-blue-600">
+          <span class="text-[11px] font-semibold text-slate-500">Auto-deduplicated from POs</span>
+        </div>
+        <div id="vendor-directory-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- TAB 3: ITEMS & INVENTORY LINK -->
+      <div id="dir-panel-items" class="hidden space-y-3">
+        <div class="bg-white rounded-xl p-3 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <input type="text" id="item-search-input" oninput="renderItemDirectory()" placeholder="Search Item, Category, HSN, Rating..." class="flex-1 px-3 py-1.5 border border-slate-300 rounded-lg text-xs outline-none focus:border-blue-600">
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-semibold text-slate-500">Linked to <code>inventory_master</code></span>
+            <button type="button" onclick="openAddInventoryModal()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-blue-700 hover:bg-blue-800 text-white">
+              <i class="fa-solid fa-plus mr-1"></i>Add Item
+            </button>
+          </div>
+        </div>
+        <div id="item-directory-list" class="space-y-2.5"></div>
+      </div>
+
+      <!-- TAB 4: IMMUTABLE STOCK LEDGER -->
+      <div id="dir-panel-ledger" class="hidden space-y-3">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th class="p-2.5 font-bold">Date</th>
+                <th class="p-2.5 font-bold">Type</th>
+                <th class="p-2.5 font-bold">PO / Ref</th>
+                <th class="p-2.5 font-bold">Item</th>
+                <th class="p-2.5 font-bold text-right">Qty</th>
+                <th class="p-2.5 font-bold">Vendor / Note</th>
+                <th class="p-2.5 font-bold">By</th>
+              </tr>
+            </thead>
+            <tbody id="stock-ledger-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= EDITOR VIEW =============================== -->
+    <section id="editor-view" class="hidden space-y-3">
+      <!-- Editor Toolbar -->
+      <div id="editor-toolbar" class="no-print bg-white rounded-xl shadow-sm border border-slate-200 p-3 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" onclick="showView('dashboard')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300">
+              <i class="fa-solid fa-arrow-left mr-1"></i>Back
+            </button>
+            <span id="editor-doc-badge" class="text-xs font-extrabold text-blue-800 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-lg">PO-2627-12/01</span>
+            <select id="editor-status-select" onchange="handleEditorStatusChange(this.value)" class="text-xs font-bold border border-slate-300 rounded-lg px-2 py-1.5 bg-white outline-none focus:border-blue-600">
+              <option value="Draft">Draft</option>
+              <option value="Approved">Approved</option>
+              <option value="Sent">Sent</option>
+              <option value="Partially Received">Partially Received</option>
+              <option value="Received">Received</option>
+              <option value="Closed">Closed</option>
+            </select>
+            <span id="editor-recon-badge" class="text-[10px] font-bold px-2 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-300">Recon: Pending</span>
+            <span id="editor-stock-badge" class="hidden text-[10px] font-bold px-2 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300"><i class="fa-solid fa-check-double mr-1"></i>Stock Posted</span>
+          </div>
+
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button type="button" onclick="undoEdit()" class="px-2 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700" title="Undo"><i class="fa-solid fa-rotate-left"></i></button>
+            <button type="button" onclick="redoEdit()" class="px-2 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700" title="Redo"><i class="fa-solid fa-rotate-right"></i></button>
+            <button type="button" onclick="runSubmissionAudit()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white">
+              <i class="fa-solid fa-clipboard-check mr-1"></i>Audit
+            </button>
+            <button type="button" onclick="saveCurrentPO(true)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">
+              <i class="fa-solid fa-cloud-arrow-up mr-1"></i>Save &amp; Sync
+            </button>
+            <button type="button" onclick="openShareModal()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-orange-600 hover:bg-orange-500 text-white shadow-sm">
+              <i class="fa-solid fa-share-nodes mr-1"></i>Share
+            </button>
+            <button type="button" onclick="sendPOToRecon()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-teal-700 hover:bg-teal-800 text-white">
+              <i class="fa-solid fa-link mr-1"></i>To Recon
+            </button>
+            <button type="button" onclick="openReceiveGRNModal()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white">
+              <i class="fa-solid fa-boxes-packing mr-1"></i>Post GRN
+            </button>
+            <button type="button" onclick="printCurrentPO()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white">
+              <i class="fa-solid fa-print mr-1"></i>Print
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick AI Drop Zone + GST / Tax Controls -->
+        <div id="ai-drop-zone" class="bg-slate-50 rounded-lg border-2 border-dashed border-slate-300 p-2.5 flex flex-col sm:flex-row gap-2 sm:items-center transition-colors">
+          <div class="flex items-center gap-1.5 text-xs font-bold text-purple-700 whitespace-nowrap">
+            <i class="fa-solid fa-sparkles"></i> AI Fill:
+          </div>
+          <input type="text" id="quick-ai-input" placeholder="Paste vendor quote text, command (e.g. 'Add 10 OTI gauges @ 1850'), or drop PDF/image..." class="flex-1 bg-white border border-slate-300 rounded-md px-2.5 py-1.5 text-xs outline-none focus:border-purple-500">
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="runQuickAI()" id="quick-ai-btn" class="px-3 py-1.5 rounded-md text-xs font-bold bg-purple-600 hover:bg-purple-700 text-white whitespace-nowrap">Process</button>
+            <button type="button" onclick="document.getElementById('quick-ai-file').click()" class="px-2.5 py-1.5 rounded-md text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white whitespace-nowrap">
+              <i class="fa-solid fa-upload"></i>
+            </button>
+            <input type="file" id="quick-ai-file" accept="image/*,application/pdf,text/plain" multiple class="hidden" onchange="handleQuickAIFiles(event)">
+            <select id="editor-tax-mode" onchange="updateTaxMode(this.value)" class="text-xs font-bold border border-slate-300 rounded-md px-2 py-1.5 bg-white" title="GST Mode">
+              <option value="intra">CGST+SGST</option>
+              <option value="inter">IGST</option>
+            </select>
+            <select id="editor-gst-rate" onchange="updateGstRate(parseFloat(this.value))" class="text-xs font-bold border border-slate-300 rounded-md px-2 py-1.5 bg-white" title="GST Slab">
+              <option value="18">18%</option>
+              <option value="12">12%</option>
+              <option value="5">5%</option>
+              <option value="0">0%</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================== NATIVE MOBILE FORM (<768px) ================= -->
+      <div class="mobile-editor-panel space-y-3 no-print">
+        <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200 space-y-2.5">
+          <div class="text-xs font-extrabold uppercase text-blue-800 border-b pb-1.5">PO Header</div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] font-bold text-slate-500">PO Seq #</label>
+              <input type="text" id="m-seq-num" oninput="syncFromMobile('seq', this.value)" class="w-full border border-slate-300 rounded px-2 py-1.5 text-xs font-bold">
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-slate-500">PO Date</label>
+              <input type="date" id="m-doc-date" onchange="syncFromMobile('date', this.value)" class="w-full border border-slate-300 rounded px-2 py-1.5 text-xs font-bold">
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-slate-500">Delivery Date</label>
+              <input type="date" id="m-del-date" onchange="syncFromMobile('delDate', this.value)" class="w-full border border-slate-300 rounded px-2 py-1.5 text-xs">
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-slate-500">Vendor Ref.</label>
+              <input type="text" id="m-ref" oninput="syncFromMobile('ref', this.value)" class="w-full border border-slate-300 rounded px-2 py-1.5 text-xs">
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200 space-y-2">
+          <div class="text-xs font-extrabold uppercase text-blue-800 border-b pb-1.5">Vendor Details</div>
+          <input type="text" id="m-vendor-name" oninput="syncFromMobile('vendorName', this.value)" placeholder="Vendor Legal Name" class="w-full border border-slate-300 rounded px-2.5 py-1.5 text-xs font-bold">
+          <textarea id="m-vendor-addr" rows="2" oninput="autoExpand(this); syncFromMobile('vendorAddr', this.value)" placeholder="Vendor Address" class="w-full border border-slate-300 rounded px-2.5 py-1.5 text-xs doc-textarea"></textarea>
+          <input type="text" id="m-vendor-gstin" oninput="syncFromMobile('vendorGstin', this.value)" placeholder="Vendor GSTIN" class="w-full border border-slate-300 rounded px-2.5 py-1.5 text-xs font-semibold uppercase">
+        </div>
+
+        <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200 space-y-2.5">
+          <div class="flex items-center justify-between border-b pb-1.5">
+            <span class="text-xs font-extrabold uppercase text-blue-800">Line Items</span>
+            <button type="button" onclick="addLineItem()" class="text-[11px] font-bold text-white bg-blue-700 px-2.5 py-1 rounded">+ Item</button>
+          </div>
+          <div id="m-items-list" class="space-y-2.5"></div>
+          <div class="bg-slate-900 text-white rounded-lg p-3 flex justify-between items-center">
+            <span class="text-xs font-bold">GRAND TOTAL</span>
+            <span class="text-base font-extrabold text-orange-400" id="m-grand-total">₹0.00</span>
+          </div>
+        </div>
+
+        <button type="button" onclick="toggleMobileA4Preview()" class="w-full py-2.5 rounded-xl bg-slate-800 text-white text-xs font-bold">
+          <i class="fa-solid fa-eye mr-1"></i>Toggle Scaled A4 Preview
+        </button>
+        <div id="m-a4-preview-wrap" class="hidden a4-preview-scale-wrap"></div>
+      </div>
+
+      <!-- =================== DESKTOP A4 PO SHEET ========================= -->
+      <div class="desktop-only-a4">
+        <div id="po-a4-sheet" class="a4-sheet">
+          <!-- Title Strip -->
+          <div class="flex items-center justify-between border-b-2 border-[#132F5C] pb-2 mb-2.5">
+            <div class="flex items-center gap-3">
+              <img src="https://mgtransformer.com/MG_LOGO_WITH_NAME-removebg-preview.png"
+                   onerror="this.onerror=null;this.src='./MG_LOGO_WITH_NAME-removebg-preview.png';"
+                   alt="MG Transformer"
+                   style="width:150px;height:auto;object-fit:contain;">
+            </div>
+            <div class="text-right">
+              <div contenteditable="true" id="doc-title-text" class="doc-editable font-black text-2xl tracking-wider uppercase text-right" style="color:#1e40af;">PURCHASE ORDER</div>
+              <div class="text-[10px] font-bold text-orange-600 uppercase tracking-wide mt-0.5" id="doc-revision-label">ORIGINAL</div>
+            </div>
+          </div>
+
+          <!-- Company Address + QR Block -->
+          <div class="flex justify-between items-start border border-slate-700 p-2.5 mb-2.5 gap-3 bg-slate-50/40">
+            <div class="text-[10px] leading-snug text-[#1c1c1e]">
+              <div class="font-bold text-[#132F5C]">6 &amp; 7, Suryadarshan Residency, Sec-20, Plot No. 42/43, Kamothe, Navi Mumbai - 410209</div>
+              <div class="mt-0.5"><span class="font-bold text-orange-600">GSTIN:</span> <strong>27BJLPG4904L1ZY</strong> &nbsp;|&nbsp; <span class="font-bold text-orange-600">STATE:</span> Maharashtra (Code: 27)</div>
+              <div class="mt-0.5"><span class="font-bold text-orange-600">Email:</span> mukund.gawale@mgtransformer.com | service@mgtransformer.in</div>
+              <div class="mt-0.5"><span class="font-bold text-orange-600">Mob:</span> +91-8898517528 | +91-8591327528 &nbsp;|&nbsp; <span class="font-bold text-orange-600">Web:</span> mgtransformer.com</div>
+            </div>
+            <div id="qrcode-box" class="shrink-0 p-1 bg-white border border-slate-400 rounded-sm"></div>
+          </div>
+
+          <!-- PO Metadata Table -->
+          <table class="erp-table mb-2.5" style="table-layout:fixed;">
+            <tr>
+              <th style="width:16%;text-align:left;">PO NUMBER</th>
+              <td style="width:34%;" class="font-bold text-xs text-[#132F5C]">
+                <div class="flex items-center gap-0.5">
+                  <span id="po-fy-prefix" class="text-slate-600">PO-2627-12/</span>
+                  <input type="text" id="po-seq-num" value="01" class="doc-input font-extrabold text-[#132F5C]" style="width:42px;" oninput="onDocMetaChange()">
+                  <span id="po-rev-suffix" class="text-orange-600 font-bold text-[10px]"></span>
+                </div>
+              </td>
+              <th style="width:16%;text-align:left;">PO DATE</th>
+              <td style="width:34%;" class="font-bold">
+                <input type="date" id="po-date" class="doc-input font-bold" onchange="onDocMetaChange()">
+              </td>
+            </tr>
+            <tr>
+              <th style="text-align:left;">VENDOR REF.</th>
+              <td><input type="text" id="po-ref" class="doc-input" placeholder="Quotation / Email Ref" oninput="onDocMetaChange()"></td>
+              <th style="text-align:left;">DELIVERY DATE</th>
+              <td><input type="date" id="po-del-date" class="doc-input font-semibold" onchange="onDocMetaChange()"></td>
+            </tr>
+            <tr>
+              <th style="text-align:left;">CURRENCY</th>
+              <td><input type="text" id="po-currency" value="INR (₹)" class="doc-input font-bold" oninput="onDocMetaChange()"></td>
+              <th style="text-align:left;">REQ. BY / DEPT</th>
+              <td><input type="text" id="po-req-by" value="Production &amp; Stores" class="doc-input" oninput="onDocMetaChange()"></td>
+            </tr>
+          </table>
+
+          <!-- Vendor & Ship-To Grid -->
+          <div class="grid grid-cols-2 gap-2.5 mb-2.5">
+            <table class="erp-table" style="table-layout:fixed;">
+              <tr>
+                <th style="text-align:left;" class="flex items-center justify-between">
+                  <span>VENDOR DETAILS (TO)</span>
+                  <button type="button" onclick="openVendorPicker()" class="no-print text-[9px] font-bold text-blue-700 hover:underline normal-case">+ Pick</button>
+                </th>
+              </tr>
+              <tr>
+                <td class="p-2" style="min-height:84px;">
+                  <input type="text" id="po-vendor-name" class="doc-input font-extrabold text-[11px] uppercase mb-1" placeholder="VENDOR LEGAL NAME" oninput="onVendorFieldChange()">
+                  <div id="po-vendor-addr" contenteditable="true" class="doc-editable text-[10px] leading-snug min-h-[34px] whitespace-pre-wrap" data-placeholder="Street, Area, City, State - PIN" oninput="onVendorFieldChange()"></div>
+                  <div class="flex items-center gap-1.5 mt-1.5 text-[10px]">
+                    <span class="font-bold text-[#132F5C] whitespace-nowrap">GSTIN:</span>
+                    <input type="text" id="po-vendor-gstin" class="doc-input font-bold uppercase" placeholder="27XXXXXXXXXXXXX" oninput="onVendorFieldChange()">
+                  </div>
+                  <div class="flex items-center gap-1.5 mt-0.5 text-[10px]">
+                    <span class="font-bold text-slate-600 whitespace-nowrap">Contact:</span>
+                    <input type="text" id="po-vendor-contact" class="doc-input" placeholder="Phone / Email" oninput="onVendorFieldChange()">
+                  </div>
+                </td>
+              </tr>
+            </table>
+            <table class="erp-table" style="table-layout:fixed;">
+              <tr><th style="text-align:left;">SHIPPING / DELIVERY ADDRESS</th></tr>
+              <tr>
+                <td class="p-2">
+                  <div id="po-ship-to" contenteditable="true" class="doc-editable text-[10px] leading-snug font-semibold whitespace-pre-wrap" oninput="onDocMetaChange()">MG TRANSFORMER SERVICES &amp; SUPPLIES
+6 &amp; 7, SURYADARSHAN RESIDENCY, SEC-20
+PLOT NO. 42/43, KAMOTHE, NAVI MUMBAI - 410209
+GSTIN: 27BJLPG4904L1ZY
+Contact: +91-8898517528</div>
+                </td>
+              </tr>
+            </table>
+          </div>
+
+          <!-- Items Table -->
+          <table class="erp-table mb-2" style="table-layout:fixed;">
+            <thead>
+              <tr>
+                <th style="width:30px;text-align:center;">SR</th>
+                <th style="text-align:left;">MATERIAL &amp; SPECIFICATION</th>
+                <th style="width:72px;text-align:center;">HSN/SAC</th>
+                <th style="width:46px;text-align:center;">UOM</th>
+                <th style="width:58px;text-align:center;">QTY</th>
+                <th style="width:82px;text-align:right;">UNIT RATE</th>
+                <th style="width:94px;text-align:right;">AMOUNT (₹)</th>
+              </tr>
+            </thead>
+            <tbody id="po-items-tbody"></tbody>
+          </table>
+
+          <div class="no-print flex items-center justify-between mb-2">
+            <div class="flex gap-1.5">
+              <button type="button" onclick="addLineItem()" class="bg-blue-50 text-blue-800 border border-blue-200 px-2.5 py-1 rounded text-[11px] font-bold hover:bg-blue-100">
+                + Add Line Item
+              </button>
+              <button type="button" onclick="openItemPicker()" class="bg-slate-100 text-slate-800 border border-slate-300 px-2.5 py-1 rounded text-[11px] font-bold hover:bg-slate-200">
+                <i class="fa-solid fa-boxes-stacked mr-1"></i>Pick from Item Master
+              </button>
+            </div>
+            <label class="text-[11px] font-semibold text-slate-700 flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="toggle-discount" onchange="toggleDiscountRow(this.checked)" class="rounded">
+              Apply Discount
+            </label>
+          </div>
+
+          <!-- Totals & Amount in Words -->
+          <div class="flex border border-slate-700 mb-2.5">
+            <div class="w-[54%] border-r border-slate-700 p-2.5 flex flex-col justify-between bg-slate-50/60">
+              <div>
+                <div class="text-[9px] font-bold uppercase text-slate-500">Amount in Words (INR)</div>
+                <div id="po-amount-words" class="font-bold uppercase text-[10.5px] text-[#132F5C] mt-0.5 leading-snug">RUPEES ZERO ONLY</div>
+              </div>
+              <div class="text-[9px] text-slate-600 mt-2 pt-1.5 border-t border-slate-200">
+                <strong class="text-orange-600">Recon Ref:</strong> <span id="po-recon-ref-print">Pending Bill Match</span>
+              </div>
+            </div>
+            <div class="w-[46%]">
+              <table class="w-full text-right text-[10.5px]" style="border-collapse:collapse;">
+                <tr>
+                  <td class="px-2 py-1 border-b border-slate-700 font-semibold">BASIC VALUE</td>
+                  <td class="px-2 py-1 border-b border-l border-slate-700 font-bold" style="width:94px;" id="po-basic-val">0.00</td>
+                </tr>
+                <tr id="po-discount-row" class="hidden">
+                  <td class="px-2 py-1 border-b border-slate-700 font-semibold">
+                    DISCOUNT
+                    <input type="number" id="po-discount-pct" value="0" min="0" max="100" step="0.5" class="no-print border border-slate-300 rounded px-1 text-right font-bold" style="width:42px;" oninput="recalcTotals()">%
+                  </td>
+                  <td class="px-2 py-1 border-b border-l border-slate-700 font-bold text-rose-700" id="po-discount-amt">0.00</td>
+                </tr>
+                <tr id="po-cgst-row">
+                  <td class="px-2 py-1 border-b border-slate-700 font-semibold" id="po-cgst-label">CGST (9%)</td>
+                  <td class="px-2 py-1 border-b border-l border-slate-700 font-bold" id="po-cgst-amt">0.00</td>
+                </tr>
+                <tr id="po-sgst-row">
+                  <td class="px-2 py-1 border-b border-slate-700 font-semibold" id="po-sgst-label">SGST (9%)</td>
+                  <td class="px-2 py-1 border-b border-l border-slate-700 font-bold" id="po-sgst-amt">0.00</td>
+                </tr>
+                <tr id="po-igst-row" class="hidden">
+                  <td class="px-2 py-1 border-b border-slate-700 font-semibold" id="po-igst-label">IGST (18%)</td>
+                  <td class="px-2 py-1 border-b border-l border-slate-700 font-bold" id="po-igst-amt">0.00</td>
+                </tr>
+                <tr class="print-navy-row bg-[#132F5C] text-white">
+                  <td class="px-2 py-1.5 font-extrabold text-[11.5px]">TOTAL AMOUNT</td>
+                  <td class="px-2 py-1.5 border-l border-slate-700 font-extrabold text-[12px]" id="po-grand-total">₹ 0.00</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+
+          <!-- Scope of Work -->
+          <table class="erp-table mb-2.5" style="table-layout:fixed;">
+            <tr><th style="text-align:left;">SCOPE OF WORK / SPECIAL INSTRUCTIONS</th></tr>
+            <tr>
+              <td class="p-2">
+                <div id="po-sow" contenteditable="true" class="doc-editable text-[10px] leading-snug min-h-[26px]" data-placeholder="Add bulleted specifications or packing instructions..." oninput="onDocMetaChange()"><ul class="list-disc pl-4 m-0 space-y-0.5"><li><strong>Supply &amp; Spec Compliance:</strong> Supply strictly as per approved rating, make, and technical specification.</li><li><strong>Packing &amp; Transit:</strong> Secure industrial packing to prevent damage during transport.</li></ul></div>
+              </td>
+            </tr>
+          </table>
+
+          <!-- Terms & Conditions -->
+          <table class="erp-table mb-2.5" style="table-layout:fixed;">
+            <tr><th style="text-align:left;">PURCHASE TERMS &amp; CONDITIONS</th></tr>
+            <tr>
+              <td class="p-2.5">
+                <div id="po-terms" contenteditable="true" class="doc-editable text-[9.8px] leading-snug" oninput="onDocMetaChange()"><ul class="list-disc pl-4 m-0 space-y-1"><li><strong>Acceptance &amp; Delivery:</strong> Acknowledgment implies acceptance. Time is of the essence; delayed supplies may attract 0.5% per week penalty.</li><li><strong>Quality &amp; Inspection:</strong> Materials are subject to inspection and approval at our site. Rejected items will be returned at vendor's risk and cost.</li><li><strong>Payment Terms:</strong> 30 days from receipt of accepted materials and original GST Tax Invoice.</li><li><strong>Dispatch Documents:</strong> Tax Invoice, Delivery Challan, E-Way Bill (if applicable), and Test/Warranty Certificates must accompany dispatch.</li><li><strong>PO Reference:</strong> Strictly quote this PO Number on all invoices, challans, and correspondence.</li></ul></div>
+              </td>
+            </tr>
+          </table>
+
+          <!-- Signature Block -->
+          <table class="erp-table" style="table-layout:fixed;">
+            <tr>
+              <td style="width:52%;padding:8px 10px;vertical-align:top;height:96px;">
+                <div class="text-[9.5px] leading-relaxed text-[#1c1c1e]">
+                  <strong class="text-[#132F5C]">Vendor Acknowledgment:</strong><br>
+                  Please sign and return a scanned copy or confirm acceptance via email to <strong>mukund.gawale@mgtransformer.com</strong>.<br>
+                  <div class="mt-6 text-[9px] text-slate-500">Vendor Authorized Signature &amp; Stamp</div>
+                </div>
+              </td>
+              <td style="width:48%;padding:6px 10px;vertical-align:bottom;text-align:center;">
+                <img src="https://i.postimg.cc/zBFs8GNd/Picsart-25-01-28-19-36-38-914.jpg" alt="Authorized Signatory" style="height:52px;object-fit:contain;margin:0 auto 2px auto;display:block;">
+                <div class="font-extrabold text-[10px] tracking-wide text-[#132F5C]">AUTHORIZED SIGNATORY</div>
+                <div class="text-[9px] font-bold text-slate-700">FOR MG TRANSFORMER SERVICES &amp; SUPPLIES</div>
+              </td>
+            </tr>
+          </table>
+
+          <div class="text-center text-[8px] text-slate-500 mt-2 tracking-wider uppercase font-semibold">
+            Computer Generated Purchase Order • Valid with Authorized Digital Approval
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODALS                                                                -->
+  <!-- ===================================================================== -->
+
+  <!-- Owner Control Lock Modal -->
+  <div id="owner-lock-modal" class="modal-backdrop hidden">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border-t-4 border-amber-500 text-center space-y-3">
+      <div class="w-12 h-12 mx-auto rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-xl">
+        <i class="fa-solid fa-lock"></i>
+      </div>
+      <h3 class="text-base font-extrabold text-slate-900">Owner Control — Editing Locked</h3>
+      <p class="text-xs text-slate-600 leading-relaxed" id="owner-lock-msg">
+        This Purchase Order is approved or issued. Staff accounts cannot modify locked records, self-approve drafts, delete POs, or run bulk backups.
+      </p>
+      <div class="flex gap-2 justify-center pt-1">
+        <button type="button" onclick="closeModal('owner-lock-modal')" class="px-4 py-2 rounded-lg text-xs font-bold bg-slate-900 text-white">OK, Understood</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-backdrop hidden">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b pb-2">
+        <h3 class="text-base font-extrabold text-slate-900"><i class="fa-solid fa-gear mr-1.5 text-orange-600"></i>Workspace Settings</h3>
+        <button type="button" onclick="closeModal('settings-modal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="space-y-2.5 text-xs">
+        <div>
+          <label class="font-bold text-slate-700 block mb-1">Firebase Web API Key (<code>mg-quotation-pro</code>)</label>
+          <input type="password" id="set-fb-key" class="w-full border border-slate-300 rounded-lg px-3 py-2" placeholder="AIzaSy...">
+        </div>
+        <div>
+          <label class="font-bold text-slate-700 block mb-1">Google Gemini API Key (Active 4.x/3.x Chain)</label>
+          <input type="password" id="set-gemini-key" class="w-full border border-slate-300 rounded-lg px-3 py-2" placeholder="AIzaSy...">
+        </div>
+        <div>
+          <label class="font-bold text-slate-700 block mb-1">Shared ERP Device Sync PIN</label>
+          <input type="text" id="set-sync-pin" class="w-full border border-slate-300 rounded-lg px-3 py-2" placeholder="Sync PIN">
+        </div>
+        <div>
+          <label class="font-bold text-slate-700 block mb-1">Purchase Recon App URL</label>
+          <input type="text" id="set-recon-url" class="w-full border border-slate-300 rounded-lg px-3 py-2" value="./purchase_recon_app.html">
+        </div>
+        <div>
+          <label class="font-bold text-slate-700 block mb-1">Zoho Mail Bridge Worker URL</label>
+          <input type="text" id="set-zoho-bridge" class="w-full border border-slate-300 rounded-lg px-3 py-2" value="https://mg-zoho-mail-bridge.mgtransformer-mumbai.workers.dev">
+        </div>
+        <div class="bg-blue-50 border border-blue-200 rounded-lg p-2.5 text-[11px] text-blue-900 leading-snug">
+          <strong>Firestore Collections:</strong> <code>purchase_orders</code>, <code>vendor_master</code>, <code>item_master</code>, <code>inventory_master</code>, <code>stock_ledger</code> under <code>/artifacts/mg-quote-pro/users/{userId}/</code>.
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal('settings-modal')" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Cancel</button>
+        <button type="button" onclick="saveSettingsModal()" class="px-4 py-2 rounded-lg text-xs font-bold bg-blue-700 text-white">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Share Modal (Ultra-HD PNG + Make PDF to Share + WA + Zoho/Gmail) -->
+  <div id="share-modal" class="modal-backdrop hidden">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b pb-2">
+        <h3 class="text-base font-extrabold text-slate-900"><i class="fa-solid fa-share-nodes mr-1.5 text-orange-600"></i>Share Purchase Order</h3>
+        <button type="button" onclick="closeModal('share-modal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="space-y-2.5 text-xs">
+        <div>
+          <label class="font-bold text-slate-700 block mb-1">WhatsApp Alert Message</label>
+          <textarea id="wa-message-preview" rows="4" class="w-full border border-slate-300 rounded-lg p-2 text-xs bg-slate-50"></textarea>
+        </div>
+        <!-- Mandatory Make PDF to Share button directly after #wa-message-preview -->
+        <button type="button" onclick="makePdfToShare()" id="btn-make-pdf-share" class="w-full py-2.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white font-bold flex items-center justify-center gap-2 shadow-sm">
+          <i class="fa-solid fa-file-pdf"></i> Make PDF to share
+        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="downloadUltraHdPng()" id="btn-hd-png" class="py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-image"></i> Ultra-HD PNG
+          </button>
+          <button type="button" onclick="shareViaWhatsApp()" class="py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold flex items-center justify-center gap-1.5">
+            <i class="fa-brands fa-whatsapp"></i> WhatsApp Text
+          </button>
+        </div>
+        <div class="border-t pt-2.5 space-y-2">
+          <label class="font-bold text-slate-700 block">Email Dispatch (Zoho / Gmail)</label>
+          <input type="email" id="share-email-to" placeholder="vendor@company.com" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5">
+          <input type="text" id="share-email-subject" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold uppercase">
+          <textarea id="share-email-body" rows="3" class="w-full border border-slate-300 rounded-lg p-2"></textarea>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" onclick="shareViaZohoWeb()" class="py-2 rounded-lg bg-blue-800 text-white font-bold text-[11px]">Zoho Web</button>
+            <button type="button" onclick="shareViaGmailWeb()" class="py-2 rounded-lg bg-red-600 text-white font-bold text-[11px]">Gmail Web</button>
+            <button type="button" onclick="shareViaMailto()" class="py-2 rounded-lg bg-slate-700 text-white font-bold text-[11px]">Mail App</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Post GRN / Receive to Stock Ledger Modal -->
+  <div id="grn-modal" class="modal-backdrop hidden">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-3 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b pb-2">
+        <h3 class="text-base font-extrabold text-slate-900"><i class="fa-solid fa-boxes-packing mr-1.5 text-amber-600"></i>Post GRN to Stock Ledger</h3>
+        <button type="button" onclick="closeModal('grn-modal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <p class="text-xs text-slate-600">Posts immutable <strong>IN</strong> entries to <code>stock_ledger</code> and increments <code>inventory_master</code>. Protected by idempotency flag <code>stockPosted</code>.</p>
+      <div id="grn-items-list" class="space-y-2 max-h-60 overflow-y-auto"></div>
+      <div class="flex items-center gap-2 text-xs">
+        <label class="font-bold text-slate-700 whitespace-nowrap">Vendor Invoice / Challan:</label>
+        <input type="text" id="grn-invoice-ref" placeholder="e.g. INV/2026-27/114" class="flex-1 border border-slate-300 rounded px-2.5 py-1.5">
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal('grn-modal')" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Cancel</button>
+        <button type="button" onclick="confirmPostGRN()" class="px-4 py-2 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white">Post Stock Entry</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Builder / Audit Review Modal -->
+  <div id="ai-review-modal" class="modal-backdrop hidden">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-3 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b pb-2">
+        <h3 class="text-base font-extrabold text-slate-900" id="ai-modal-title">AI PO Review</h3>
+        <button type="button" onclick="closeModal('ai-review-modal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="ai-modal-body" class="space-y-2.5 text-xs"></div>
+      <div class="flex justify-end gap-2 pt-2" id="ai-modal-actions"></div>
+    </div>
+  </div>
+
+  <!-- Vendor / Item Picker Modal -->
+  <div id="picker-modal" class="modal-backdrop hidden">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b pb-2">
+        <h3 class="text-sm font-extrabold text-slate-900" id="picker-title">Select</h3>
+        <button type="button" onclick="closeModal('picker-modal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <input type="text" id="picker-search" oninput="filterPickerList()" placeholder="Search..." class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs outline-none focus:border-blue-600">
+      <div id="picker-list" class="space-y-1.5 max-h-72 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- Add Inventory Item Modal -->
+  <div id="add-inv-modal" class="modal-backdrop hidden">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-2.5">
+      <div class="flex items-center justify-between border-b pb-2">
+        <h3 class="text-sm font-extrabold text-slate-900">Add Item to Master &amp; Inventory</h3>
+        <button type="button" onclick="closeModal('add-inv-modal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <input type="text" id="inv-cat" placeholder="Category (e.g. Gauges &amp; Relays)" class="w-full border border-slate-300 rounded px-2.5 py-1.5 text-xs">
+      <input type="text" id="inv-name" placeholder="Item Name / Rating" class="w-full border border-slate-300 rounded px-2.5 py-1.5 text-xs font-bold">
+      <div class="grid grid-cols-3 gap-2">
+        <input type="text" id="inv-hsn" placeholder="HSN" value="9025" class="border border-slate-300 rounded px-2 py-1.5 text-xs">
+        <input type="text" id="inv-uom" placeholder="UOM" value="NOS" class="border border-slate-300 rounded px-2 py-1.5 text-xs">
+        <input type="number" id="inv-rate" placeholder="Rate ₹" class="border border-slate-300 rounded px-2 py-1.5 text-xs">
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <input type="number" id="inv-qty" placeholder="Opening Stock" value="0" class="border border-slate-300 rounded px-2 py-1.5 text-xs">
+        <input type="number" id="inv-min" placeholder="Low Stock Alert" value="2" class="border border-slate-300 rounded px-2 py-1.5 text-xs">
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal('add-inv-modal')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100">Cancel</button>
+        <button type="button" onclick="saveNewInventoryItem()" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-blue-700 text-white">Save Item</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[100000] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Mobile Bottom Quick Bar -->
+  <nav id="mobile-bottom-bar" class="md:hidden fixed bottom-0 inset-x-0 bg-slate-900 border-t-2 border-orange-500 text-white flex justify-around py-2 z-30 no-print text-[10px] font-bold">
+    <button type="button" onclick="showView('dashboard')" class="flex flex-col items-center gap-0.5"><i class="fa-solid fa-table-list text-sm"></i><span>Directory</span></button>
+    <button type="button" onclick="createNewPO()" class="flex flex-col items-center gap-0.5 text-orange-400"><i class="fa-solid fa-circle-plus text-sm"></i><span>New PO</span></button>
+    <button type="button" onclick="switchDirTab('items');showView('dashboard')" class="flex flex-col items-center gap-0.5"><i class="fa-solid fa-boxes-stacked text-sm"></i><span>Stock</span></button>
+    <button type="button" onclick="openShareModal()" class="flex flex-col items-center gap-0.5"><i class="fa-solid fa-share-nodes text-sm"></i><span>Share</span></button>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC (Classic Script + Dynamic Firebase ESM Loader)      -->
+  <!-- ===================================================================== -->
+  <script>
+    // ---------------- AUTHORIZED ACCOUNTS & CONSTANTS --------------------
+    const OWNER_EMAILS = ['mukund.gawale.0@gmail.com'];
+    const STAFF_EMAILS = ['akshay.mgtransformer@gmail.com', 'soham.mgtransformer@gmail.com'];
+    const ALL_ALLOWED_EMAILS = [...OWNER_EMAILS, ...STAFF_EMAILS];
+    const STAFF_DISPLAY_NAMES = {
+      'mukund.gawale.0@gmail.com': 'Mukund (Owner)',
+      'akshay.mgtransformer@gmail.com': 'Akshay',
+      'soham.mgtransformer@gmail.com': 'Soham'
+    };
+    const LOCKED_PO_STATUSES = ['approved', 'sent', 'partially received', 'received', 'closed'];
+    const ACTIVE_GEMINI_MODELS = [
+      'gemini-4-hydrogen',
+      'gemini-3.5-flash-lite',
+      'gemini-3.1-flash-lite',
+      'gemini-4-neon'
+    ];
+    const FB_PROJECT_CONFIG = {
+      authDomain: 'mg-quotation-pro.firebaseapp.com',
+      projectId: 'mg-quotation-pro',
+      storageBucket: 'mg-quotation-pro.firebasestorage.app'
+    };
+    const STORAGE_KEYS = {
+      pos: 'mg_po_records_v2',
+      vendors: 'mg_vendor_master_v2',
+      items: 'mg_item_master_v2',
+      inventory: 'mg_inventory_master_v2',
+      ledger: 'mg_stock_ledger_v2',
+      fbKey: 'mg_quote_fb_key',
+      geminiKey: 'mg_quote_gemini_key',
+      syncPin: 'mg_quote_sync_pin',
+      loginDay: 'mg_login_day',
+      reconUrl: 'mg_po_recon_url',
+      zohoBridge: 'mg_zoho_bridge_url'
+    };
+
+    // Global runtime state
+    window.mgRole = 'staff';
+    window.mgUserEmail = '';
+    window.mgUserName = '';
+    let fbDb = null;
+    let fbAuth = null;
+    let fbModules = null;
+    let cloudSyncReady = false;
+    let cloudListenersAttached = false;
+    let firestoreRulesBlocked = false;
+
+    let allPOs = [];
+    let allVendors = [];
+    let allItems = [];
+    let allInventory = [];
+    let allLedger = [];
+    let currentPO = null;
+    let activeDirTab = 'pos';
+    let activeStatusFilter = 'all';
+    let undoStack = [];
+    let redoStack = [];
+    let aiProcessing = false;
+    let aiLastCallAt = 0;
+    let pickerMode = 'vendor';
+    let pendingAIDraft = null;
+
+    // Safe localStorage wrapper
+    function lsGet(k, def = '') {
+      try { const v = localStorage.getItem(k); return v === null ? def : v; } catch (e) { return def; }
+    }
+    function lsSet(k, v) {
+      try { localStorage.setItem(k, v); } catch (e) {}
+    }
+    function lsDel(k) {
+      try { localStorage.removeItem(k); } catch (e) {}
+    }
+
+    // Toast notification
+    function showToast(msg, type = 'success') {
+      const wrap = document.getElementById('toast-container');
+      if (!wrap) return;
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-700 border-emerald-500',
+        error: 'bg-rose-700 border-rose-500',
+        warn: 'bg-amber-600 border-amber-400',
+        info: 'bg-slate-900 border-blue-400'
+      };
+      el.className = `${colors[type] || colors.info} text-white px-3.5 py-2 rounded-lg shadow-lg border-l-4 text-xs font-bold flex items-center gap-2 transition-all duration-200 pointer-events-auto`;
+      el.innerHTML = `<span>${escapeHtml(msg)}</span>`;
+      wrap.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, 3200);
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function formatINR(num) {
+      const n = Number(num) || 0;
+      return n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function isStatusLocked(status) {
+      return LOCKED_PO_STATUSES.includes(String(status || '').trim().toLowerCase());
+    }
+    function isOwner() { return window.mgRole === 'owner'; }
+
+    // ---------------- #mgGate 3-STEP STARTUP SEQUENCE --------------------
+    function showGateStep(stepId) {
+      ['mg-step-fbkey', 'mg-step-login', 'mg-step-creds', 'mg-step-sync'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('active', id === stepId);
+      });
+    }
+    function setGateError(msg) {
+      const el = document.getElementById('mg-gate-error');
+      if (!el) return;
+      if (!msg) { el.textContent = ''; el.classList.remove('show'); return; }
+      el.textContent = msg;
+      el.classList.add('show');
+    }
+
+    async function loadFirebaseModules() {
+      if (fbModules) return fbModules;
+      const appMod = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js');
+      const authMod = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js');
+      const fsMod = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
+      fbModules = { ...appMod, ...authMod, ...fsMod };
+      return fbModules;
+    }
+
+    async function ensureFirebaseInit() {
+      const apiKey = lsGet(STORAGE_KEYS.fbKey).trim();
+      if (!apiKey) return false;
+      const m = await loadFirebaseModules();
+      if (!fbDb || !fbAuth) {
+        const app = m.getApps().length ? m.getApp() : m.initializeApp({ ...FB_PROJECT_CONFIG, apiKey });
+        fbAuth = m.getAuth(app);
+        fbDb = m.getFirestore(app);
+      }
+      return true;
+    }
+
+    function saveGateFirebaseKey() {
+      const key = document.getElementById('gate-fb-key').value.trim();
+      if (!key || key.length < 15) {
+        setGateError('Please enter a valid Firebase Web API Key from your mg-quotation-pro project.');
+        return;
+      }
+      lsSet(STORAGE_KEYS.fbKey, key);
+      setGateError('');
+      showGateStep('mg-step-login');
+    }
+
+    async function triggerGoogleSignIn() {
+      setGateError('');
+      const btn = document.getElementById('gate-google-btn');
+      if (btn) btn.disabled = true;
+      try {
+        const ok = await ensureFirebaseInit();
+        if (!ok) { showGateStep('mg-step-fbkey'); return; }
+        const provider = new fbModules.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        const cred = await fbModules.signInWithPopup(fbAuth, provider);
+        const email = String(cred.user?.email || '').trim().toLowerCase();
+        if (!ALL_ALLOWED_EMAILS.includes(email)) {
+          await fbModules.signOut(fbAuth);
+          setGateError(`Access denied for ${email}. Only authorized MG Transformer accounts can sign in.`);
+          return;
+        }
+        lsSet(STORAGE_KEYS.loginDay, new Date().toDateString());
+        window.mgUserEmail = email;
+        window.mgRole = OWNER_EMAILS.includes(email) ? 'owner' : 'staff';
+        window.mgUserName = STAFF_DISPLAY_NAMES[email] || cred.user.displayName || email.split('@')[0];
+        proceedToCredentialCheck();
+      } catch (err) {
+        setGateError(`Sign-In Error: ${err.message || err}`);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function proceedToCredentialCheck() {
+      const fbKey = lsGet(STORAGE_KEYS.fbKey).trim();
+      const gemKey = lsGet(STORAGE_KEYS.geminiKey).trim();
+      const pin = lsGet(STORAGE_KEYS.syncPin).trim();
+      if (!fbKey || !gemKey || !pin) {
+        document.getElementById('gate-cred-fb').value = fbKey;
+        document.getElementById('gate-cred-gemini').value = gemKey;
+        document.getElementById('gate-cred-pin').value = pin;
+        document.getElementById('mg-gate-subtitle').textContent = `Signed in as ${window.mgUserName}. Enter workspace credentials once to unlock.`;
+        showGateStep('mg-step-creds');
+        return;
+      }
+      startLiveSyncAndUnlock();
+    }
+
+    function saveGateWorkspaceCreds() {
+      const fbKey = document.getElementById('gate-cred-fb').value.trim();
+      const gemKey = document.getElementById('gate-cred-gemini').value.trim();
+      const pin = document.getElementById('gate-cred-pin').value.trim();
+      if (!fbKey || !gemKey || !pin) {
+        setGateError('All three credentials (Firebase Key, Gemini Key, and Sync PIN) are required.');
+        return;
+      }
+      lsSet(STORAGE_KEYS.fbKey, fbKey);
+      lsSet(STORAGE_KEYS.geminiKey, gemKey);
+      lsSet(STORAGE_KEYS.syncPin, pin);
+      setGateError('');
+      startLiveSyncAndUnlock();
+    }
+
+    async function startLiveSyncAndUnlock() {
+      showGateStep('mg-step-sync');
+      loadLocalCaches();
+      let unlocked = false;
+      const unlockOnce = () => {
+        if (unlocked) return;
+        unlocked = true;
+        initAppAfterAuth();
+        document.body.classList.remove('mg-locked');
+        const gate = document.getElementById('mgGate');
+        if (gate) gate.classList.add('hidden-gate');
+        const greet = window.mgRole === 'owner'
+          ? `Welcome back, ${window.mgUserName}`
+          : `Welcome, ${window.mgUserName}`;
+        showToast(greet, 'success');
+      };
+
+      const safetyTimer = setTimeout(unlockOnce, 3500);
+      try {
+        await attachFirestoreListeners(() => {
+          clearTimeout(safetyTimer);
+          unlockOnce();
+        });
+      } catch (err) {
+        firestoreRulesBlocked = true;
+        updateCloudBadge('RULES NEEDED');
+        clearTimeout(safetyTimer);
+        unlockOnce();
+      }
+    }
+
+    async function handleSignOut() {
+      try {
+        if (fbAuth && fbModules) await fbModules.signOut(fbAuth);
+      } catch (e) {}
+      lsDel(STORAGE_KEYS.loginDay);
+      window.location.reload();
+    }
+
+    async function bootSecurityGate() {
+      // Bypass strictly for frozen exported read-only archive copies
+      if (window.__IS_FROZEN_PO__ === true) {
+        loadLocalCaches();
+        initAppAfterAuth();
+        document.body.classList.remove('mg-locked');
+        const gate = document.getElementById('mgGate');
+        if (gate) gate.classList.add('hidden-gate');
+        return;
+      }
+
+      const fbKey = lsGet(STORAGE_KEYS.fbKey).trim();
+      if (!fbKey) {
+        showGateStep('mg-step-fbkey');
+        return;
+      }
+
+      try {
+        await ensureFirebaseInit();
+        fbModules.onAuthStateChanged(fbAuth, async (user) => {
+          if (!user) {
+            showGateStep('mg-step-login');
+            return;
+          }
+          const today = new Date().toDateString();
+          const savedDay = lsGet(STORAGE_KEYS.loginDay);
+          const email = String(user.email || '').trim().toLowerCase();
+          if (savedDay !== today) {
+            await fbModules.signOut(fbAuth);
+            showGateStep('mg-step-login');
+            setGateError('Daily session expired. Please sign in with Google again.');
+            return;
+          }
+          if (!ALL_ALLOWED_EMAILS.includes(email)) {
+            await fbModules.signOut(fbAuth);
+            showGateStep('mg-step-login');
+            setGateError(`Unauthorized account: ${email}`);
+            return;
+          }
+          window.mgUserEmail = email;
+          window.mgRole = OWNER_EMAILS.includes(email) ? 'owner' : 'staff';
+          window.mgUserName = STAFF_DISPLAY_NAMES[email] || user.displayName || email.split('@')[0];
+          proceedToCredentialCheck();
+        });
+      } catch (err) {
+        showGateStep('mg-step-login');
+        setGateError('Firebase Auth could not initialize. Check your Firebase Web API Key.');
+      }
+    }
+
+    // ---------------- FIRESTORE SYNC & RULES GUARD -----------------------
+    function getSyncUserId() {
+      const pin = lsGet(STORAGE_KEYS.syncPin).trim();
+      return pin ? `custom_sync_${pin}` : 'local_only';
+    }
+    function getColRef(name) {
+      if (!fbDb || !fbModules) return null;
+      return fbModules.collection(fbDb, 'artifacts', 'mg-quote-pro', 'users', getSyncUserId(), name);
+    }
+    function getDocRef(name, id) {
+      if (!fbDb || !fbModules) return null;
+      return fbModules.doc(fbDb, 'artifacts', 'mg-quote-pro', 'users', getSyncUserId(), name, String(id));
+    }
+
+    function updateCloudBadge(status) {
+      const b = document.getElementById('cloud-status-badge');
+      if (!b) return;
+      b.textContent = status;
+      if (status === 'SYNCED') {
+        b.className = 'text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-700 text-emerald-100 border border-emerald-500';
+      } else if (status === 'RULES NEEDED') {
+        b.className = 'text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-600 text-white border border-amber-400';
+      } else {
+        b.className = 'text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-700 text-slate-200 border border-slate-600';
+      }
+    }
+
+    async function attachFirestoreListeners(onFirstSnapshot) {
+      if (cloudListenersAttached || !fbDb || !fbModules) return;
+      cloudListenersAttached = true;
+      let fired = false;
+      const done = () => { if (!fired) { fired = true; onFirstSnapshot && onFirstSnapshot(); } };
+
+      const handleErr = (err) => {
+        if (String(err?.code || '').includes('permission')) {
+          firestoreRulesBlocked = true;
+          updateCloudBadge('RULES NEEDED');
+        }
+        done();
+      };
+
+      fbModules.onSnapshot(getColRef('purchase_orders'), (snap) => {
+        const list = [];
+        snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+        if (list.length > 0 || allPOs.length === 0) {
+          allPOs = list;
+          lsSet(STORAGE_KEYS.pos, JSON.stringify(allPOs));
+        }
+        cloudSyncReady = true;
+        firestoreRulesBlocked = false;
+        updateCloudBadge('SYNCED');
+        backfillDirectories();
+        renderAllDashboard();
+        done();
+      }, handleErr);
+
+      fbModules.onSnapshot(getColRef('vendor_master'), (snap) => {
+        const list = [];
+        snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+        if (list.length) {
+          allVendors = list;
+          lsSet(STORAGE_KEYS.vendors, JSON.stringify(allVendors));
+          renderVendorDirectory();
+        }
+      }, () => {});
+
+      fbModules.onSnapshot(getColRef('inventory_master'), (snap) => {
+        const list = [];
+        snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+        if (list.length) {
+          allInventory = list;
+          lsSet(STORAGE_KEYS.inventory, JSON.stringify(allInventory));
+          renderItemDirectory();
+        }
+      }, () => {});
+
+      fbModules.onSnapshot(getColRef('item_master'), (snap) => {
+        const list = [];
+        snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+        if (list.length) {
+          allItems = list;
+          lsSet(STORAGE_KEYS.items, JSON.stringify(allItems));
+          renderItemDirectory();
+        }
+      }, () => {});
+
+      fbModules.onSnapshot(getColRef('stock_ledger'), (snap) => {
+        const list = [];
+        snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+        if (list.length) {
+          allLedger = list;
+          lsSet(STORAGE_KEYS.ledger, JSON.stringify(allLedger));
+          renderStockLedger();
+        }
+      }, () => {});
+    }
+
+    async function cloudSetDoc(colName, id, payload) {
+      if (!isOwner() && colName === 'purchase_orders') {
+        const existing = allPOs.find(p => p.id === id);
+        if (existing && isStatusLocked(existing.status) && payload.status !== 'Sent') {
+          openOwnerLockModal('Staff accounts cannot modify locked Purchase Orders.');
+          return false;
+        }
+      }
+      const ref = getDocRef(colName, id);
+      if (!ref || firestoreRulesBlocked) return false;
+      try {
+        await fbModules.setDoc(ref, payload, { merge: true });
+        return true;
+      } catch (err) {
+        if (String(err?.code || '').includes('permission')) {
+          firestoreRulesBlocked = true;
+          updateCloudBadge('RULES NEEDED');
+          showToast('Saved locally — publish Firestore rules for Cloud Sync.', 'warn');
+        }
+        return false;
+      }
+    }
+
+    async function cloudDeleteDoc(colName, id) {
+      if (!isOwner()) {
+        openOwnerLockModal('Only the Owner (Mukund) can delete records.');
+        return false;
+      }
+      const ref = getDocRef(colName, id);
+      if (!ref || firestoreRulesBlocked) return false;
+      try {
+        await fbModules.deleteDoc(ref);
+        return true;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    // ---------------- LOCAL CACHES & DIRECTORY BACKFILL ------------------
+    function loadLocalCaches() {
+      try { allPOs = JSON.parse(lsGet(STORAGE_KEYS.pos, '[]')) || []; } catch (e) { allPOs = []; }
+      try { allVendors = JSON.parse(lsGet(STORAGE_KEYS.vendors, '[]')) || []; } catch (e) { allVendors = []; }
+      try { allItems = JSON.parse(lsGet(STORAGE_KEYS.items, '[]')) || []; } catch (e) { allItems = []; }
+      try { allInventory = JSON.parse(lsGet(STORAGE_KEYS.inventory, '[]')) || []; } catch (e) { allInventory = []; }
+      try { allLedger = JSON.parse(lsGet(STORAGE_KEYS.ledger, '[]')) || []; } catch (e) { allLedger = []; }
+      backfillDirectories();
+    }
+
+    function normalizeName(s) {
+      return String(s || '').trim().toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
+    }
+
+    // Single-pass in-memory deduplication for Vendors & Items/BOQ
+    function backfillDirectories() {
+      const vMap = new Map();
+      allVendors.forEach(v => {
+        const key = (v.gstin && v.gstin.length >= 10) ? v.gstin.toUpperCase() : normalizeName(v.name);
+        if (key) vMap.set(key, { ...v, poCount: 0, totalSpend: 0 });
+      });
+
+      const iMap = new Map();
+      allInventory.forEach(it => {
+        const key = normalizeName(it.name);
+        if (key) iMap.set(key, { ...it });
+      });
+      allItems.forEach(it => {
+        const key = normalizeName(it.name);
+        if (key && !iMap.has(key)) {
+          iMap.set(key, {
+            id: it.id || `item_${Date.now()}_${Math.random().toString(36).slice(2,6)}`,
+            category: it.category || 'General Spares',
+            name: it.name,
+            hsn: it.hsn || '8504',
+            uom: it.uom || 'NOS',
+            lastRate: Number(it.rate || it.lastRate || 0),
+            stockQty: Number(it.stockQty || 0),
+            minStock: Number(it.minStock || 2)
+          });
+        }
+      });
+
+      allPOs.forEach(po => {
+        if (po.vendorName) {
+          const gst = String(po.vendorGstin || '').trim().toUpperCase();
+          const key = gst.length >= 10 ? gst : normalizeName(po.vendorName);
+          if (key) {
+            const cur = vMap.get(key) || {
+              id: `vnd_${key.replace(/[^A-Z0-9]/g, '').slice(0, 18)}`,
+              name: po.vendorName.trim(),
+              address: po.vendorAddr || '',
+              gstin: gst,
+              contact: po.vendorContact || '',
+              poCount: 0,
+              totalSpend: 0
+            };
+            cur.poCount = (cur.poCount || 0) + 1;
+            cur.totalSpend = (cur.totalSpend || 0) + (Number(po.grandTotal) || 0);
+            if (!cur.address && po.vendorAddr) cur.address = po.vendorAddr;
+            if (!cur.contact && po.vendorContact) cur.contact = po.vendorContact;
+            vMap.set(key, cur);
+          }
+        }
+        (po.items || []).forEach(it => {
+          const key = normalizeName(it.name);
+          if (!key) return;
+          const existing = iMap.get(key);
+          if (!existing) {
+            iMap.set(key, {
+              id: `itm_${key.replace(/[^A-Z0-9]/g, '').slice(0, 18)}`,
+              category: guessItemCategory(it.name),
+              name: it.name.trim(),
+              hsn: it.hsn || '8504',
+              uom: it.uom || 'NOS',
+              lastRate: Number(it.rate) || 0,
+              stockQty: 0,
+              minStock: 2
+            });
+          } else if (Number(it.rate) > 0) {
+            existing.lastRate = Number(it.rate);
+            if (it.hsn) existing.hsn = it.hsn;
+          }
+        });
+      });
+
+      allVendors = Array.from(vMap.values()).sort((a, b) => (b.totalSpend || 0) - (a.totalSpend || 0));
+      allInventory = Array.from(iMap.values()).sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name));
+    }
+
+    function guessItemCategory(name) {
+      const n = String(name || '').toLowerCase();
+      if (/oti|wti|buchholz|relay|thermometer|gauge|mog|prv|silicagel|breather/.test(n)) return 'Protection & Gauges';
+      if (/oil|bdv|insulat|varnish|paint|primer/.test(n)) return 'Transformer Oil & Chemicals';
+      if (/bushing|epoxy|insulator|gasket|cork|rubber|valve|radiator/.test(n)) return 'Bushings, Valves & Seals';
+      if (/fan|blower|cooling|motor/.test(n)) return 'Cooling Systems';
+      if (/cable|busbar|copper|aluminium|lug|jumper|bolt|nut/.test(n)) return 'Conductors & Hardware';
+      if (/service|overhaul|testing|filtration|labour|transport/.test(n)) return 'Services & Testing';
+      return 'General Spares';
+    }
+
+    // ---------------- INIT & ROLE UI -------------------------------------
+    function initAppAfterAuth() {
+      const badgeLabel = document.getElementById('user-role-label');
+      const badge = document.getElementById('user-role-badge');
+      if (badgeLabel) badgeLabel.textContent = isOwner() ? 'Owner: Mukund' : `Staff: ${window.mgUserName || 'Engineer'}`;
+      if (badge && !isOwner()) {
+        badge.className = 'text-[10px] font-bold px-2 py-1 rounded-full bg-amber-900/80 text-amber-200 border border-amber-600 flex items-center gap-1';
+      }
+      document.querySelectorAll('.owner-only-btn').forEach(btn => {
+        btn.classList.toggle('opacity-50', !isOwner());
+        btn.title = isOwner() ? '' : 'Owner Control Only';
+      });
+      renderAllDashboard();
+      checkIncomingURLBridge();
+    }
+
+    function checkIncomingURLBridge() {
+      const params = new URLSearchParams(window.location.search);
+      const fromRFQ = params.get('fromRFQ');
+      const fromQuote = params.get('fromQuote');
+      if (fromRFQ || fromQuote) {
+        const raw = lsGet('mg_rfq_to_po_bridge') || lsGet('mg_quote_to_po_bridge');
+        if (raw) {
+          try {
+            const payload = JSON.parse(raw);
+            createNewPO(payload);
+            showToast(`Pre-filled PO from ${fromRFQ || fromQuote}`, 'info');
+          } catch (e) {}
+        }
+      }
+    }
+
+    // ---------------- VIEW & TAB SWITCHING -------------------------------
+    function showView(view) {
+      document.getElementById('dashboard-view').classList.toggle('hidden', view !== 'dashboard');
+      document.getElementById('editor-view').classList.toggle('hidden', view !== 'editor');
+      if (view === 'dashboard') renderAllDashboard();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setViewMode(mode) {
+      document.body.classList.remove('view-auto', 'view-phone', 'view-desktop');
+      document.body.classList.add(`view-${mode}`);
+      ['auto', 'phone', 'desktop'].forEach(m => {
+        const b = document.getElementById(`vm-${m}`);
+        if (b) b.className = m === mode ? 'px-2 py-1 rounded bg-orange-600 text-white' : 'px-2 py-1 rounded text-slate-300 hover:text-white';
+      });
+    }
+
+    function switchDirTab(tab) {
+      activeDirTab = tab;
+      ['pos', 'vendors', 'items', 'ledger'].forEach(t => {
+        const panel = document.getElementById(`dir-panel-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        if (panel) panel.classList.toggle('hidden', t !== tab);
+        if (btn) btn.className = t === tab
+          ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white whitespace-nowrap'
+          : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap';
+      });
+      if (tab === 'vendors') renderVendorDirectory();
+      if (tab === 'items') renderItemDirectory();
+      if (tab === 'ledger') renderStockLedger();
+    }
+
+    function setStatusFilter(sf) {
+      activeStatusFilter = sf;
+      document.querySelectorAll('.sf-btn').forEach(b => {
+        b.className = b.dataset.sf === sf
+          ? 'sf-btn px-2.5 py-1 rounded-full bg-slate-900 text-white whitespace-nowrap'
+          : 'sf-btn px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 whitespace-nowrap';
+      });
+      renderPODirectory();
+    }
+
+    // ---------------- SEQUENCE NUMBERING ---------------------------------
+    function getFYCode(dateStr) {
+      const d = dateStr ? new Date(dateStr) : new Date();
+      const y = d.getFullYear();
+      const m = d.getMonth() + 1;
+      const start = m >= 4 ? y : y - 1;
+      return String(start).slice(-2) + String(start + 1).slice(-2);
+    }
+    function getMonthMM(dateStr) {
+      const d = dateStr ? new Date(dateStr) : new Date();
+      return String(d.getMonth() + 1).padStart(2, '0');
+    }
+    function computeNextSeqForMonth(dateStr) {
+      const fy = getFYCode(dateStr);
+      const mm = getMonthMM(dateStr);
+      const prefix = `PO-${fy}-${mm}/`;
+      let maxSeq = 0;
+      allPOs.forEach(p => {
+        if (String(p.poNo || '').startsWith(prefix)) {
+          const tail = String(p.poNo).slice(prefix.length).split(' ')[0];
+          const num = parseInt(tail, 10);
+          if (!isNaN(num) && num > maxSeq) maxSeq = num;
+        }
+      });
+      return String(maxSeq + 1).padStart(2, '0');
+    }
+
+    // ---------------- DASHBOARD RENDERING --------------------------------
+    function renderAllDashboard() {
+      let drafts = 0, approved = 0, totalVal = 0, dueAlerts = 0, reconLinked = 0, stockPosted = 0;
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+
+      allPOs.forEach(p => {
+        const st = String(p.status || 'Draft').toLowerCase();
+        if (st === 'draft') drafts++;
+        else approved++;
+        totalVal += Number(p.grandTotal) || 0;
+        if (p.reconLinked) reconLinked++;
+        if (p.stockPosted) stockPosted++;
+        if (p.delDate && !['received', 'closed'].includes(st)) {
+          const dd = new Date(p.delDate);
+          const diffDays = Math.round((dd - now) / 86400000);
+          if (diffDays <= 3) dueAlerts++;
+        }
+      });
+
+      document.getElementById('kpi-total-pos').textContent = allPOs.length;
+      document.getElementById('kpi-draft-count').textContent = drafts;
+      document.getElementById('kpi-approved-count').textContent = approved;
+      document.getElementById('kpi-total-value').textContent = '₹' + Math.round(totalVal).toLocaleString('en-IN');
+      document.getElementById('kpi-due-alerts').textContent = dueAlerts;
+      document.getElementById('kpi-recon-linked').textContent = reconLinked;
+      document.getElementById('kpi-stock-posted').textContent = stockPosted;
+
+      document.getElementById('count-vendors').textContent = allVendors.length;
+      document.getElementById('count-items').textContent = allInventory.length;
+      document.getElementById('count-ledger').textContent = allLedger.length;
+
+      renderPODirectory();
+      if (activeDirTab === 'vendors') renderVendorDirectory();
+      if (activeDirTab === 'items') renderItemDirectory();
+      if (activeDirTab === 'ledger') renderStockLedger();
+    }
+
+    function getStatusBadgeClass(status) {
+      const s = String(status || 'Draft').toLowerCase();
+      if (s === 'approved') return 'bg-blue-100 text-blue-800 border-blue-200';
+      if (s === 'sent') return 'bg-indigo-100 text-indigo-800 border-indigo-200';
+      if (s === 'partially received') return 'bg-amber-100 text-amber-800 border-amber-300';
+      if (s === 'received') return 'bg-emerald-100 text-emerald-800 border-emerald-300';
+      if (s === 'closed') return 'bg-slate-200 text-slate-700 border-slate-300';
+      return 'bg-slate-100 text-slate-700 border-slate-200';
+    }
+
+    function renderPODirectory() {
+      const listEl = document.getElementById('po-directory-list');
+      const q = (document.getElementById('po-search-input')?.value || '').trim().toLowerCase();
+      const filtered = [...allPOs]
+        .sort((a, b) => String(b.updatedAt || b.docDate || '').localeCompare(String(a.updatedAt || a.docDate || '')))
+        .filter(p => {
+          if (activeStatusFilter !== 'all' && String(p.status || 'Draft').toLowerCase() !== activeStatusFilter.toLowerCase()) return false;
+          if (!q) return true;
+          const hay = [p.poNo, p.vendorName, p.vendorGstin, p.ref, ...(p.items || []).map(i => i.name)].join(' ').toLowerCase();
+          return hay.includes(q);
+        });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="col-span-full bg-white rounded-xl p-8 text-center border border-dashed border-slate-300">
+          <div class="text-slate-400 text-3xl mb-2"><i class="fa-solid fa-file-circle-plus"></i></div>
+          <div class="text-sm font-bold text-slate-700">No Purchase Orders Found</div>
+          <p class="text-xs text-slate-500 mt-1 mb-3">Create a new PO or use AI PO Builder to extract from a vendor quote.</p>
+          <button type="button" onclick="createNewPO()" class="px-4 py-2 rounded-lg bg-orange-600 text-white text-xs font-bold">+ Create First PO</button>
+        </div>`;
+        return;
+      }
+
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      listEl.innerHTML = filtered.map(po => {
+        const lockedForStaff = !isOwner() && isStatusLocked(po.status);
+        const revTag = po.revision ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-orange-100 text-orange-700 border border-orange-200">R${po.revision}</span>` : '';
+        let dueBadge = '';
+        if (po.delDate && !['received', 'closed'].includes(String(po.status || '').toLowerCase())) {
+          const diff = Math.round((new Date(po.delDate) - today) / 86400000);
+          if (diff < 0) dueBadge = `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">Overdue ${Math.abs(diff)}d</span>`;
+          else if (diff <= 3) dueBadge = `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">Due ${diff === 0 ? 'Today' : 'in ' + diff + 'd'}</span>`;
+        }
+        return `<div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200 hover:border-blue-400 transition flex flex-col justify-between gap-2.5">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-extrabold text-sm text-[#132F5C]">${escapeHtml(po.poNo || 'Draft')}</span>
+                  ${revTag}
+                  <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full border ${getStatusBadgeClass(po.status)}">${escapeHtml(po.status || 'Draft')}</span>
+                  ${dueBadge}
+                </div>
+                <div class="text-xs font-bold text-slate-800 mt-1 truncate">${escapeHtml(po.vendorName || 'Unnamed Vendor')}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(po.docDate || '')} ${po.vendorGstin ? '• ' + escapeHtml(po.vendorGstin) : ''}</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-sm font-extrabold text-slate-900">₹${formatINR(po.grandTotal || 0)}</div>
+                <div class="text-[10px] text-slate-500">${(po.items || []).length} item(s)</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap mt-2">
+              ${po.reconLinked ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200"><i class="fa-solid fa-link mr-0.5"></i>Recon: ${escapeHtml(po.reconStatus || 'Pending')}</span>` : ''}
+              ${po.stockPosted ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200"><i class="fa-solid fa-boxes-stacked mr-0.5"></i>Stock Posted</span>` : ''}
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-1.5 pt-2 border-t border-slate-100 flex-wrap">
+            <div class="flex gap-1.5">
+              <button type="button" onclick="loadPOForEdit('${po.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${lockedForStaff ? 'bg-amber-50 text-amber-800 border border-amber-300' : 'bg-blue-50 text-blue-800 border border-blue-200'}">
+                <i class="fa-solid ${lockedForStaff ? 'fa-lock' : 'fa-pen'} mr-1"></i>${lockedForStaff ? 'Locked' : 'Edit'}
+              </button>
+              <button type="button" onclick="duplicatePORevision('${po.id}')" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200" title="Duplicate / Revise">
+                <i class="fa-solid fa-copy"></i>
+              </button>
+              <button type="button" onclick="quickSharePO('${po.id}')" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200" title="Share WA/PDF/Email">
+                <i class="fa-solid fa-share-nodes"></i>
+              </button>
+              <button type="button" onclick="sendPOToReconById('${po.id}')" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-teal-50 text-teal-800 border border-teal-200" title="Send to Purchase Recon">
+                <i class="fa-solid fa-scale-balanced"></i>
+              </button>
+            </div>
+            <button type="button" onclick="deletePO('${po.id}')" class="px-2 py-1 rounded-lg text-[11px] font-bold ${isOwner() ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-slate-50 text-slate-400 border border-slate-200'}" title="${isOwner() ? 'Delete PO' : 'Owner Control Only'}">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function renderVendorDirectory() {
+      const wrap = document.getElementById('vendor-directory-list');
+      const q = (document.getElementById('vendor-search-input')?.value || '').trim().toLowerCase();
+      const rows = allVendors.filter(v => !q || `${v.name} ${v.gstin} ${v.address}`.toLowerCase().includes(q));
+      if (!rows.length) {
+        wrap.innerHTML = `<div class="col-span-full bg-white rounded-xl p-6 text-center text-xs text-slate-500 border border-dashed border-slate-300">No vendors yet. Vendors auto-sync here from your Purchase Orders.</div>`;
+        return;
+      }
+      wrap.innerHTML = rows.map(v => `<div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200 space-y-1.5">
+        <div class="font-extrabold text-xs text-[#132F5C]">${escapeHtml(v.name)}</div>
+        <div class="text-[11px] text-slate-600 line-clamp-2">${escapeHtml(v.address || 'No address saved')}</div>
+        <div class="text-[10.5px] font-bold text-slate-700">${escapeHtml(v.gstin || 'GSTIN pending')}</div>
+        <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-[11px]">
+          <span class="font-bold text-emerald-700">${v.poCount || 0} POs • ₹${Math.round(v.totalSpend || 0).toLocaleString('en-IN')}</span>
+          <button type="button" onclick="createNewPO({vendorName:'${escapeHtml(v.name).replace(/'/g, "\\'")}',vendorAddr:'${escapeHtml(v.address || '').replace(/'/g, "\\'").replace(/\n/g, ' ')}',vendorGstin:'${escapeHtml(v.gstin || '')}',vendorContact:'${escapeHtml(v.contact || '')}'})" class="px-2 py-1 rounded bg-orange-600 text-white font-bold text-[10px]">+ New PO</button>
+        </div>
+      </div>`).join('');
+    }
+
+    function renderItemDirectory() {
+      const wrap = document.getElementById('item-directory-list');
+      const q = (document.getElementById('item-search-input')?.value || '').trim().toLowerCase();
+      const filtered = allInventory.filter(it => !q || `${it.category} ${it.name} ${it.hsn}`.toLowerCase().includes(q));
+      if (!filtered.length) {
+        wrap.innerHTML = `<div class="bg-white rounded-xl p-6 text-center text-xs text-slate-500 border border-dashed border-slate-300">No items yet. Add items or create POs to auto-build your Item &amp; Inventory Master.</div>`;
+        return;
+      }
+      const grouped = {};
+      filtered.forEach(it => {
+        const cat = it.category || 'General Spares';
+        if (!grouped[cat]) grouped[cat] = [];
+        grouped[cat].push(it);
+      });
+      wrap.innerHTML = Object.entries(grouped).map(([cat, items]) => `<details open class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <summary class="px-3.5 py-2.5 bg-slate-50 cursor-pointer font-extrabold text-xs text-[#132F5C] flex items-center justify-between">
+          <span><i class="fa-solid fa-folder-open text-orange-500 mr-1.5"></i>${escapeHtml(cat)}</span>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">${items.length}</span>
+        </summary>
+        <div class="divide-y divide-slate-100">
+          ${items.map(it => {
+            const low = (Number(it.stockQty) || 0) <= (Number(it.minStock) || 0);
+            return `<div class="px-3.5 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+              <div>
+                <div class="font-bold text-slate-900">${escapeHtml(it.name)}</div>
+                <div class="text-[10.5px] text-slate-500">HSN: ${escapeHtml(it.hsn || '8504')} • UOM: ${escapeHtml(it.uom || 'NOS')} • Last Rate: ₹${formatINR(it.lastRate || 0)}</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-[10.5px] font-bold px-2 py-0.5 rounded-full ${low ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-800'}">
+                  Stock: ${Number(it.stockQty) || 0} ${escapeHtml(it.uom || 'NOS')} ${low ? '(LOW)' : ''}
+                </span>
+                <button type="button" onclick="quickReorderItem('${it.id}')" class="px-2 py-1 rounded bg-blue-700 text-white text-[10px] font-bold">+ PO</button>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </details>`).join('');
+    }
+
+    function renderStockLedger() {
+      const tb = document.getElementById('stock-ledger-tbody');
+      if (!allLedger.length) {
+        tb.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-500">No stock ledger entries yet. Use <strong>Post GRN</strong> inside an issued PO to record inward material.</td></tr>`;
+        return;
+      }
+      tb.innerHTML = [...allLedger]
+        .sort((a, b) => String(b.ts || '').localeCompare(String(a.ts || '')))
+        .map(row => `<tr>
+          <td class="p-2.5 whitespace-nowrap">${escapeHtml(row.date || '')}</td>
+          <td class="p-2.5"><span class="px-1.5 py-0.5 rounded font-bold text-[10px] bg-emerald-100 text-emerald-800">${escapeHtml(row.type || 'IN')}</span></td>
+          <td class="p-2.5 font-bold text-[#132F5C]">${escapeHtml(row.poNo || '')}</td>
+          <td class="p-2.5 font-semibold">${escapeHtml(row.itemName || '')}</td>
+          <td class="p-2.5 text-right font-bold">+${row.qty} ${escapeHtml(row.uom || '')}</td>
+          <td class="p-2.5 text-slate-600">${escapeHtml(row.vendorName || '')} ${row.invoiceRef ? '• ' + escapeHtml(row.invoiceRef) : ''}</td>
+          <td class="p-2.5 text-slate-500">${escapeHtml(row.by || '')}</td>
+        </tr>`).join('');
+    }
+
+    // ---------------- PO CRUD + OWNER CONTROL EDIT LOCK ------------------
+    function createNewPO(prefill = {}) {
+      const today = new Date().toISOString().split('T')[0];
+      const seq = computeNextSeqForMonth(today);
+      const fy = getFYCode(today);
+      const mm = getMonthMM(today);
+      currentPO = {
+        id: `po_${Date.now()}`,
+        poNo: `PO-${fy}-${mm}/${seq}`,
+        seqNum: seq,
+        revision: 0,
+        docDate: today,
+        delDate: '',
+        ref: prefill.ref || '',
+        currency: 'INR (₹)',
+        reqBy: prefill.reqBy || 'Production & Stores',
+        status: 'Draft',
+        vendorName: prefill.vendorName || '',
+        vendorAddr: prefill.vendorAddr || '',
+        vendorGstin: prefill.vendorGstin || '',
+        vendorContact: prefill.vendorContact || '',
+        shipTo: `MG TRANSFORMER SERVICES & SUPPLIES\n6 & 7, SURYADARSHAN RESIDENCY, SEC-20\nPLOT NO. 42/43, KAMOTHE, NAVI MUMBAI - 410209\nGSTIN: 27BJLPG4904L1ZY\nContact: +91-8898517528`,
+        taxMode: 'intra',
+        gstRate: 18,
+        discountEnabled: false,
+        discountPct: 0,
+        items: prefill.items && prefill.items.length ? prefill.items : [
+          { name: '', desc: '', hsn: '8504', uom: 'NOS', qty: 1, rate: 0 }
+        ],
+        sowHtml: `<ul class="list-disc pl-4 m-0 space-y-0.5"><li><strong>Supply &amp; Spec Compliance:</strong> Supply strictly as per approved rating, make, and technical specification.</li><li><strong>Packing &amp; Transit:</strong> Secure industrial packing to prevent damage during transport.</li></ul>`,
+        termsHtml: `<ul class="list-disc pl-4 m-0 space-y-1"><li><strong>Acceptance &amp; Delivery:</strong> Acknowledgment implies acceptance. Time is of the essence; delayed supplies may attract 0.5% per week penalty.</li><li><strong>Quality &amp; Inspection:</strong> Materials are subject to inspection and approval at our site. Rejected items will be returned at vendor's risk and cost.</li><li><strong>Payment Terms:</strong> 30 days from receipt of accepted materials and original GST Tax Invoice.</li><li><strong>Dispatch Documents:</strong> Tax Invoice, Delivery Challan, E-Way Bill (if applicable), and Test/Warranty Certificates must accompany dispatch.</li><li><strong>PO Reference:</strong> Strictly quote this PO Number on all invoices, challans, and correspondence.</li></ul>`,
+        reconLinked: false,
+        reconStatus: 'Pending Bill',
+        stockPosted: false,
+        createdBy: window.mgUserEmail || 'local',
+        updatedAt: new Date().toISOString()
+      };
+      undoStack = [];
+      redoStack = [];
+      populateEditorFromPO(currentPO);
+      showView('editor');
+    }
+
+    // Instant Owner Control Edit Lock enforced directly inside loadPOForEdit
+    function loadPOForEdit(id) {
+      const found = allPOs.find(p => p.id === id);
+      if (!found) { showToast('PO record not found.', 'error'); return; }
+      if (!isOwner() && isStatusLocked(found.status)) {
+        openOwnerLockModal(`PO ${found.poNo} is marked "${found.status}". Staff cannot edit locked POs — you can still Preview, Share, Duplicate/Revise, or mark Approved POs as Sent from the directory.`);
+        return;
+      }
+      currentPO = JSON.parse(JSON.stringify(found));
+      undoStack = [];
+      redoStack = [];
+      populateEditorFromPO(currentPO);
+      showView('editor');
+    }
+
+    function openOwnerLockModal(msg) {
+      if (msg) document.getElementById('owner-lock-msg').textContent = msg;
+      document.getElementById('owner-lock-modal').classList.remove('hidden');
+    }
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    }
+
+    function populateEditorFromPO(po) {
+      document.getElementById('po-date').value = po.docDate || new Date().toISOString().split('T')[0];
+      document.getElementById('po-seq-num').value = po.seqNum || '01';
+      document.getElementById('po-del-date').value = po.delDate || '';
+      document.getElementById('po-ref').value = po.ref || '';
+      document.getElementById('po-currency').value = po.currency || 'INR (₹)';
+      document.getElementById('po-req-by').value = po.reqBy || 'Production & Stores';
+      document.getElementById('po-vendor-name').value = po.vendorName || '';
+      document.getElementById('po-vendor-addr').innerText = po.vendorAddr || '';
+      document.getElementById('po-vendor-gstin').value = po.vendorGstin || '';
+      document.getElementById('po-vendor-contact').value = po.vendorContact || '';
+      document.getElementById('po-ship-to').innerText = po.shipTo || '';
+      document.getElementById('po-sow').innerHTML = po.sowHtml || '';
+      document.getElementById('po-terms').innerHTML = po.termsHtml || '';
+      document.getElementById('editor-status-select').value = po.status || 'Draft';
+      document.getElementById('editor-tax-mode').value = po.taxMode || 'intra';
+      document.getElementById('editor-gst-rate').value = String(po.gstRate ?? 18);
+      document.getElementById('toggle-discount').checked = !!po.discountEnabled;
+      document.getElementById('po-discount-pct').value = po.discountPct || 0;
+      document.getElementById('po-discount-row').classList.toggle('hidden', !po.discountEnabled);
+      document.getElementById('doc-revision-label').textContent = po.revision ? `REVISION R${po.revision}` : 'ORIGINAL';
+      document.getElementById('po-rev-suffix').textContent = po.revision ? ` R${po.revision}` : '';
+
+      const reconBadge = document.getElementById('editor-recon-badge');
+      reconBadge.textContent = `Recon: ${po.reconStatus || 'Pending Bill'}`;
+      document.getElementById('po-recon-ref-print').textContent = po.reconLinked ? `Linked (${po.reconStatus || 'Pending Bill'})` : 'Pending Bill Match';
+      document.getElementById('editor-stock-badge').classList.toggle('hidden', !po.stockPosted);
+
+      // Sync Mobile Form
+      document.getElementById('m-seq-num').value = po.seqNum || '01';
+      document.getElementById('m-doc-date').value = po.docDate || '';
+      document.getElementById('m-del-date').value = po.delDate || '';
+      document.getElementById('m-ref').value = po.ref || '';
+      document.getElementById('m-vendor-name').value = po.vendorName || '';
+      document.getElementById('m-vendor-addr').value = po.vendorAddr || '';
+      document.getElementById('m-vendor-gstin').value = po.vendorGstin || '';
+
+      renderLineItems();
+      updateTaxMode(po.taxMode || 'intra', true);
+      updateDocNumberText();
+      recalcTotals();
+    }
+
+    function pushUndoSnapshot() {
+      if (!currentPO) return;
+      undoStack.push(JSON.stringify(currentPO));
+      if (undoStack.length > 25) undoStack.shift();
+      redoStack = [];
+    }
+    function undoEdit() {
+      if (!undoStack.length) return;
+      redoStack.push(JSON.stringify(currentPO));
+      currentPO = JSON.parse(undoStack.pop());
+      populateEditorFromPO(currentPO);
+    }
+    function redoEdit() {
+      if (!redoStack.length) return;
+      undoStack.push(JSON.stringify(currentPO));
+      currentPO = JSON.parse(redoStack.pop());
+      populateEditorFromPO(currentPO);
+    }
+
+    function updateDocNumberText() {
+      if (!currentPO) return;
+      const d = document.getElementById('po-date').value || new Date().toISOString().split('T')[0];
+      const seq = String(document.getElementById('po-seq-num').value || '01').padStart(2, '0');
+      const fy = getFYCode(d);
+      const mm = getMonthMM(d);
+      const prefix = `PO-${fy}-${mm}/`;
+      document.getElementById('po-fy-prefix').textContent = prefix;
+      const revSuffix = currentPO.revision ? ` R${currentPO.revision}` : '';
+      currentPO.poNo = `${prefix}${seq}${revSuffix}`;
+      currentPO.seqNum = seq;
+      document.getElementById('editor-doc-badge').textContent = currentPO.poNo;
+    }
+
+    function onDocMetaChange() {
+      if (!currentPO) return;
+      currentPO.docDate = document.getElementById('po-date').value;
+      currentPO.delDate = document.getElementById('po-del-date').value;
+      currentPO.ref = document.getElementById('po-ref').value;
+      currentPO.currency = document.getElementById('po-currency').value;
+      currentPO.reqBy = document.getElementById('po-req-by').value;
+      currentPO.shipTo = document.getElementById('po-ship-to').innerText;
+      currentPO.sowHtml = document.getElementById('po-sow').innerHTML;
+      currentPO.termsHtml = document.getElementById('po-terms').innerHTML;
+      updateDocNumberText();
+      recalcTotals();
+    }
+
+    function onVendorFieldChange() {
+      if (!currentPO) return;
+      currentPO.vendorName = document.getElementById('po-vendor-name').value;
+      currentPO.vendorAddr = document.getElementById('po-vendor-addr').innerText;
+      currentPO.vendorGstin = document.getElementById('po-vendor-gstin').value.toUpperCase();
+      currentPO.vendorContact = document.getElementById('po-vendor-contact').value;
+      document.getElementById('m-vendor-name').value = currentPO.vendorName;
+      document.getElementById('m-vendor-addr').value = currentPO.vendorAddr;
+      document.getElementById('m-vendor-gstin').value = currentPO.vendorGstin;
+      renderQRCode();
+    }
+
+    function syncFromMobile(field, val) {
+      if (!currentPO) return;
+      if (field === 'seq') document.getElementById('po-seq-num').value = val;
+      if (field === 'date') document.getElementById('po-date').value = val;
+      if (field === 'delDate') document.getElementById('po-del-date').value = val;
+      if (field === 'ref') document.getElementById('po-ref').value = val;
+      if (field === 'vendorName') document.getElementById('po-vendor-name').value = val;
+      if (field === 'vendorAddr') document.getElementById('po-vendor-addr').innerText = val;
+      if (field === 'vendorGstin') document.getElementById('po-vendor-gstin').value = val;
+      onDocMetaChange();
+      onVendorFieldChange();
+    }
+
+    function autoExpand(el) {
+      el.style.height = 'auto';
+      el.style.height = (el.scrollHeight + 2) + 'px';
+    }
+
+    // ---------------- LINE ITEMS & TOTALS --------------------------------
+    function renderLineItems() {
+      const tbody = document.getElementById('po-items-tbody');
+      const mList = document.getElementById('m-items-list');
+      const items = currentPO.items || [];
+
+      tbody.innerHTML = items.map((it, idx) => `<tr class="group relative">
+        <td style="text-align:center;" class="font-bold relative">
+          ${idx + 1}
+          <button type="button" onclick="removeLineItem(${idx})" class="no-print absolute -left-5 top-0.5 text-rose-600 font-bold opacity-0 group-hover:opacity-100 transition" title="Remove row">×</button>
+        </td>
+        <td>
+          <input type="text" value="${escapeHtml(it.name)}" placeholder="Item / Material Name" class="doc-input font-bold text-[10.5px]" oninput="updateItem(${idx},'name',this.value)">
+          <textarea rows="1" placeholder="Technical spec / rating / make..." class="doc-input doc-textarea text-[9.5px] text-slate-700 mt-0.5" oninput="autoExpand(this);updateItem(${idx},'desc',this.value)">${escapeHtml(it.desc)}</textarea>
+        </td>
+        <td><input type="text" value="${escapeHtml(it.hsn)}" class="doc-input text-center font-semibold text-[10px]" oninput="updateItem(${idx},'hsn',this.value)"></td>
+        <td><input type="text" value="${escapeHtml(it.uom)}" class="doc-input text-center font-bold text-[10px]" oninput="updateItem(${idx},'uom',this.value)"></td>
+        <td><input type="number" step="any" value="${it.qty}" class="doc-input text-center font-bold" oninput="updateItem(${idx},'qty',this.value)"></td>
+        <td><input type="number" step="any" value="${it.rate}" class="doc-input text-right font-bold" oninput="updateItem(${idx},'rate',this.value)"></td>
+        <td class="text-right font-bold pt-1.5" id="row-amt-${idx}">${formatINR((Number(it.qty) || 0) * (Number(it.rate) || 0))}</td>
+      </tr>`).join('');
+
+      mList.innerHTML = items.map((it, idx) => `<div class="border border-slate-200 rounded-lg p-2.5 space-y-1.5 bg-slate-50">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-bold text-slate-500">Item #${idx + 1}</span>
+          <button type="button" onclick="removeLineItem(${idx})" class="text-rose-600 text-xs font-bold">Remove</button>
+        </div>
+        <input type="text" value="${escapeHtml(it.name)}" placeholder="Item Name" class="w-full bg-white border border-slate-300 rounded px-2 py-1 text-xs font-bold" oninput="updateItem(${idx},'name',this.value,true)">
+        <textarea rows="2" placeholder="Spec / Rating" class="w-full bg-white border border-slate-300 rounded px-2 py-1 text-xs doc-textarea" oninput="autoExpand(this);updateItem(${idx},'desc',this.value,true)">${escapeHtml(it.desc)}</textarea>
+        <div class="grid grid-cols-4 gap-1.5">
+          <input type="text" value="${escapeHtml(it.hsn)}" placeholder="HSN" class="bg-white border border-slate-300 rounded px-1.5 py-1 text-[11px]" oninput="updateItem(${idx},'hsn',this.value,true)">
+          <input type="text" value="${escapeHtml(it.uom)}" placeholder="UOM" class="bg-white border border-slate-300 rounded px-1.5 py-1 text-[11px]" oninput="updateItem(${idx},'uom',this.value,true)">
+          <input type="number" step="any" value="${it.qty}" placeholder="Qty" class="bg-white border border-slate-300 rounded px-1.5 py-1 text-[11px] font-bold" oninput="updateItem(${idx},'qty',this.value,true)">
+          <input type="number" step="any" value="${it.rate}" placeholder="Rate" class="bg-white border border-slate-300 rounded px-1.5 py-1 text-[11px] font-bold" oninput="updateItem(${idx},'rate',this.value,true)">
+        </div>
+      </div>`).join('');
+    }
+
+    function addLineItem(item = null) {
+      pushUndoSnapshot();
+      currentPO.items.push(item || { name: '', desc: '', hsn: '8504', uom: 'NOS', qty: 1, rate: 0 });
+      renderLineItems();
+      recalcTotals();
+    }
+    function removeLineItem(idx) {
+      pushUndoSnapshot();
+      currentPO.items.splice(idx, 1);
+      if (currentPO.items.length === 0) currentPO.items.push({ name: '', desc: '', hsn: '8504', uom: 'NOS', qty: 1, rate: 0 });
+      renderLineItems();
+      recalcTotals();
+    }
+    function updateItem(idx, key, val, fromMobile = false) {
+      if (!currentPO.items[idx]) return;
+      currentPO.items[idx][key] = (key === 'qty' || key === 'rate') ? (parseFloat(val) || 0) : val;
+      const amtCell = document.getElementById(`row-amt-${idx}`);
+      if (amtCell) {
+        const it = currentPO.items[idx];
+        amtCell.textContent = formatINR((Number(it.qty) || 0) * (Number(it.rate) || 0));
+      }
+      if (fromMobile) {
+        // Keep desktop input in sync without losing focus on mobile
+        const row = document.getElementById('po-items-tbody')?.children[idx];
+        if (row) {
+          if (key === 'name') row.querySelector('input[type="text"]').value = val;
+        }
+      }
+      recalcTotals();
+    }
+
+    function toggleDiscountRow(enabled) {
+      currentPO.discountEnabled = enabled;
+      document.getElementById('po-discount-row').classList.toggle('hidden', !enabled);
+      recalcTotals();
+    }
+    function updateTaxMode(mode, skipCalc = false) {
+      currentPO.taxMode = mode;
+      document.getElementById('po-cgst-row').classList.toggle('hidden', mode === 'inter');
+      document.getElementById('po-sgst-row').classList.toggle('hidden', mode === 'inter');
+      document.getElementById('po-igst-row').classList.toggle('hidden', mode !== 'inter');
+      if (!skipCalc) recalcTotals();
+    }
+    function updateGstRate(rate) {
+      currentPO.gstRate = rate;
+      document.getElementById('po-cgst-label').textContent = `CGST (${rate / 2}%)`;
+      document.getElementById('po-sgst-label').textContent = `SGST (${rate / 2}%)`;
+      document.getElementById('po-igst-label').textContent = `IGST (${rate}%)`;
+      recalcTotals();
+    }
+
+    function numberToWordsINR(amount) {
+      const words = ['', 'ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE', 'TEN', 'ELEVEN', 'TWELVE', 'THIRTEEN', 'FOURTEEN', 'FIFTEEN', 'SIXTEEN', 'SEVENTEEN', 'EIGHTEEN', 'NINETEEN'];
+      const tens = ['', '', 'TWENTY', 'THIRTY', 'FORTY', 'FIFTY', 'SIXTY', 'SEVENTY', 'EIGHTY', 'NINETY'];
+      const c2 = n => n < 20 ? words[n] : tens[Math.floor(n / 10)] + (n % 10 ? ' ' + words[n % 10] : '');
+      const c3 = n => n > 99 ? words[Math.floor(n / 100)] + ' HUNDRED' + (n % 100 ? ' ' + c2(n % 100) : '') : c2(n);
+      let rs = Math.floor(amount);
+      const ps = Math.round((amount - rs) * 100);
+      if (rs === 0) return 'RUPEES ZERO ONLY';
+      let out = '';
+      if (Math.floor(rs / 10000000)) { out += c3(Math.floor(rs / 10000000)) + ' CRORE '; rs %= 10000000; }
+      if (Math.floor(rs / 100000)) { out += c3(Math.floor(rs / 100000)) + ' LAKH '; rs %= 100000; }
+      if (Math.floor(rs / 1000)) { out += c3(Math.floor(rs / 1000)) + ' THOUSAND '; rs %= 1000; }
+      if (rs) out += c3(rs);
+      return ('RUPEES ' + out.trim() + (ps ? ' AND ' + c2(ps) + ' PAISE' : '') + ' ONLY');
+    }
+
+    function recalcTotals() {
+      if (!currentPO) return;
+      const basic = (currentPO.items || []).reduce((s, it) => s + ((Number(it.qty) || 0) * (Number(it.rate) || 0)), 0);
+      const discPct = currentPO.discountEnabled ? (parseFloat(document.getElementById('po-discount-pct').value) || 0) : 0;
+      const discAmt = basic * (discPct / 100);
+      const taxable = Math.max(0, basic - discAmt);
+      const rate = Number(currentPO.gstRate ?? 18);
+      let cgst = 0, sgst = 0, igst = 0;
+      if (currentPO.taxMode === 'inter') igst = taxable * (rate / 100);
+      else { cgst = taxable * (rate / 200); sgst = taxable * (rate / 200); }
+      const grand = taxable + cgst + sgst;
+
+      currentPO.discountPct = discPct;
+      currentPO.basicValue = basic;
+      currentPO.taxableValue = taxable;
+      currentPO.cgstAmt = cgst;
+      currentPO.sgstAmt = sgst;
+      currentPO.igstAmt = igst;
+      currentPO.grandTotal = grand;
+
+      document.getElementById('po-basic-val').textContent = formatINR(basic);
+      document.getElementById('po-discount-amt').textContent = '-' + formatINR(discAmt);
+      document.getElementById('po-cgst-amt').textContent = formatINR(cgst);
+      document.getElementById('po-sgst-amt').textContent = formatINR(sgst);
+      document.getElementById('po-igst-amt').textContent = formatINR(igst);
+      document.getElementById('po-grand-total').textContent = '₹ ' + formatINR(grand);
+      document.getElementById('m-grand-total').textContent = '₹ ' + formatINR(grand);
+      document.getElementById('po-amount-words').textContent = numberToWordsINR(grand);
+      document.getElementById('po-cgst-label').textContent = `CGST (${rate / 2}%)`;
+      document.getElementById('po-sgst-label').textContent = `SGST (${rate / 2}%)`;
+      document.getElementById('po-igst-label').textContent = `IGST (${rate}%)`;
+      renderQRCode();
+    }
+
+    function renderQRCode() {
+      const box = document.getElementById('qrcode-box');
+      if (!box || !currentPO || typeof QRCode === 'undefined') return;
+      box.innerHTML = '';
+      const txt = `PO:${currentPO.poNo}|DT:${currentPO.docDate}|VENDOR:${(currentPO.vendorName || 'N/A').slice(0,25)}|VAL:INR ${formatINR(currentPO.grandTotal || 0)}|BUYER:27BJLPG4904L1ZY`;
+      try {
+        new QRCode(box, { text: txt, width: 62, height: 62, colorDark: '#132F5C', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.L });
+      } catch (e) {}
+    }
+
+    // ---------------- STATUS & SAVE / DUPLICATE / DELETE -----------------
+    function changePOStatus(po, newStatus) {
+      const cur = String(po.status || 'Draft').trim().toLowerCase();
+      const target = String(newStatus || '').trim().toLowerCase();
+      if (!isOwner()) {
+        if (cur === 'draft' && target !== 'draft') {
+          openOwnerLockModal('Staff cannot self-approve Draft POs. Ask Owner (Mukund) to approve.');
+          return false;
+        }
+        if (isStatusLocked(cur) && !(cur === 'approved' && target === 'sent')) {
+          openOwnerLockModal('Staff can only transition an Approved PO to Sent.');
+          return false;
+        }
+      }
+      po.status = newStatus;
+      return true;
+    }
+
+    function handleEditorStatusChange(val) {
+      if (!currentPO) return;
+      const ok = changePOStatus(currentPO, val);
+      if (!ok) {
+        document.getElementById('editor-status-select').value = currentPO.status;
+      } else {
+        saveCurrentPO(false);
+        showToast(`Status updated to ${val}`, 'success');
+      }
+    }
+
+    async function saveCurrentPO(toastOnSave = true) {
+      if (!currentPO) return;
+      onDocMetaChange();
+      onVendorFieldChange();
+      currentPO.updatedAt = new Date().toISOString();
+      const idx = allPOs.findIndex(p => p.id === currentPO.id);
+      if (idx >= 0) allPOs[idx] = JSON.parse(JSON.stringify(currentPO));
+      else allPOs.push(JSON.parse(JSON.stringify(currentPO)));
+      lsSet(STORAGE_KEYS.pos, JSON.stringify(allPOs));
+      backfillDirectories();
+      lsSet(STORAGE_KEYS.vendors, JSON.stringify(allVendors));
+      lsSet(STORAGE_KEYS.inventory, JSON.stringify(allInventory));
+
+      await cloudSetDoc('purchase_orders', currentPO.id, currentPO);
+      if (toastOnSave) showToast(`Saved ${currentPO.poNo}`, 'success');
+    }
+
+    function duplicatePORevision(id) {
+      const src = allPOs.find(p => p.id === id);
+      if (!src) return;
+      const copy = JSON.parse(JSON.stringify(src));
+      copy.id = `po_${Date.now()}`;
+      copy.revision = (Number(src.revision) || 0) + 1;
+      copy.poNo = src.poNo.replace(/\s+R\d+$/, '') + ` R${copy.revision}`;
+      copy.status = 'Draft';
+      copy.stockPosted = false;
+      copy.reconLinked = false;
+      copy.reconStatus = 'Pending Bill';
+      copy.updatedAt = new Date().toISOString();
+      currentPO = copy;
+      populateEditorFromPO(currentPO);
+      showView('editor');
+      showToast(`Created Revision R${copy.revision} as Draft`, 'info');
+    }
+
+    async function deletePO(id) {
+      if (!isOwner()) {
+        openOwnerLockModal('Only the Owner (Mukund) can delete Purchase Orders.');
+        return;
+      }
+      allPOs = allPOs.filter(p => p.id !== id);
+      lsSet(STORAGE_KEYS.pos, JSON.stringify(allPOs));
+      await cloudDeleteDoc('purchase_orders', id);
+      renderAllDashboard();
+      showToast('Purchase Order deleted.', 'info');
+    }
+
+    function printCurrentPO() {
+      if (!isOwner() && !isStatusLocked(currentPO?.status)) {
+        openOwnerLockModal('Staff cannot print unapproved Draft POs. Ask Owner (Mukund) to approve first.');
+        return;
+      }
+      window.print();
+    }
+
+    function toggleMobileA4Preview() {
+      const wrap = document.getElementById('m-a4-preview-wrap');
+      if (!wrap.classList.contains('hidden')) { wrap.classList.add('hidden'); return; }
+      const clone = document.getElementById('po-a4-sheet').cloneNode(true);
+      clone.style.transform = 'scale(0.46)';
+      clone.style.transformOrigin = 'top left';
+      clone.style.marginBottom = '-150mm';
+      wrap.innerHTML = '';
+      wrap.appendChild(clone);
+      wrap.classList.remove('hidden');
+    }
+
+    // ---------------- PURCHASE RECON APP BRIDGE --------------------------
+    function buildReconPayload(po) {
+      return {
+        source: 'smart_po_pro',
+        poId: po.id,
+        poNo: po.poNo,
+        poDate: po.docDate,
+        deliveryDate: po.delDate || '',
+        vendorName: po.vendorName || '',
+        vendorGstin: po.vendorGstin || '',
+        basicValue: Number(po.taxableValue || po.basicValue || 0),
+        cgst: Number(po.cgstAmt || 0),
+        sgst: Number(po.sgstAmt || 0),
+        igst: Number(po.igstAmt || 0),
+        totalValue: Number(po.grandTotal || 0),
+        status: po.status || 'Draft',
+        reconStatus: po.reconStatus || 'Pending Bill Match',
+        stockPosted: !!po.stockPosted,
+        itemSummary: (po.items || []).map(i => `${i.name} (${i.qty} ${i.uom})`).join('; '),
+        exportedAt: new Date().toISOString()
+      };
+    }
+
+    async function sendPOToRecon() {
+      if (!currentPO) return;
+      currentPO.reconLinked = true;
+      currentPO.reconStatus = currentPO.reconStatus || 'Pending Bill Match';
+      await saveCurrentPO(false);
+      const payload = buildReconPayload(currentPO);
+      lsSet('mg_po_to_recon_bridge', JSON.stringify(payload));
+      document.getElementById('editor-recon-badge').textContent = `Recon: ${currentPO.reconStatus}`;
+      document.getElementById('po-recon-ref-print').textContent = `Linked (${currentPO.reconStatus})`;
+      showToast(`PO ${currentPO.poNo} queued for Purchase Recon!`, 'success');
+      const reconUrl = lsGet(STORAGE_KEYS.reconUrl, './purchase_recon_app.html');
+      try {
+        window.open(`${reconUrl}?fromPO=${encodeURIComponent(currentPO.poNo)}`, '_blank', 'noopener');
+      } catch (e) {}
+    }
+
+    function sendPOToReconById(id) {
+      const po = allPOs.find(p => p.id === id);
+      if (!po) return;
+      po.reconLinked = true;
+      po.reconStatus = po.reconStatus || 'Pending Bill Match';
+      lsSet(STORAGE_KEYS.pos, JSON.stringify(allPOs));
+      lsSet('mg_po_to_recon_bridge', JSON.stringify(buildReconPayload(po)));
+      cloudSetDoc('purchase_orders', po.id, po);
+      renderAllDashboard();
+      showToast(`Linked ${po.poNo} to Purchase Recon bridge`, 'success');
+    }
+
+    function exportReconCSV() {
+      if (!isOwner()) {
+        openOwnerLockModal('Bulk Export for Purchase Recon is restricted to Owner.');
+        return;
+      }
+      const headers = ['PO No','PO Date','Vendor Name','Vendor GSTIN','Basic Value','CGST','SGST','IGST','Total Value','Delivery Date','PO Status','Recon Status','Stock Posted','Item Summary'];
+      const rows = allPOs.map(po => {
+        const r = buildReconPayload(po);
+        return [r.poNo, r.poDate, r.vendorName, r.vendorGstin, r.basicValue.toFixed(2), r.cgst.toFixed(2), r.sgst.toFixed(2), r.igst.toFixed(2), r.totalValue.toFixed(2), r.deliveryDate, r.status, r.reconStatus, r.stockPosted ? 'YES' : 'NO', r.itemSummary]
+          .map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+      });
+      const csv = [headers.join(','), ...rows].join('\n');
+      downloadBlob(csv, 'MG_PO_Purchase_Recon_Export.csv', 'text/csv;charset=utf-8;');
+      showToast('Exported Recon CSV successfully!', 'success');
+    }
+
+    // ---------------- STOCK & GRN LEDGER POSTING -------------------------
+    function openReceiveGRNModal() {
+      if (!currentPO) return;
+      if (currentPO.stockPosted) {
+        showToast('Stock already posted for this PO (idempotency guard).', 'warn');
+        return;
+      }
+      const list = document.getElementById('grn-items-list');
+      list.innerHTML = (currentPO.items || []).map((it, idx) => `<div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs">
+        <div class="min-w-0 flex-1">
+          <div class="font-bold truncate">${escapeHtml(it.name || 'Item')}</div>
+          <div class="text-[10px] text-slate-500">Ordered: ${it.qty} ${escapeHtml(it.uom || 'NOS')}</div>
+        </div>
+        <input type="number" step="any" id="grn-qty-${idx}" value="${it.qty}" class="w-20 border border-slate-300 rounded px-2 py-1 text-right font-bold bg-white">
+      </div>`).join('');
+      document.getElementById('grn-invoice-ref').value = '';
+      document.getElementById('grn-modal').classList.remove('hidden');
+    }
+
+    async function confirmPostGRN() {
+      if (!currentPO || currentPO.stockPosted) return;
+      const invRef = document.getElementById('grn-invoice-ref').value.trim();
+      const today = new Date().toISOString().split('T')[0];
+      let postedAny = false;
+
+      for (let i = 0; i < (currentPO.items || []).length; i++) {
+        const it = currentPO.items[i];
+        const qty = parseFloat(document.getElementById(`grn-qty-${i}`)?.value) || 0;
+        if (qty <= 0 || !it.name) continue;
+        postedAny = true;
+
+        const ledgerEntry = {
+          id: `led_${Date.now()}_${i}`,
+          ts: new Date().toISOString(),
+          date: today,
+          type: 'IN',
+          poId: currentPO.id,
+          poNo: currentPO.poNo,
+          itemName: it.name,
+          qty,
+          uom: it.uom || 'NOS',
+          vendorName: currentPO.vendorName || '',
+          invoiceRef: invRef,
+          by: window.mgUserName || window.mgUserEmail
+        };
+        allLedger.push(ledgerEntry);
+        await cloudSetDoc('stock_ledger', ledgerEntry.id, ledgerEntry);
+
+        const key = normalizeName(it.name);
+        let invItem = allInventory.find(x => normalizeName(x.name) === key);
+        if (!invItem) {
+          invItem = {
+            id: `itm_${key.replace(/[^A-Z0-9]/g, '').slice(0, 18)}`,
+            category: guessItemCategory(it.name),
+            name: it.name,
+            hsn: it.hsn || '8504',
+            uom: it.uom || 'NOS',
+            lastRate: Number(it.rate) || 0,
+            stockQty: qty,
+            minStock: 2
+          };
+          allInventory.push(invItem);
+        } else {
+          invItem.stockQty = (Number(invItem.stockQty) || 0) + qty;
+          if (Number(it.rate) > 0) invItem.lastRate = Number(it.rate);
+        }
+        await cloudSetDoc('inventory_master', invItem.id, invItem);
+      }
+
+      if (!postedAny) {
+        showToast('Enter at least one received quantity > 0.', 'warn');
+        return;
+      }
+
+      currentPO.stockPosted = true;
+      currentPO.status = 'Received';
+      lsSet(STORAGE_KEYS.ledger, JSON.stringify(allLedger));
+      lsSet(STORAGE_KEYS.inventory, JSON.stringify(allInventory));
+      await saveCurrentPO(false);
+      document.getElementById('editor-status-select').value = 'Received';
+      document.getElementById('editor-stock-badge').classList.remove('hidden');
+      closeModal('grn-modal');
+      showToast('GRN posted to Stock Ledger & Inventory!', 'success');
+    }
+
+    function openAddInventoryModal() {
+      document.getElementById('add-inv-modal').classList.remove('hidden');
+    }
+    async function saveNewInventoryItem() {
+      const name = document.getElementById('inv-name').value.trim();
+      if (!name) { showToast('Item name required.', 'error'); return; }
+      const item = {
+        id: `itm_${Date.now()}`,
+        category: document.getElementById('inv-cat').value.trim() || guessItemCategory(name),
+        name,
+        hsn: document.getElementById('inv-hsn').value.trim() || '8504',
+        uom: document.getElementById('inv-uom').value.trim() || 'NOS',
+        lastRate: parseFloat(document.getElementById('inv-rate').value) || 0,
+        stockQty: parseFloat(document.getElementById('inv-qty').value) || 0,
+        minStock: parseFloat(document.getElementById('inv-min').value) || 2
+      };
+      allInventory.push(item);
+      lsSet(STORAGE_KEYS.inventory, JSON.stringify(allInventory));
+      await cloudSetDoc('inventory_master', item.id, item);
+      closeModal('add-inv-modal');
+      renderItemDirectory();
+      showToast('Item added to Inventory Master.', 'success');
+    }
+    function quickReorderItem(id) {
+      const it = allInventory.find(x => x.id === id);
+      if (!it) return;
+      createNewPO({
+        items: [{ name: it.name, desc: '', hsn: it.hsn || '8504', uom: it.uom || 'NOS', qty: Math.max(1, it.minStock || 1), rate: Number(it.lastRate) || 0 }]
+      });
+    }
+
+    // ---------------- PICKER MODALS (VENDORS / ITEMS) --------------------
+    function openVendorPicker() {
+      pickerMode = 'vendor';
+      document.getElementById('picker-title').textContent = 'Pick from Vendor Master';
+      document.getElementById('picker-search').value = '';
+      filterPickerList();
+      document.getElementById('picker-modal').classList.remove('hidden');
+    }
+    function openItemPicker() {
+      pickerMode = 'item';
+      document.getElementById('picker-title').textContent = 'Pick from Item & Inventory Master';
+      document.getElementById('picker-search').value = '';
+      filterPickerList();
+      document.getElementById('picker-modal').classList.remove('hidden');
+    }
+    function filterPickerList() {
+      const q = document.getElementById('picker-search').value.trim().toLowerCase();
+      const wrap = document.getElementById('picker-list');
+      if (pickerMode === 'vendor') {
+        const rows = allVendors.filter(v => !q || `${v.name} ${v.gstin}`.toLowerCase().includes(q));
+        wrap.innerHTML = rows.length ? rows.map((v, i) => `<button type="button" onclick="applyPickedVendor(${i})" class="w-full text-left p-2 rounded-lg border border-slate-200 hover:bg-blue-50 text-xs">
+          <div class="font-bold text-[#132F5C]">${escapeHtml(v.name)}</div>
+          <div class="text-[10.5px] text-slate-500">${escapeHtml(v.gstin || '')}</div>
+        </button>`).join('') : '<div class="text-xs text-slate-400 p-3 text-center">No matching vendors</div>';
+        window._pickerRows = rows;
+      } else {
+        const rows = allInventory.filter(it => !q || `${it.name} ${it.category} ${it.hsn}`.toLowerCase().includes(q));
+        wrap.innerHTML = rows.length ? rows.map((it, i) => `<button type="button" onclick="applyPickedItem(${i})" class="w-full text-left p-2 rounded-lg border border-slate-200 hover:bg-blue-50 text-xs flex justify-between items-center">
+          <div>
+            <div class="font-bold text-slate-900">${escapeHtml(it.name)}</div>
+            <div class="text-[10px] text-slate-500">${escapeHtml(it.category)} • HSN ${escapeHtml(it.hsn)} • Stock: ${it.stockQty || 0}</div>
+          </div>
+          <span class="font-bold text-blue-800">₹${formatINR(it.lastRate || 0)}</span>
+        </button>`).join('') : '<div class="text-xs text-slate-400 p-3 text-center">No matching items</div>';
+        window._pickerRows = rows;
+      }
+    }
+    function applyPickedVendor(i) {
+      const v = (window._pickerRows || [])[i];
+      if (!v) return;
+      document.getElementById('po-vendor-name').value = v.name || '';
+      document.getElementById('po-vendor-addr').innerText = v.address || '';
+      document.getElementById('po-vendor-gstin').value = v.gstin || '';
+      document.getElementById('po-vendor-contact').value = v.contact || '';
+      onVendorFieldChange();
+      closeModal('picker-modal');
+    }
+    function applyPickedItem(i) {
+      const it = (window._pickerRows || [])[i];
+      if (!it) return;
+      addLineItem({ name: it.name, desc: '', hsn: it.hsn || '8504', uom: it.uom || 'NOS', qty: 1, rate: Number(it.lastRate) || 0 });
+      closeModal('picker-modal');
+    }
+
+    // ---------------- SHARE: ULTRA-HD PNG, MAKE PDF TO SHARE, WA, EMAIL --
+    function quickSharePO(id) {
+      const found = allPOs.find(p => p.id === id);
+      if (!found) return;
+      currentPO = JSON.parse(JSON.stringify(found));
+      populateEditorFromPO(currentPO);
+      openShareModal();
+    }
+
+    function openShareModal() {
+      if (!currentPO) return;
+      if (!isOwner() && !isStatusLocked(currentPO.status)) {
+        openOwnerLockModal('Staff cannot share unapproved Draft POs. Ask Owner (Mukund) to approve first.');
+        return;
+      }
+      const waText = `PURCHASE ORDER: ${currentPO.poNo}\nDate: ${currentPO.docDate}\nVendor: ${currentPO.vendorName || '-'}\nTotal Value: Rs. ${formatINR(currentPO.grandTotal || 0)} (incl. GST)\nDelivery By: ${currentPO.delDate || 'As agreed'}\n\nPlease acknowledge receipt and confirm dispatch schedule.\n- MG Transformer Services & Supplies`;
+      document.getElementById('wa-message-preview').value = waText;
+      document.getElementById('share-email-subject').value = `PURCHASE ORDER ${currentPO.poNo} - MG TRANSFORMER`;
+      document.getElementById('share-email-body').value = `Dear Team,\n\nPlease find attached our Purchase Order ${currentPO.poNo} dated ${currentPO.docDate} for INR ${formatINR(currentPO.grandTotal || 0)}. Kindly acknowledge receipt and share the expected dispatch schedule.`;
+      document.getElementById('share-modal').classList.remove('hidden');
+    }
+
+    async function captureA4OffscreenCanvas() {
+      if (typeof html2canvas === 'undefined') throw new Error('html2canvas is still loading. Try again in a moment.');
+      const src = document.getElementById('po-a4-sheet');
+      const clone = src.cloneNode(true);
+      clone.querySelectorAll('.no-print').forEach(el => el.remove());
+      clone.style.position = 'fixed';
+      clone.style.left = '-9999px';
+      clone.style.top = '0';
+      clone.style.opacity = '1';
+      clone.style.width = '210mm';
+      clone.style.background = '#ffffff';
+      clone.style.boxShadow = 'none';
+      document.body.appendChild(clone);
+      try {
+        return await html2canvas(clone, {
+          scale: 3.5,
+          useCORS: true,
+          backgroundColor: '#ffffff',
+          logging: false
+        });
+      } finally {
+        clone.remove();
+      }
+    }
+
+    async function downloadUltraHdPng() {
+      const btn = document.getElementById('btn-hd-png');
+      btn.disabled = true;
+      btn.textContent = 'Rendering...';
+      try {
+        const canvas = await captureA4OffscreenCanvas();
+        const url = canvas.toDataURL('image/png');
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${(currentPO.poNo || 'PO').replace(/[\/\\ ]+/g, '_')}.png`;
+        a.click();
+        autoMarkSentAfterShare();
+        showToast('Ultra-HD PNG exported!', 'success');
+      } catch (err) {
+        showToast('PNG Export failed: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-image"></i> Ultra-HD PNG';
+      }
+    }
+
+    async function makePdfToShare() {
+      const btn = document.getElementById('btn-make-pdf-share');
+      btn.disabled = true;
+      btn.textContent = 'Generating PDF...';
+      try {
+        const jsPDFCtor = window.jspdf?.jsPDF || window.jsPDF;
+        if (!jsPDFCtor) throw new Error('jsPDF library is still loading.');
+        const canvas = await captureA4OffscreenCanvas();
+        const imgData = canvas.toDataURL('image/jpeg', 0.92);
+        const pdf = new jsPDFCtor({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        const pdfW = pdf.internal.pageSize.getWidth();
+        const pdfH = (canvas.height * pdfW) / canvas.width;
+        pdf.addImage(imgData, 'JPEG', 0, 0, pdfW, Math.min(pdfH, pdf.internal.pageSize.getHeight()));
+        const fileName = `${(currentPO.poNo || 'PO').replace(/[\/\\ ]+/g, '_')}.pdf`;
+
+        const blob = pdf.output('blob');
+        const file = new File([blob], fileName, { type: 'application/pdf' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ title: currentPO.poNo, files: [file], text: document.getElementById('wa-message-preview').value });
+        } else {
+          pdf.save(fileName);
+        }
+        autoMarkSentAfterShare();
+        showToast('PDF ready to share!', 'success');
+      } catch (err) {
+        showToast('PDF Share error: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-file-pdf"></i> Make PDF to share';
+      }
+    }
+
+    function autoMarkSentAfterShare() {
+      if (!currentPO) return;
+      const st = String(currentPO.status || '').toLowerCase();
+      if (st === 'approved' || (isOwner() && st === 'draft')) {
+        currentPO.status = 'Sent';
+        document.getElementById('editor-status-select').value = 'Sent';
+        saveCurrentPO(false);
+      }
+    }
+
+    function shareViaWhatsApp() {
+      const msg = document.getElementById('wa-message-preview').value;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+      autoMarkSentAfterShare();
+    }
+    function shareViaZohoWeb() {
+      const to = document.getElementById('share-email-to').value.trim();
+      const sub = document.getElementById('share-email-subject').value;
+      const body = document.getElementById('share-email-body').value;
+      window.open(`https://mail.zoho.in/zm/#compose?to=${encodeURIComponent(to)}&subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`, '_blank', 'noopener');
+      autoMarkSentAfterShare();
+    }
+    function shareViaGmailWeb() {
+      const to = document.getElementById('share-email-to').value.trim();
+      const sub = document.getElementById('share-email-subject').value;
+      const body = document.getElementById('share-email-body').value;
+      window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`, '_blank', 'noopener');
+      autoMarkSentAfterShare();
+    }
+    function shareViaMailto() {
+      const to = document.getElementById('share-email-to').value.trim();
+      const sub = document.getElementById('share-email-subject').value;
+      const body = document.getElementById('share-email-body').value;
+      window.location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`;
+      autoMarkSentAfterShare();
+    }
+
+    // ---------------- GEMINI ACTIVE FALLBACK CHAIN (PROTECTED) -----------
+    async function callGeminiSafe(parts) {
+      const key = lsGet(STORAGE_KEYS.geminiKey).trim();
+      if (!key) { openSettingsModal(); throw new Error('Gemini API key missing. Add it in Settings.'); }
+      if (aiProcessing) throw new Error('AI request already running.');
+      const waitMs = 3000 - (Date.now() - aiLastCallAt);
+      if (waitMs > 0) await new Promise(r => setTimeout(r, waitMs));
+
+      aiProcessing = true;
+      aiLastCallAt = Date.now();
+      let lastErr = '';
+      try {
+        for (const model of ACTIVE_GEMINI_MODELS) {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 25000);
+          try {
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              signal: ctrl.signal,
+              body: JSON.stringify({
+                contents: [{ role: 'user', parts }],
+                generationConfig: { responseMimeType: 'application/json' }
+              })
+            });
+            clearTimeout(timer);
+            const data = await res.json();
+            if (!res.ok || data.error) {
+              const msg = String(data.error?.message || `HTTP ${res.status}`);
+              // Hard-stop on spend-cap, quota, billing, HTTP 403, or TPM errors
+              if (/quota|billing|spend|exceeded|limit|403|permission|tpm/i.test(msg) || res.status === 403) {
+                throw new Error(`Hard stop (${model}): ${msg}`);
+              }
+              lastErr = msg;
+              continue;
+            }
+            const txt = data.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (txt) {
+              const s = txt.indexOf('{');
+              const e = txt.lastIndexOf('}');
+              if (s !== -1 && e >= s) return JSON.parse(txt.slice(s, e + 1));
+            }
+          } catch (err) {
+            clearTimeout(timer);
+            if (/Hard stop/i.test(err.message)) throw err;
+            lastErr = err.message;
+          }
+        }
+        throw new Error(`Gemini extraction failed: ${lastErr}`);
+      } finally {
+        aiProcessing = false;
+      }
+    }
+
+    async function resizeImageToBase64(file) {
+      if (!file.type.startsWith('image/')) {
+        return new Promise(res => {
+          const r = new FileReader();
+          r.onload = () => res({ mimeType: file.type || 'application/octet-stream', data: r.result.split(',')[1] });
+          r.readAsDataURL(file);
+        });
+      }
+      return new Promise(res => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          const max = 1280;
+          let w = img.width, h = img.height;
+          if (w > max || h > max) {
+            if (w > h) { h = Math.round(h * max / w); w = max; }
+            else { w = Math.round(w * max / h); h = max; }
+          }
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          URL.revokeObjectURL(url);
+          res({ mimeType: 'image/jpeg', data: c.toDataURL('image/jpeg', 0.78).split(',')[1] });
+        };
+        img.src = url;
+      });
+    }
+
+    const PO_AI_PROMPT = `Extract or update a Purchase Order for MG Transformer Services & Supplies (GSTIN: 27BJLPG4904L1ZY, Maharashtra). Return ONLY valid JSON matching:
+{"vendorName":"","vendorAddr":"","vendorGstin":"","vendorContact":"","ref":"","delDate":"YYYY-MM-DD","gstRate":18,"taxMode":"intra","items":[{"name":"","desc":"","hsn":"8504","uom":"NOS","qty":1,"rate":0}],"sowBullets":["Header: detail"]}`;
+
+    function openAIBuilderModal() {
+      createNewPO();
+      setTimeout(() => document.getElementById('quick-ai-input').focus(), 100);
+    }
+
+    async function runQuickAI(files = []) {
+      const txt = document.getElementById('quick-ai-input').value.trim();
+      if (!txt && !files.length) { showToast('Paste quote text or attach a file first.', 'warn'); return; }
+      const btn = document.getElementById('quick-ai-btn');
+      btn.disabled = true; btn.textContent = 'Analyzing...';
+      try {
+        const parts = [{ text: PO_AI_PROMPT + '\n\nCURRENT PO:\n' + JSON.stringify({ vendorName: currentPO.vendorName, items: currentPO.items }) }];
+        if (txt) parts.push({ text: '\n\nINPUT:\n' + txt });
+        for (const f of files) {
+          const b = await resizeImageToBase64(f);
+          parts.push({ inlineData: b });
+        }
+        const parsed = await callGeminiSafe(parts);
+        pendingAIDraft = parsed;
+        showAIReviewModal('Approve AI Purchase Order Update', parsed);
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Process';
+      }
+    }
+
+    function handleQuickAIFiles(e) {
+      const files = Array.from(e.target.files || []);
+      if (files.length) runQuickAI(files);
+      e.target.value = '';
+    }
+
+    function showAIReviewModal(title, data) {
+      document.getElementById('ai-modal-title').textContent = title;
+      document.getElementById('ai-modal-body').innerHTML = `
+        <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200 space-y-1">
+          <div><strong>Vendor:</strong> ${escapeHtml(data.vendorName || '-')} (${escapeHtml(data.vendorGstin || 'No GSTIN')})</div>
+          <div><strong>Ref:</strong> ${escapeHtml(data.ref || '-')} • <strong>Tax:</strong> ${escapeHtml(data.taxMode || 'intra')} ${data.gstRate ?? 18}%</div>
+          <div><strong>Items Extracted:</strong> ${(data.items || []).length}</div>
+          <ul class="list-disc pl-4 text-[11px] text-slate-700 mt-1">
+            ${(data.items || []).map(i => `<li><strong>${escapeHtml(i.name)}</strong> — ${i.qty} ${escapeHtml(i.uom)} @ ₹${formatINR(i.rate)}</li>`).join('')}
+          </ul>
+        </div>`;
+      document.getElementById('ai-modal-actions').innerHTML = `
+        <button type="button" onclick="closeModal('ai-review-modal')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Deny</button>
+        <button type="button" onclick="applyPendingAIDraft()" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white">Approve &amp; Apply</button>`;
+      document.getElementById('ai-review-modal').classList.remove('hidden');
+    }
+
+    function applyPendingAIDraft() {
+      const d = pendingAIDraft;
+      if (!d || !currentPO) return;
+      pushUndoSnapshot();
+      if (d.vendorName) currentPO.vendorName = d.vendorName;
+      if (d.vendorAddr) currentPO.vendorAddr = d.vendorAddr;
+      if (d.vendorGstin) currentPO.vendorGstin = d.vendorGstin;
+      if (d.vendorContact) currentPO.vendorContact = d.vendorContact;
+      if (d.ref) currentPO.ref = d.ref;
+      if (d.delDate) currentPO.delDate = d.delDate;
+      if (d.gstRate !== undefined) currentPO.gstRate = Number(d.gstRate);
+      if (d.taxMode) currentPO.taxMode = d.taxMode;
+      if (Array.isArray(d.items) && d.items.length) currentPO.items = d.items;
+      if (Array.isArray(d.sowBullets) && d.sowBullets.length) {
+        currentPO.sowHtml = '<ul class="list-disc pl-4 m-0 space-y-0.5">' + d.sowBullets.map(b => `<li>${escapeHtml(b)}</li>`).join('') + '</ul>';
+      }
+      populateEditorFromPO(currentPO);
+      document.getElementById('quick-ai-input').value = '';
+      closeModal('ai-review-modal');
+      showToast('AI draft applied to PO!', 'success');
+    }
+
+    function runSubmissionAudit() {
+      if (!currentPO) return;
+      const issues = [];
+      if (!currentPO.vendorName) issues.push('Missing Vendor Legal Name.');
+      if (!currentPO.vendorGstin || currentPO.vendorGstin.length !== 15) issues.push('Vendor GSTIN missing or not 15 characters.');
+      if (!currentPO.delDate) issues.push('Delivery Date is blank — set an expected delivery date for alerts.');
+      if (!(currentPO.items || []).some(i => i.name && Number(i.rate) > 0)) issues.push('At least one line item needs a name and unit rate > 0.');
+      (currentPO.items || []).forEach((it, i) => {
+        if (!it.hsn) issues.push(`Row ${i + 1}: HSN/SAC code is blank.`);
+      });
+
+      document.getElementById('ai-modal-title').textContent = 'Submission Head Audit';
+      document.getElementById('ai-modal-body').innerHTML = issues.length
+        ? `<div class="bg-amber-50 border border-amber-200 rounded-lg p-3 space-y-1.5 text-amber-900">
+            <div class="font-bold">Found ${issues.length} item(s) to check before issuing:</div>
+            <ul class="list-disc pl-4">${issues.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>
+          </div>`
+        : `<div class="bg-emerald-50 border border-emerald-200 rounded-lg p-3 text-emerald-900 font-bold">
+            All basic checks passed! Vendor GSTIN, delivery date, HSN codes, and line rates look ready.
+          </div>`;
+      document.getElementById('ai-modal-actions').innerHTML = `<button type="button" onclick="closeModal('ai-review-modal')" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white">Done</button>`;
+      document.getElementById('ai-review-modal').classList.remove('hidden');
+    }
+
+    // ---------------- SETTINGS, BACKUP & RESTORE -------------------------
+    function openSettingsModal() {
+      document.getElementById('set-fb-key').value = lsGet(STORAGE_KEYS.fbKey);
+      document.getElementById('set-gemini-key').value = lsGet(STORAGE_KEYS.geminiKey);
+      document.getElementById('set-sync-pin').value = lsGet(STORAGE_KEYS.syncPin);
+      document.getElementById('set-recon-url').value = lsGet(STORAGE_KEYS.reconUrl, './purchase_recon_app.html');
+      document.getElementById('set-zoho-bridge').value = lsGet(STORAGE_KEYS.zohoBridge, 'https://mg-zoho-mail-bridge.mgtransformer-mumbai.workers.dev');
+      document.getElementById('settings-modal').classList.remove('hidden');
+    }
+    function saveSettingsModal() {
+      lsSet(STORAGE_KEYS.fbKey, document.getElementById('set-fb-key').value.trim());
+      lsSet(STORAGE_KEYS.geminiKey, document.getElementById('set-gemini-key').value.trim());
+      lsSet(STORAGE_KEYS.syncPin, document.getElementById('set-sync-pin').value.trim());
+      lsSet(STORAGE_KEYS.reconUrl, document.getElementById('set-recon-url').value.trim());
+      lsSet(STORAGE_KEYS.zohoBridge, document.getElementById('set-zoho-bridge').value.trim());
+      closeModal('settings-modal');
+      showToast('Settings saved.', 'success');
+    }
+
+    function downloadBlob(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadBackupJSON() {
+      if (!isOwner()) { openOwnerLockModal('Full JSON Backup is restricted to Owner.'); return; }
+      const backup = { exportedAt: new Date().toISOString(), pos: allPOs, vendors: allVendors, inventory: allInventory, ledger: allLedger };
+      downloadBlob(JSON.stringify(backup, null, 2), `MG_PO_PRO_Backup_${new Date().toISOString().slice(0,10)}.json`, 'application/json');
+      showToast('JSON Backup downloaded.', 'success');
+    }
+
+    function restoreBackupJSON(e) {
+      if (!isOwner()) { openOwnerLockModal('Restore Backup is restricted to Owner.'); return; }
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const data = JSON.parse(r.result);
+          if (Array.isArray(data.pos)) allPOs = data.pos;
+          if (Array.isArray(data.vendors)) allVendors = data.vendors;
+          if (Array.isArray(data.inventory)) allInventory = data.inventory;
+          if (Array.isArray(data.ledger)) allLedger = data.ledger;
+          lsSet(STORAGE_KEYS.pos, JSON.stringify(allPOs));
+          lsSet(STORAGE_KEYS.vendors, JSON.stringify(allVendors));
+          lsSet(STORAGE_KEYS.inventory, JSON.stringify(allInventory));
+          lsSet(STORAGE_KEYS.ledger, JSON.stringify(allLedger));
+          backfillDirectories();
+          renderAllDashboard();
+          showToast('Backup restored locally.', 'success');
+        } catch (err) { showToast('Invalid backup JSON.', 'error'); }
+      };
+      r.readAsText(file);
+      e.target.value = '';
+    }
+
+    // Drag & Drop support on AI zone
+    const aiDz = document.getElementById('ai-drop-zone');
+    if (aiDz) {
+      ['dragenter', 'dragover'].forEach(ev => aiDz.addEventListener(ev, e => { e.preventDefault(); aiDz.classList.add('drag-active'); }));
+      ['dragleave', 'drop'].forEach(ev => aiDz.addEventListener(ev, e => { e.preventDefault(); aiDz.classList.remove('drag-active'); }));
+      aiDz.addEventListener('drop', e => {
+        const files = Array.from(e.dataTransfer?.files || []);
+        if (files.length) runQuickAI(files);
+      });
+    }
+
+    // Start strict security gate on boot
+    bootSecurityGate();
+  </script>
+</body>
+</html>
