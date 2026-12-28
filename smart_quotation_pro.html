@@ -1839,9 +1839,10 @@
             document.getElementById('modal_gemini_key').value = localStorage.getItem('mg_quote_gemini_key') || '';
             document.getElementById('modal_firebase_key').value = localStorage.getItem('mg_quote_fb_key') || '';
             document.getElementById('modal_sync_pin').value = localStorage.getItem('mg_quote_sync_pin') || '';
-            document.getElementById('modal_zoho_bridge_url').value = localStorage.getItem('mg_quote_zoho_bridge_url') || '';
-            document.getElementById('modal_zoho_from').value = localStorage.getItem('mg_quote_zoho_from') || 'mukund.gawale@mgtransformer.com';
-            document.getElementById('modal_zoho_bridge_key').value = localStorage.getItem('mg_quote_zoho_bridge_key') || '';
+            const zCfg = window.MGZohoMailBridge ? window.MGZohoMailBridge.getConfig() : { bridgeUrl: localStorage.getItem('mg_zoho_bridge_url') || 'https://mg-zoho-mail-bridge.mukund-gawale-0.workers.dev', fromAddress: localStorage.getItem('mg_zoho_from') || 'mukund.gawale@mgtransformer.com', bridgeKey: localStorage.getItem('mg_zoho_bridge_key') || '' };
+            document.getElementById('modal_zoho_bridge_url').value = zCfg.bridgeUrl;
+            document.getElementById('modal_zoho_from').value = zCfg.fromAddress;
+            document.getElementById('modal_zoho_bridge_key').value = zCfg.bridgeKey;
             document.getElementById('save_keys_local').checked = localStorage.getItem('mg_quote_save_keys') !== 'false';
             
             ['modal_gemini_key', 'modal_firebase_key', 'modal_sync_pin', 'modal_zoho_bridge_key'].forEach(id => document.getElementById(id).type = 'password');
@@ -1864,14 +1865,20 @@
                 localStorage.setItem('mg_quote_gemini_key', document.getElementById('modal_gemini_key').value.trim());
                 localStorage.setItem('mg_quote_fb_key', document.getElementById('modal_firebase_key').value.trim());
                 localStorage.setItem('mg_quote_sync_pin', document.getElementById('modal_sync_pin').value.trim());
-                localStorage.setItem('mg_quote_zoho_bridge_url', document.getElementById('modal_zoho_bridge_url').value.trim().replace(/\/+$/, ''));
-                localStorage.setItem('mg_quote_zoho_from', document.getElementById('modal_zoho_from').value.trim());
-                localStorage.setItem('mg_quote_zoho_bridge_key', document.getElementById('modal_zoho_bridge_key').value.trim());
+                const zUrl = document.getElementById('modal_zoho_bridge_url').value.trim().replace(/\/+$/, '') || 'https://mg-zoho-mail-bridge.mukund-gawale-0.workers.dev';
+                const zFrom = document.getElementById('modal_zoho_from').value.trim() || 'mukund.gawale@mgtransformer.com';
+                const zKey = document.getElementById('modal_zoho_bridge_key').value.trim();
+                if (window.MGZohoMailBridge) window.MGZohoMailBridge.saveConfig({ bridgeUrl: zUrl, fromAddress: zFrom, bridgeKey: zKey });
+                else {
+                    localStorage.setItem('mg_zoho_bridge_url', zUrl); localStorage.setItem('mg_zoho_from', zFrom); localStorage.setItem('mg_zoho_bridge_key', zKey);
+                    localStorage.setItem('mg_quote_zoho_bridge_url', zUrl); localStorage.setItem('mg_quote_zoho_from', zFrom); localStorage.setItem('mg_quote_zoho_bridge_key', zKey);
+                }
                 localStorage.setItem('mg_quote_save_keys', 'true');
             } else {
                 localStorage.removeItem('mg_quote_gemini_key'); localStorage.removeItem('mg_quote_fb_key');
                 localStorage.removeItem('mg_quote_sync_pin'); localStorage.removeItem('mg_quote_zoho_bridge_url');
                 localStorage.removeItem('mg_quote_zoho_from'); localStorage.removeItem('mg_quote_zoho_bridge_key');
+                localStorage.removeItem('mg_zoho_bridge_url'); localStorage.removeItem('mg_zoho_from'); localStorage.removeItem('mg_zoho_bridge_key');
                 localStorage.setItem('mg_quote_save_keys', 'false');
             }
             closeSettings(); window.location.reload(); 
@@ -6030,6 +6037,48 @@ window.addEventListener('load',()=>{
     }catch(e){ if(e.name!=='AbortError'){ alert('PDF failed: '+e.message); btn.textContent=label; file=null; } }
     finally{ btn.disabled=false; }
   };
+});
+</script>
+<!-- === MG ZOHO MAIL DIRECT-SEND MODULE (STANDARD v1) === -->
+<script defer src="./mg_zoho_mail_bridge.js"></script>
+<script>
+window.addEventListener('load', () => {
+  if (!window.MGZohoMailBridge) return;
+  const LOCKED = ['approved', 'sent', 'accepted'];
+  const canSendQuote = () => {
+    if (window.mgRole === 'owner') return true;
+    const id = document.getElementById('internal_quote_id')?.value || '';
+    const q = (window.quotesData || []).find(x => String(x.id) === String(id));
+    if (q && LOCKED.includes(String(q.status || '').trim().toLowerCase())) return true;
+    const msg = 'This quotation is not approved yet. It can be emailed only after Owner approval.';
+    if (typeof window.showAlert === 'function') window.showAlert('Approval Required', msg, 'error');
+    else alert(msg);
+    return false;
+  };
+  window.MGZohoMailBridge.register({
+    docLabel: 'Quotation',
+    canSend: canSendQuote,
+    getDraft: () => {
+      const draft = (typeof buildEmailQuoteDraft === 'function') ? buildEmailQuoteDraft() : { subject: '', body: '' };
+      const lines = (typeof htmlToCleanLines === 'function') ? htmlToCleanLines(document.getElementById('bill-to-address')?.innerHTML || '') : [];
+      return {
+        to: (document.getElementById('bill-contact-email')?.innerText || '').trim(),
+        partyName: (lines[0] || '').trim(),
+        subject: String(draft.subject || '').toUpperCase(),
+        body: draft.body || '',
+        baseFileName: (typeof window.mgQuoteName === 'function') ? window.mgQuoteName() : 'MG_Quotation'
+      };
+    },
+    getLocalContacts: () => (window.custMasterData || []).map(c => ({
+      name: c.contact_name ? `${c.contact_name} (${c.name || ''})` : (c.name || ''),
+      email: c.email || '',
+      source: 'Client'
+    })),
+    getPngBlob: () => window.mgQuotePng(),
+    onPrintPdf: () => { if (typeof window.saveNamedVectorPDFFromEmail === 'function') window.saveNamedVectorPDFFromEmail(); else window.print(); },
+    onSent: async (channel) => { if (typeof window.markCurrentQuoteAsSent === 'function') await window.markCurrentQuoteAsSent(channel); }
+  });
+  window.openEmailModal = () => window.MGZohoMailBridge.open();
 });
 </script>
 </body>

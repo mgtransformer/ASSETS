@@ -1,0 +1,753 @@
+/**
+ * MG Transformer ERP — Standardized Reusable Zoho Mail Direct-Send Bridge Module (v1.0)
+ * Shared across: smart_quotation_pro.html, smart_proforma_invoice_pro.html, smart_po_pro.html,
+ * and ready to drop into smart_delivery_challan_pro.html, Recon apps, and GST Tax Invoice PRO.
+ *
+ * Security:
+ *  - Zero secrets hardcoded in client JS/HTML (BRIDGE_SECRET stays in browser localStorage only).
+ *  - Strictly Zoho Mail India (mukund.gawale@mgtransformer.com) — never personal Gmail.
+ *  - Respects per-app Owner/Staff lock guard (adapter.canSend) and auto-marks Sent (adapter.onSent).
+ */
+(function (global) {
+  'use strict';
+
+  const DEFAULT_BRIDGE_URL = 'https://mg-zoho-mail-bridge.mukund-gawale-0.workers.dev';
+  const DEFAULT_FROM = 'mukund.gawale@mgtransformer.com';
+  const ZOHO_WEB_HOST = 'mail.zoho.in';
+
+  const LS_KEYS = {
+    url: 'mg_zoho_bridge_url',
+    key: 'mg_zoho_bridge_key',
+    from: 'mg_zoho_from',
+    contacts: 'mg_zoho_contacts_cache',
+    cc: 'mg_zoho_email_cc',
+    savedEmails: 'mg_zoho_saved_emails'
+  };
+
+  function lsGet(k, fallback = '') {
+    try {
+      const v = localStorage.getItem(k);
+      return v !== null && v !== undefined ? v : fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  function lsSet(k, v) {
+    try { localStorage.setItem(k, String(v ?? '')); } catch (_) {}
+  }
+
+  function esc(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  // One-time seamless migration from legacy smart_quotation_pro localStorage keys
+  function migrateLegacyKeys() {
+    if (!lsGet(LS_KEYS.url)) {
+      const oldUrl = lsGet('mg_quote_zoho_bridge_url').trim();
+      if (oldUrl && !oldUrl.includes('mgtransformer-mumbai.workers.dev')) {
+        lsSet(LS_KEYS.url, oldUrl);
+      }
+    }
+    if (!lsGet(LS_KEYS.key)) {
+      const oldKey = lsGet('mg_quote_zoho_bridge_key').trim();
+      if (oldKey) lsSet(LS_KEYS.key, oldKey);
+    }
+    if (!lsGet(LS_KEYS.from)) {
+      const oldFrom = lsGet('mg_quote_zoho_from').trim();
+      if (oldFrom) lsSet(LS_KEYS.from, oldFrom);
+    }
+    if (!lsGet(LS_KEYS.contacts)) {
+      const oldCache = lsGet('mg_quote_zoho_contacts_cache');
+      if (oldCache) lsSet(LS_KEYS.contacts, oldCache);
+    }
+    if (!lsGet(LS_KEYS.cc)) {
+      const oldCc = lsGet('mg_quote_email_cc');
+      if (oldCc) lsSet(LS_KEYS.cc, oldCc);
+    }
+  }
+
+  function getConfig() {
+    migrateLegacyKeys();
+    const rawUrl = lsGet(LS_KEYS.url).trim().replace(/\/+$/, '');
+    // Upgrade legacy mumbai worker default automatically to the new hardened Worker
+    const bridgeUrl = (!rawUrl || rawUrl.includes('mg-zoho-mail-bridge.mgtransformer-mumbai.workers.dev'))
+      ? DEFAULT_BRIDGE_URL
+      : rawUrl;
+    const bridgeKey = lsGet(LS_KEYS.key).trim();
+    const fromAddress = lsGet(LS_KEYS.from).trim() || DEFAULT_FROM;
+    return { bridgeUrl, bridgeKey, fromAddress };
+  }
+
+  function saveConfig({ bridgeUrl, bridgeKey, fromAddress }) {
+    const cleanUrl = String(bridgeUrl || DEFAULT_BRIDGE_URL).trim().replace(/\/+$/, '') || DEFAULT_BRIDGE_URL;
+    const cleanKey = String(bridgeKey || '').trim();
+    const cleanFrom = String(fromAddress || DEFAULT_FROM).trim() || DEFAULT_FROM;
+    lsSet(LS_KEYS.url, cleanUrl);
+    lsSet(LS_KEYS.key, cleanKey);
+    lsSet(LS_KEYS.from, cleanFrom);
+    // Keep legacy keys in sync for any older scripts
+    lsSet('mg_quote_zoho_bridge_url', cleanUrl);
+    lsSet('mg_quote_zoho_bridge_key', cleanKey);
+    lsSet('mg_quote_zoho_from', cleanFrom);
+    return { bridgeUrl: cleanUrl, bridgeKey: cleanKey, fromAddress: cleanFrom };
+  }
+
+  function getCachedZohoContacts() {
+    try {
+      const arr = JSON.parse(lsGet(LS_KEYS.contacts, '[]') || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function setCachedZohoContacts(list) {
+    const clean = Array.isArray(list) ? list : [];
+    lsSet(LS_KEYS.contacts, JSON.stringify(clean));
+    lsSet('mg_quote_zoho_contacts_cache', JSON.stringify(clean));
+  }
+
+  function getSavedPartyEmails() {
+    const merged = {};
+    try { Object.assign(merged, JSON.parse(lsGet('mg_quote_client_emails', '{}') || '{}')); } catch (_) {}
+    try { Object.assign(merged, JSON.parse(lsGet(LS_KEYS.savedEmails, '{}') || '{}')); } catch (_) {}
+    return merged;
+  }
+
+  function rememberPartyEmail(partyName, email) {
+    const key = String(partyName || '').trim().toLowerCase();
+    const em = String(email || '').trim();
+    if (!key || !em) return;
+    const map = getSavedPartyEmails();
+    map[key] = em;
+    lsSet(LS_KEYS.savedEmails, JSON.stringify(map));
+    lsSet('mg_quote_client_emails', JSON.stringify(map));
+  }
+
+  function notify(msg, type = 'success') {
+    if (typeof global.showToast === 'function') {
+      try { global.showToast(msg, type); return; } catch (_) {}
+    }
+    if (type === 'error') console.error('[MGZohoMailBridge]', msg);
+    else console.log('[MGZohoMailBridge]', msg);
+  }
+
+  async function blobToBase64(blob) {
+    return await new Promise((resolve, reject) => {
+      const rd = new FileReader();
+      rd.onload = () => resolve(String(rd.result || '').split(',')[1] || '');
+      rd.onerror = () => reject(new Error('Failed to encode attachment.'));
+      rd.readAsDataURL(blob);
+    });
+  }
+
+  async function pngBlobToPdfBlob(pngBlob) {
+    const JsPDF = (global.jspdf && global.jspdf.jsPDF) || global.jsPDF;
+    if (!JsPDF) throw new Error('PDF engine (jsPDF) is still loading. Try again in a moment.');
+    const dataUrl = await new Promise((resolve, reject) => {
+      const rd = new FileReader();
+      rd.onload = () => resolve(String(rd.result || ''));
+      rd.onerror = () => reject(new Error('Failed to read image for PDF conversion.'));
+      rd.readAsDataURL(pngBlob);
+    });
+    const img = await new Promise((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('Failed to decode rendered image for PDF.'));
+      el.src = dataUrl;
+    });
+    const w = img.naturalWidth || img.width || 1240;
+    const h = img.naturalHeight || img.height || 1754;
+    const pdf = new JsPDF({ orientation: h >= w ? 'portrait' : 'landscape', unit: 'mm', format: 'a4', compress: true });
+    const pageW = pdf.internal.pageSize.getWidth();
+    const pageH = pdf.internal.pageSize.getHeight();
+    const ratio = Math.min(pageW / w, pageH / h);
+    const drawW = w * ratio;
+    const drawH = h * ratio;
+    const offsetX = (pageW - drawW) / 2;
+    pdf.addImage(dataUrl, 'PNG', offsetX, 0, drawW, drawH, undefined, 'FAST');
+    return pdf.output('blob');
+  }
+
+  let activeAdapter = null;
+
+  function ensureModalDOM() {
+    if (document.getElementById('mg-zoho-email-modal')) return;
+
+    const style = document.createElement('style');
+    style.id = 'mg-zoho-email-modal-styles';
+    style.textContent = `
+      .mgz-suggest-box {
+        position: absolute; left: 0; right: 0; top: 100%; z-index: 90;
+        background: #ffffff; border: 1px solid #cbd5e1; border-radius: 0.5rem;
+        box-shadow: 0 12px 28px rgba(15,23,42,0.18); max-height: 210px;
+        overflow-y: auto; display: none; margin-top: 2px;
+      }
+      .mgz-suggest-item {
+        padding: 7px 10px; cursor: pointer; font-size: 11.5px;
+        border-bottom: 1px solid #f1f5f9; display: flex;
+        align-items: center; justify-content: space-between; gap: 8px;
+      }
+      .mgz-suggest-item:last-child { border-bottom: none; }
+      .mgz-suggest-item:hover { background: #eff6ff; }
+    `;
+    document.head.appendChild(style);
+
+    const wrap = document.createElement('div');
+    wrap.id = 'mg-zoho-email-modal';
+    wrap.className = 'fixed inset-0 bg-slate-900/80 hidden z-[162] flex items-center justify-center p-3 modal-backdrop no-print';
+    wrap.innerHTML = `
+      <div id="mg-zoho-email-card" class="bg-white rounded-xl shadow-2xl max-w-lg w-full flex flex-col overflow-hidden border border-slate-200">
+        <div class="px-4 py-3 bg-slate-900 text-white border-b-2 border-orange-500 flex justify-between items-center gap-2">
+          <div class="min-w-0">
+            <h3 id="mgz-modal-title" class="font-black text-sm sm:text-base flex items-center gap-2 truncate">
+              <i class="fa-solid fa-envelope-open-text text-orange-400"></i> Direct Zoho Mail Dispatch
+            </h3>
+            <p id="mgz-filename-preview" class="text-[10.5px] text-slate-300 font-semibold truncate mt-0.5">mukund.gawale@mgtransformer.com</p>
+          </div>
+          <button type="button" id="mgz-close-btn" class="text-slate-300 hover:text-white p-1 transition" title="Close">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
+
+        <div class="p-4 space-y-3 max-h-[80vh] overflow-y-auto text-xs">
+          <!-- Zoho Bridge Status Bar -->
+          <div id="mgz-status-bar" class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 flex items-center justify-between gap-2">
+            <div id="mgz-status-text" class="text-[11px] font-bold text-slate-700 leading-tight min-w-0">
+              Checking Zoho Mail Bridge...
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" id="mgz-sync-btn" class="bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 px-2 py-1 rounded text-[10px] font-black transition">
+                <i class="fa-solid fa-rotate mr-0.5"></i>Sync
+              </button>
+              <button type="button" id="mgz-setup-toggle-btn" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-2 py-1 rounded text-[10px] font-black transition">
+                <i class="fa-solid fa-key mr-0.5"></i>Setup
+              </button>
+            </div>
+          </div>
+
+          <!-- Collapsible Inline Bridge Setup Drawer -->
+          <div id="mgz-setup-panel" class="hidden bg-blue-50/70 border border-blue-200 rounded-lg p-3 space-y-2">
+            <div class="text-[10px] font-black uppercase tracking-wider text-blue-900 flex items-center justify-between">
+              <span><i class="fa-solid fa-shield-halved mr-1 text-blue-700"></i>Cloudflare Zoho Bridge Setup (Saved Once For All ERP Tools)</span>
+            </div>
+            <div class="space-y-1.5">
+              <input type="url" id="mgz-cfg-url" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 text-[11px] font-mono font-bold bg-white" placeholder="https://mg-zoho-mail-bridge.mukund-gawale-0.workers.dev">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                <input type="email" id="mgz-cfg-from" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 text-[11px] font-bold bg-white" placeholder="mukund.gawale@mgtransformer.com">
+                <div class="relative">
+                  <input type="password" id="mgz-cfg-key" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 pr-8 text-[11px] font-mono font-bold bg-white" placeholder="Bridge Secret (mgz_...)">
+                  <button type="button" id="mgz-cfg-eye" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-blue-700">
+                    <i class="fa-solid fa-eye text-xs"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-0.5">
+                <span id="mgz-cfg-feedback" class="text-[10px] font-bold text-slate-600"></span>
+                <button type="button" id="mgz-cfg-save-btn" class="bg-blue-700 hover:bg-blue-800 text-white px-3 py-1.5 rounded-md text-[10.5px] font-black shadow-sm transition">
+                  <i class="fa-solid fa-plug-circle-check mr-1"></i>Save &amp; Test Connection
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recipients with Zoho + Master Autocomplete -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="relative">
+              <label class="text-[10px] font-black uppercase tracking-wider text-slate-500 block mb-0.5">To (Search Zoho / ERP Contacts)</label>
+              <input type="text" id="mgz-to" autocomplete="off" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:border-blue-600 outline-none" placeholder="Type name or email...">
+              <div id="mgz-to-suggest" class="mgz-suggest-box"></div>
+            </div>
+            <div class="relative">
+              <label class="text-[10px] font-black uppercase tracking-wider text-slate-500 block mb-0.5">CC (Optional)</label>
+              <input type="text" id="mgz-cc" autocomplete="off" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:border-blue-600 outline-none" placeholder="optional@company.com">
+              <div id="mgz-cc-suggest" class="mgz-suggest-box"></div>
+            </div>
+          </div>
+
+          <!-- Subject -->
+          <div>
+            <label class="text-[10px] font-black uppercase tracking-wider text-slate-500 block mb-0.5">Subject</label>
+            <input type="text" id="mgz-subject" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:border-blue-600 outline-none">
+          </div>
+
+          <!-- Body -->
+          <div>
+            <div class="flex justify-between items-center mb-0.5">
+              <label class="text-[10px] font-black uppercase tracking-wider text-slate-500">Email Message</label>
+              <button type="button" id="mgz-copy-btn" class="text-[10px] font-bold text-blue-700 hover:underline">
+                <i class="fa-regular fa-copy mr-0.5"></i>Copy Subject &amp; Body
+              </button>
+            </div>
+            <textarea id="mgz-body" rows="6" class="w-full border border-slate-300 rounded-lg p-2 text-[11.5px] font-medium text-slate-800 focus:border-blue-600 outline-none leading-snug"></textarea>
+          </div>
+
+          <!-- Attachment Mode + Direct Zoho Send Box -->
+          <div class="bg-blue-50 border-2 border-blue-200 rounded-lg p-3 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[10px] font-black uppercase tracking-wider text-blue-900">Attachment:</span>
+                <select id="mgz-attach-mode" class="border border-blue-300 bg-white rounded px-2 py-1 text-[11px] font-bold text-slate-800 outline-none focus:border-blue-600">
+                  <option value="pdf" selected>Auto-Attach PDF (Recommended)</option>
+                  <option value="png">Auto-Attach Ultra-HD PNG</option>
+                  <option value="none">No Attachment (Text Only)</option>
+                </select>
+              </div>
+              <button type="button" id="mgz-print-pdf-btn" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-2 py-1 rounded text-[10px] font-black transition" title="Save Vector PDF via Print dialog">
+                <i class="fa-solid fa-print mr-1 text-rose-600"></i>Save / Print PDF
+              </button>
+            </div>
+
+            <button type="button" id="mgz-send-btn" class="w-full bg-blue-700 hover:bg-blue-800 text-white px-4 py-2.5 rounded-lg text-xs font-black uppercase tracking-wider transition flex items-center justify-center gap-2 shadow-md">
+              <i class="fa-solid fa-paper-plane"></i> Send Directly via Zoho Mail Now
+            </button>
+            <div class="flex items-center justify-between text-[10px] text-blue-800 font-semibold">
+              <span id="mgz-from-badge" class="font-mono truncate">From: mukund.gawale@mgtransformer.com</span>
+              <span class="text-emerald-700 font-bold"><i class="fa-solid fa-circle-check mr-0.5"></i>Auto-marks Sent</span>
+            </div>
+          </div>
+
+          <!-- Zoho-Only External Fallbacks (No Personal Gmail) -->
+          <div class="pt-1 border-t border-slate-100 space-y-1.5">
+            <div class="text-[10px] font-black uppercase tracking-wider text-slate-500">Or Open Fallback Draft:</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="mgz-zoho-web-btn" class="bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-300 px-3 py-2 rounded-lg text-xs font-black transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-envelope-open-text"></i> Zoho Webmail
+              </button>
+              <button type="button" id="mgz-mailto-btn" class="bg-slate-800 hover:bg-slate-900 text-white px-3 py-2 rounded-lg text-xs font-black transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-paper-plane"></i> Default Mail App
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(wrap);
+
+    // Wire static modal event listeners once
+    wrap.addEventListener('click', (e) => { if (e.target === wrap) closeModal(); });
+    document.getElementById('mgz-close-btn').addEventListener('click', closeModal);
+    document.getElementById('mgz-sync-btn').addEventListener('click', () => syncContacts(false));
+    document.getElementById('mgz-setup-toggle-btn').addEventListener('click', () => {
+      const panel = document.getElementById('mgz-setup-panel');
+      panel.classList.toggle('hidden');
+    });
+    document.getElementById('mgz-cfg-eye').addEventListener('click', () => {
+      const inp = document.getElementById('mgz-cfg-key');
+      const ic = document.querySelector('#mgz-cfg-eye i');
+      if (inp.type === 'password') { inp.type = 'text'; ic.className = 'fa-solid fa-eye-slash text-xs'; }
+      else { inp.type = 'password'; ic.className = 'fa-solid fa-eye text-xs'; }
+    });
+    document.getElementById('mgz-cfg-save-btn').addEventListener('click', saveAndTestConfig);
+    document.getElementById('mgz-copy-btn').addEventListener('click', copyDraft);
+    document.getElementById('mgz-print-pdf-btn').addEventListener('click', () => {
+      if (activeAdapter && typeof activeAdapter.onPrintPdf === 'function') {
+        activeAdapter.onPrintPdf();
+      } else {
+        global.print();
+      }
+    });
+    document.getElementById('mgz-send-btn').addEventListener('click', sendDirect);
+    document.getElementById('mgz-zoho-web-btn').addEventListener('click', () => launchFallback('zoho'));
+    document.getElementById('mgz-mailto-btn').addEventListener('click', () => launchFallback('mailto'));
+
+    ['mgz-to', 'mgz-cc'].forEach(id => {
+      const inp = document.getElementById(id);
+      const dd = document.getElementById(id + '-suggest');
+      inp.addEventListener('input', () => renderSuggestions(id, id + '-suggest'));
+      inp.addEventListener('focus', () => renderSuggestions(id, id + '-suggest'));
+      document.addEventListener('click', (e) => {
+        if (e.target !== inp && !dd.contains(e.target)) dd.style.display = 'none';
+      });
+    });
+  }
+
+  function getMergedContacts() {
+    const seen = new Set();
+    const list = [];
+    const add = (name, email, source) => {
+      const em = String(email || '').trim();
+      if (!em || !em.includes('@')) return;
+      const key = em.toLowerCase();
+      if (seen.has(key)) return;
+      seen.add(key);
+      list.push({ name: String(name || '').trim(), email: em, source: source || 'Saved' });
+    };
+
+    getCachedZohoContacts().forEach(c => add(c.name || c.displayName || '', c.email || c.emailId || '', 'Zoho'));
+
+    if (activeAdapter && typeof activeAdapter.getLocalContacts === 'function') {
+      try {
+        (activeAdapter.getLocalContacts() || []).forEach(c => add(c.name, c.email, c.source || 'ERP'));
+      } catch (_) {}
+    }
+
+    const saved = getSavedPartyEmails();
+    Object.entries(saved).forEach(([k, v]) => add(k, v, 'Saved'));
+    return list;
+  }
+
+  function renderSuggestions(inputId, dropdownId) {
+    const inp = document.getElementById(inputId);
+    const dd = document.getElementById(dropdownId);
+    if (!inp || !dd) return;
+    const parts = inp.value.split(',');
+    const q = (parts[parts.length - 1] || '').trim().toLowerCase();
+    const all = getMergedContacts();
+    const matches = q
+      ? all.filter(c => c.email.toLowerCase().includes(q) || c.name.toLowerCase().includes(q))
+      : all;
+    if (!matches.length) { dd.style.display = 'none'; return; }
+
+    dd.innerHTML = '';
+    matches.slice(0, 12).forEach(m => {
+      const row = document.createElement('div');
+      row.className = 'mgz-suggest-item';
+      const badgeCls = m.source === 'Zoho'
+        ? 'bg-blue-100 text-blue-800'
+        : (m.source === 'Vendor' ? 'bg-orange-100 text-orange-800' : 'bg-emerald-100 text-emerald-800');
+      row.innerHTML = `
+        <div class="min-w-0 truncate">
+          <strong class="text-slate-800">${esc(m.name || m.email)}</strong>
+          ${m.name ? ` <span class="text-[10px] text-slate-500">&lt;${esc(m.email)}&gt;</span>` : ''}
+        </div>
+        <span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded shrink-0 ${badgeCls}">${esc(m.source)}</span>
+      `;
+      row.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        parts[parts.length - 1] = m.email;
+        inp.value = parts.map(p => p.trim()).filter(Boolean).join(', ');
+        dd.style.display = 'none';
+      });
+      dd.appendChild(row);
+    });
+    dd.style.display = 'block';
+  }
+
+  function updateStatusUI() {
+    const { bridgeUrl, bridgeKey, fromAddress } = getConfig();
+    const stEl = document.getElementById('mgz-status-text');
+    const fromBadge = document.getElementById('mgz-from-badge');
+    const setupPanel = document.getElementById('mgz-setup-panel');
+    const sendBtn = document.getElementById('mgz-send-btn');
+
+    if (fromBadge) fromBadge.textContent = 'From: ' + fromAddress;
+    document.getElementById('mgz-cfg-url').value = bridgeUrl;
+    document.getElementById('mgz-cfg-from').value = fromAddress;
+    document.getElementById('mgz-cfg-key').value = bridgeKey;
+
+    const cachedCount = getCachedZohoContacts().length;
+    if (bridgeUrl && bridgeKey) {
+      if (stEl) {
+        stEl.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i>Zoho Bridge Ready &bull; <b>${cachedCount}</b> contacts loaded`;
+      }
+      if (setupPanel) setupPanel.classList.add('hidden');
+      if (sendBtn) sendBtn.classList.remove('opacity-70');
+    } else {
+      if (stEl) {
+        stEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-amber-500 mr-1"></i>Enter your one-time <b>Bridge Secret</b> below to enable Direct Zoho Mail Send.`;
+      }
+      if (setupPanel) setupPanel.classList.remove('hidden');
+      if (sendBtn) sendBtn.classList.add('opacity-70');
+    }
+  }
+
+  async function testHealth(cfg) {
+    const { bridgeUrl, bridgeKey } = cfg || getConfig();
+    if (!bridgeUrl || !bridgeKey) throw new Error('Bridge URL and Bridge Secret are required.');
+    const res = await fetch(bridgeUrl + '/health', {
+      method: 'GET',
+      headers: { 'x-bridge-key': bridgeKey }
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.error) throw new Error(data.error || ('HTTP ' + res.status));
+    if (data.zohoReady === false) {
+      throw new Error('Zoho OAuth secrets missing on Worker: ' + (data.missingSecrets || []).join(', '));
+    }
+    return data;
+  }
+
+  async function syncContacts(silent = false) {
+    const { bridgeUrl, bridgeKey } = getConfig();
+    const stEl = document.getElementById('mgz-status-text');
+    if (!bridgeUrl || !bridgeKey) {
+      if (!silent) {
+        document.getElementById('mgz-setup-panel')?.classList.remove('hidden');
+        notify('Enter your Bridge Secret first to sync Zoho Contacts.', 'warn');
+      }
+      return [];
+    }
+    if (stEl && !silent) {
+      stEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-blue-600 mr-1"></i>Syncing Zoho Mail contacts...';
+    }
+    try {
+      const res = await fetch(bridgeUrl + '/contacts', {
+        method: 'GET',
+        headers: { 'x-bridge-key': bridgeKey }
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.error) throw new Error(data.error || ('HTTP ' + res.status));
+      const contacts = Array.isArray(data.contacts) ? data.contacts : [];
+      setCachedZohoContacts(contacts);
+      if (stEl) {
+        stEl.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i>Zoho Bridge Connected &bull; <b>${contacts.length}</b> contacts synced`;
+      }
+      if (!silent) notify(`Synced ${contacts.length} Zoho Mail contacts!`, 'success');
+      return contacts;
+    } catch (err) {
+      if (stEl) {
+        stEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-amber-600 mr-1"></i>Bridge check failed: ${esc(err.message)}`;
+      }
+      if (!silent) notify('Zoho contacts sync failed: ' + err.message, 'error');
+      return [];
+    }
+  }
+
+  async function saveAndTestConfig() {
+    const fb = document.getElementById('mgz-cfg-feedback');
+    const btn = document.getElementById('mgz-cfg-save-btn');
+    const orig = btn.innerHTML;
+    const cfg = saveConfig({
+      bridgeUrl: document.getElementById('mgz-cfg-url').value,
+      fromAddress: document.getElementById('mgz-cfg-from').value,
+      bridgeKey: document.getElementById('mgz-cfg-key').value
+    });
+
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i>Testing...';
+    if (fb) fb.innerHTML = '<span class="text-blue-700">Verifying Worker &amp; Zoho .in OAuth...</span>';
+    try {
+      await testHealth(cfg);
+      const contacts = await syncContacts(true);
+      updateStatusUI();
+      if (fb) fb.innerHTML = `<span class="text-emerald-700">Connected (${contacts.length} contacts)!</span>`;
+      notify(`Zoho Mail Bridge connected! Synced ${contacts.length} contacts.`, 'success');
+    } catch (err) {
+      if (fb) fb.innerHTML = `<span class="text-red-600">${esc(err.message)}</span>`;
+      notify('Bridge connection test failed: ' + err.message, 'error');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = orig;
+    }
+  }
+
+  async function buildAttachment(mode, baseFileName) {
+    if (mode === 'none' || !activeAdapter) return null;
+    const safeBase = String(baseFileName || 'MG_Document').replace(/[\/\\:*?"<>|]+/g, '_');
+
+    if (mode === 'pdf') {
+      let pdfBlob = null;
+      if (typeof activeAdapter.getPdfBlob === 'function') {
+        pdfBlob = await activeAdapter.getPdfBlob();
+      } else if (typeof activeAdapter.getPngBlob === 'function') {
+        const pngBlob = await activeAdapter.getPngBlob();
+        pdfBlob = await pngBlobToPdfBlob(pngBlob);
+      }
+      if (!pdfBlob) throw new Error('Could not generate PDF attachment.');
+      const base64 = await blobToBase64(pdfBlob);
+      return { fileName: safeBase + '.pdf', mimeType: 'application/pdf', base64 };
+    }
+
+    if (mode === 'png') {
+      if (typeof activeAdapter.getPngBlob !== 'function') {
+        throw new Error('Ultra-HD PNG generator is not configured for this tool.');
+      }
+      const pngBlob = await activeAdapter.getPngBlob();
+      const base64 = await blobToBase64(pngBlob);
+      return { fileName: safeBase + '_HD.png', mimeType: 'image/png', base64 };
+    }
+
+    return null;
+  }
+
+  async function sendDirect() {
+    if (activeAdapter && typeof activeAdapter.canSend === 'function') {
+      if (!activeAdapter.canSend()) return;
+    }
+    const { bridgeUrl, bridgeKey, fromAddress } = getConfig();
+    if (!bridgeUrl || !bridgeKey) {
+      document.getElementById('mgz-setup-panel')?.classList.remove('hidden');
+      document.getElementById('mgz-cfg-key')?.focus();
+      notify('Enter your Bridge Secret in Setup above first.', 'warn');
+      return;
+    }
+
+    const to = (document.getElementById('mgz-to')?.value || '').trim();
+    const cc = (document.getElementById('mgz-cc')?.value || '').trim();
+    const subject = (document.getElementById('mgz-subject')?.value || '').trim();
+    const content = (document.getElementById('mgz-body')?.value || '').trim();
+    const attachMode = document.getElementById('mgz-attach-mode')?.value || 'pdf';
+
+    if (!to) { notify('Enter at least one recipient email in To.', 'error'); return; }
+    if (!subject) { notify('Email subject cannot be empty.', 'error'); return; }
+
+    const btn = document.getElementById('mgz-send-btn');
+    const origHtml = btn.innerHTML;
+    btn.disabled = true;
+
+    try {
+      const draft = activeAdapter && typeof activeAdapter.getDraft === 'function' ? activeAdapter.getDraft() : {};
+      let attachment = null;
+      if (attachMode !== 'none') {
+        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Preparing ${attachMode.toUpperCase()} Attachment...`;
+        attachment = await buildAttachment(attachMode, draft.baseFileName);
+      }
+
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending via Zoho Mail...';
+      const res = await fetch(bridgeUrl + '/send', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-bridge-key': bridgeKey
+        },
+        body: JSON.stringify({
+          fromAddress,
+          toAddress: to,
+          ccAddress: cc,
+          subject,
+          content,
+          attachment
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.error) throw new Error(data.error || ('HTTP ' + res.status));
+
+      if (draft.partyName) rememberPartyEmail(draft.partyName, to);
+      lsSet(LS_KEYS.cc, cc);
+      lsSet('mg_quote_email_cc', cc);
+
+      if (activeAdapter && typeof activeAdapter.onSent === 'function') {
+        await activeAdapter.onSent('Zoho Direct Mail');
+      }
+      closeModal();
+      const docLabel = activeAdapter?.docLabel || 'Document';
+      notify(`${docLabel} sent directly via Zoho Mail${attachment ? ' with ' + attachment.fileName : ''} & marked Sent!`, 'success');
+    } catch (err) {
+      notify('Zoho Mail send failed: ' + err.message, 'error');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = origHtml;
+    }
+  }
+
+  function copyDraft() {
+    const sub = document.getElementById('mgz-subject')?.value || '';
+    const body = document.getElementById('mgz-body')?.value || '';
+    const txt = `Subject: ${sub}\n\n${body}`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => notify('Subject & body copied!', 'success'));
+    }
+  }
+
+  function launchFallback(mode) {
+    if (activeAdapter && typeof activeAdapter.canSend === 'function') {
+      if (!activeAdapter.canSend()) return;
+    }
+    const to = (document.getElementById('mgz-to')?.value || '').trim();
+    const cc = (document.getElementById('mgz-cc')?.value || '').trim();
+    const subject = (document.getElementById('mgz-subject')?.value || '').trim();
+    const body = (document.getElementById('mgz-body')?.value || '').trim();
+    const draft = activeAdapter && typeof activeAdapter.getDraft === 'function' ? activeAdapter.getDraft() : {};
+
+    if (draft.partyName && to) rememberPartyEmail(draft.partyName, to);
+    lsSet(LS_KEYS.cc, cc);
+
+    if (activeAdapter && typeof activeAdapter.onSent === 'function') {
+      try { activeAdapter.onSent(mode === 'zoho' ? 'Zoho Web' : 'Mail App'); } catch (_) {}
+    }
+
+    if (mode === 'zoho') {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(body).catch(() => {});
+      }
+      const params = new URLSearchParams();
+      if (to) params.set('to', to);
+      if (cc) params.set('cc', cc);
+      if (subject) params.set('subject', subject);
+      if (body) params.set('body', body);
+      global.open('https://' + ZOHO_WEB_HOST + '/zm/#compose?' + params.toString(), '_blank', 'noopener,noreferrer');
+      closeModal();
+      notify('Opened Zoho Webmail! Draft body copied to clipboard (Ctrl+V if needed).', 'success');
+    } else {
+      const qp = [];
+      if (cc) qp.push('cc=' + encodeURIComponent(cc));
+      qp.push('subject=' + encodeURIComponent(subject));
+      qp.push('body=' + encodeURIComponent(body));
+      global.location.href = 'mailto:' + encodeURIComponent(to) + '?' + qp.join('&');
+      closeModal();
+      notify('Opening default email app with pre-filled draft.', 'success');
+    }
+  }
+
+  function openModal() {
+    if (activeAdapter && typeof activeAdapter.canSend === 'function') {
+      if (!activeAdapter.canSend()) return;
+    }
+    ensureModalDOM();
+
+    const draft = (activeAdapter && typeof activeAdapter.getDraft === 'function') ? (activeAdapter.getDraft() || {}) : {};
+    const docLabel = activeAdapter?.docLabel || 'Document';
+    const titleEl = document.getElementById('mgz-modal-title');
+    if (titleEl) {
+      titleEl.innerHTML = `<i class="fa-solid fa-envelope-open-text text-orange-400"></i> Send ${esc(docLabel)} via Zoho Mail`;
+    }
+    const fnEl = document.getElementById('mgz-filename-preview');
+    if (fnEl) {
+      fnEl.textContent = `Attachment: ${(draft.baseFileName || 'MG_Document')}.pdf | From: ${getConfig().fromAddress}`;
+    }
+
+    // Resolve recipient email (explicit draft.to -> local contacts -> saved map)
+    let toEmail = String(draft.to || '').trim();
+    if (!toEmail && draft.partyName) {
+      const pKey = String(draft.partyName).trim().toLowerCase();
+      const savedMap = getSavedPartyEmails();
+      toEmail = savedMap[pKey] || '';
+      if (!toEmail && activeAdapter && typeof activeAdapter.getLocalContacts === 'function') {
+        const hit = (activeAdapter.getLocalContacts() || []).find(c =>
+          c.email && String(c.name || '').toLowerCase().includes(pKey)
+        );
+        if (hit) toEmail = hit.email;
+      }
+    }
+
+    document.getElementById('mgz-to').value = toEmail;
+    document.getElementById('mgz-cc').value = String(draft.cc || lsGet(LS_KEYS.cc) || '').trim();
+    document.getElementById('mgz-subject').value = String(draft.subject || '').trim();
+    document.getElementById('mgz-body').value = String(draft.body || '').trim();
+
+    updateStatusUI();
+    const cfg = getConfig();
+    if (cfg.bridgeUrl && cfg.bridgeKey && !getCachedZohoContacts().length) {
+      syncContacts(true);
+    }
+
+    document.getElementById('mg-zoho-email-modal').classList.remove('hidden');
+  }
+
+  function closeModal() {
+    const el = document.getElementById('mg-zoho-email-modal');
+    if (el) el.classList.add('hidden');
+  }
+
+  global.MGZohoMailBridge = {
+    version: '1.0',
+    DEFAULT_BRIDGE_URL,
+    DEFAULT_FROM,
+    LS_KEYS,
+    register(adapter) {
+      activeAdapter = adapter || {};
+    },
+    open: openModal,
+    close: closeModal,
+    getConfig,
+    saveConfig,
+    testHealth,
+    syncContacts
+  };
+})(window);

@@ -1122,9 +1122,13 @@ PLOT NO. 42/43, KAMOTHE, NAVI MUMBAI - 410209</div>
           <label class="font-bold text-slate-700 block mb-1">Purchase Recon App URL</label>
           <input type="text" id="set-recon-url" class="w-full border border-slate-300 rounded-lg px-3 py-2" value="./purchase_recon_app.html">
         </div>
-        <div>
-          <label class="font-bold text-slate-700 block mb-1">Zoho Mail Bridge Worker URL</label>
-          <input type="text" id="set-zoho-bridge" class="w-full border border-slate-300 rounded-lg px-3 py-2" value="https://mg-zoho-mail-bridge.mgtransformer-mumbai.workers.dev">
+        <div class="border-t pt-2.5 space-y-2">
+          <label class="font-bold text-blue-800 block"><i class="fa-solid fa-envelope-open-text mr-1"></i>Zoho Mail Direct Connect (Shared ERP Bridge)</label>
+          <input type="url" id="set-zoho-bridge" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-mono text-[11px]" value="https://mg-zoho-mail-bridge.mukund-gawale-0.workers.dev">
+          <div class="grid grid-cols-2 gap-2">
+            <input type="email" id="set-zoho-from" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-[11px]" value="mukund.gawale@mgtransformer.com" placeholder="mukund.gawale@mgtransformer.com">
+            <input type="password" id="set-zoho-key" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 font-mono text-[11px]" placeholder="Bridge Secret (mgz_...)">
+          </div>
         </div>
         <div class="bg-blue-50 border border-blue-200 rounded-lg p-2.5 text-[11px] text-blue-900 leading-snug">
           <strong>Firestore Collections:</strong> <code>purchase_orders</code>, <code>vendor_master</code>, <code>item_master</code>, <code>inventory_master</code>, <code>stock_ledger</code> under <code>/artifacts/mg-quote-pro/users/{userId}/</code>.
@@ -1162,15 +1166,10 @@ PLOT NO. 42/43, KAMOTHE, NAVI MUMBAI - 410209</div>
           </button>
         </div>
         <div class="border-t pt-2.5 space-y-2">
-          <label class="font-bold text-slate-700 block">Email Dispatch (Zoho / Gmail)</label>
-          <input type="email" id="share-email-to" placeholder="vendor@company.com" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5">
-          <input type="text" id="share-email-subject" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold uppercase">
-          <textarea id="share-email-body" rows="3" class="w-full border border-slate-300 rounded-lg p-2"></textarea>
-          <div class="grid grid-cols-3 gap-1.5">
-            <button type="button" onclick="shareViaZohoWeb()" class="py-2 rounded-lg bg-blue-800 text-white font-bold text-[11px]">Zoho Web</button>
-            <button type="button" onclick="shareViaGmailWeb()" class="py-2 rounded-lg bg-red-600 text-white font-bold text-[11px]">Gmail Web</button>
-            <button type="button" onclick="shareViaMailto()" class="py-2 rounded-lg bg-slate-700 text-white font-bold text-[11px]">Mail App</button>
-          </div>
+          <label class="font-bold text-slate-700 block">Direct Zoho Mail Dispatch (mukund.gawale@mgtransformer.com)</label>
+          <button type="button" onclick="closeModal('share-modal'); openEmailModal();" class="w-full py-2.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm">
+            <i class="fa-solid fa-paper-plane"></i> Open Zoho Mail Direct-Send (Auto-Attach PDF / PNG)
+          </button>
         </div>
       </div>
     </div>
@@ -3738,7 +3737,10 @@ PLOT NO. 42/43, KAMOTHE, NAVI MUMBAI - 410209</div>
       document.getElementById('set-gemini-key').value = lsGet(STORAGE_KEYS.geminiKey);
       document.getElementById('set-sync-pin').value = lsGet(STORAGE_KEYS.syncPin);
       document.getElementById('set-recon-url').value = lsGet(STORAGE_KEYS.reconUrl, './purchase_recon_app.html');
-      document.getElementById('set-zoho-bridge').value = lsGet(STORAGE_KEYS.zohoBridge, 'https://mg-zoho-mail-bridge.mgtransformer-mumbai.workers.dev');
+      const zCfg = window.MGZohoMailBridge ? window.MGZohoMailBridge.getConfig() : { bridgeUrl: lsGet(STORAGE_KEYS.zohoBridge, 'https://mg-zoho-mail-bridge.mukund-gawale-0.workers.dev'), fromAddress: lsGet('mg_zoho_from', 'mukund.gawale@mgtransformer.com'), bridgeKey: lsGet('mg_zoho_bridge_key', '') };
+      document.getElementById('set-zoho-bridge').value = zCfg.bridgeUrl;
+      document.getElementById('set-zoho-from').value = zCfg.fromAddress;
+      document.getElementById('set-zoho-key').value = zCfg.bridgeKey;
       document.getElementById('settings-modal').classList.remove('hidden');
     }
     function saveSettingsModal() {
@@ -3746,7 +3748,11 @@ PLOT NO. 42/43, KAMOTHE, NAVI MUMBAI - 410209</div>
       lsSet(STORAGE_KEYS.geminiKey, document.getElementById('set-gemini-key').value.trim());
       lsSet(STORAGE_KEYS.syncPin, document.getElementById('set-sync-pin').value.trim());
       lsSet(STORAGE_KEYS.reconUrl, document.getElementById('set-recon-url').value.trim());
-      lsSet(STORAGE_KEYS.zohoBridge, document.getElementById('set-zoho-bridge').value.trim());
+      const zUrl = document.getElementById('set-zoho-bridge').value.trim().replace(/\/+$/, '') || 'https://mg-zoho-mail-bridge.mukund-gawale-0.workers.dev';
+      const zFrom = document.getElementById('set-zoho-from').value.trim() || 'mukund.gawale@mgtransformer.com';
+      const zKey = document.getElementById('set-zoho-key').value.trim();
+      if (window.MGZohoMailBridge) window.MGZohoMailBridge.saveConfig({ bridgeUrl: zUrl, fromAddress: zFrom, bridgeKey: zKey });
+      else { lsSet(STORAGE_KEYS.zohoBridge, zUrl); lsSet('mg_zoho_from', zFrom); lsSet('mg_zoho_bridge_key', zKey); }
       closeModal('settings-modal');
       showToast('Settings saved.', 'success');
     }
@@ -3806,5 +3812,72 @@ PLOT NO. 42/43, KAMOTHE, NAVI MUMBAI - 410209</div>
     // Start strict security gate on boot
     bootSecurityGate();
   </script>
+<!-- === MG ZOHO MAIL DIRECT-SEND MODULE (STANDARD v1) === -->
+<script defer src="./mg_zoho_mail_bridge.js"></script>
+<script>
+window.addEventListener('load', () => {
+  if (!window.MGZohoMailBridge) return;
+  window.MGZohoMailBridge.register({
+    docLabel: 'Purchase Order',
+    canSend: () => {
+      if (!currentPO) { showToast('Open a Purchase Order first.', 'warn'); return false; }
+      if (!isOwner() && !isStatusLocked(currentPO.status)) {
+        openOwnerLockModal('Staff cannot email unapproved Draft POs. Ask Owner (Mukund) to approve first.');
+        return false;
+      }
+      return true;
+    },
+    getDraft: () => {
+      const po = currentPO || {};
+      const poNo = po.poNo || 'PO';
+      const vendorName = po.vendorName || 'Vendor';
+      const contactName = (po.vendorContactName || '').trim();
+      const greeting = contactName ? `Dear ${contactName},` : 'Dear Sir / Madam,';
+      const grandStr = document.getElementById('po-grand-total')?.innerText || '';
+      const subject = `PURCHASE ORDER ${poNo} — ${vendorName} | MG TRANSFORMER SERVICES & SUPPLIES`.toUpperCase();
+      const bodyLines = [
+        greeting,
+        '',
+        `Please find attached our formal Purchase Order (${poNo}${po.poDate ? ', dated ' + po.poDate : ''}) for ${vendorName}.`,
+        '',
+        `Purchase Order Summary:`,
+        `- Purchase Order No.: ${poNo}`,
+        grandStr ? `- Total PO Value (Incl. GST): ${grandStr}` : null,
+        po.refNo ? `- Reference: ${po.refNo}` : null,
+        '',
+        'Kindly confirm order acceptance and share the expected dispatch schedule along with the Tax Invoice copy.'
+      ].filter(x => x !== null);
+      return {
+        to: (po.vendorContactEmail || '').trim(),
+        partyName: vendorName,
+        subject,
+        body: bodyLines.join('\n'),
+        baseFileName: `${(poNo || 'PO').replace(/[\/\\ ]+/g, '_')}`
+      };
+    },
+    getLocalContacts: () => {
+      const list = [];
+      (allVendors || []).forEach(v => list.push({
+        name: v.contactName ? `${v.contactName} (${v.name || ''})` : (v.name || ''),
+        email: v.contactEmail || v.email || '',
+        source: 'Vendor'
+      }));
+      (allCustomers || []).forEach(c => list.push({
+        name: c.contactName ? `${c.contactName} (${c.name || ''})` : (c.name || ''),
+        email: c.contactEmail || c.email || '',
+        source: 'Client'
+      }));
+      return list;
+    },
+    getPngBlob: async () => {
+      const canvas = await captureA4OffscreenCanvas();
+      return await new Promise((res, rej) => canvas.toBlob(b => b ? res(b) : rej(new Error('PNG export failed')), 'image/png', 1.0));
+    },
+    onPrintPdf: () => window.print(),
+    onSent: async () => { autoMarkSentAfterShare(); }
+  });
+  window.openEmailModal = () => window.MGZohoMailBridge.open();
+});
+</script>
 </body>
 </html>

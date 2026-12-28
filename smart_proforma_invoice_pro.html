@@ -377,6 +377,9 @@
                     <button onclick="openWhatsAppModal()" class="bg-emerald-600 text-white border border-emerald-700 px-3 py-1.5 rounded-md text-xs font-bold hover:bg-emerald-700 transition flex items-center gap-1.5 shadow-sm" title="Share PI via WhatsApp (Client / Self + HD PNG)">
                         <i class="fa-brands fa-whatsapp text-sm"></i> WhatsApp
                     </button>
+                    <button onclick="openEmailModal()" class="bg-indigo-600 text-white border border-indigo-700 px-3 py-1.5 rounded-md text-xs font-bold hover:bg-indigo-700 transition flex items-center gap-1.5 shadow-sm" title="Send Proforma Invoice directly via Zoho Mail (PDF / HD PNG)">
+                        <i class="fa-solid fa-envelope text-sm"></i> Email
+                    </button>
                     <button onclick="window.print()" class="bg-blue-50 text-blue-700 border border-blue-200 px-3 py-1.5 rounded-md text-xs font-black uppercase tracking-wider hover:bg-blue-100 transition flex items-center gap-1.5 shadow-sm" title="Print PI on A4 paper">
                         <i class="fa-solid fa-print"></i> Print / PDF
                     </button>
@@ -538,10 +541,11 @@
             </div>
 
             <!-- MOBILE STICKY BOTTOM ACTION BAR -->
-            <div class="no-print mobile-only-flex fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 px-2.5 py-2 items-center gap-2 shadow-[0_-4px_12px_rgba(0,0,0,0.08)]">
-                <button onclick="openWhatsAppModal()" class="flex-1 bg-emerald-600 text-white py-2.5 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition"><i class="fa-brands fa-whatsapp text-sm"></i> WhatsApp</button>
-                <button onclick="window.print()" class="px-3.5 bg-blue-600 text-white py-2.5 rounded-xl text-xs font-black flex items-center justify-center gap-1 shadow-sm active:scale-95 transition"><i class="fa-solid fa-print"></i> Print</button>
-                <button onclick="savePIToCloud()" class="flex-1 bg-slate-900 text-emerald-400 border border-emerald-500 py-2.5 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition"><i class="fa-solid fa-cloud-arrow-up"></i> Save</button>
+            <div class="no-print mobile-only-flex fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 px-2.5 py-2 items-center gap-1.5 shadow-[0_-4px_12px_rgba(0,0,0,0.08)]">
+                <button onclick="openWhatsAppModal()" class="flex-1 bg-emerald-600 text-white py-2.5 rounded-xl text-xs font-black flex items-center justify-center gap-1 shadow-sm active:scale-95 transition"><i class="fa-brands fa-whatsapp text-sm"></i> WA</button>
+                <button onclick="openEmailModal()" class="flex-1 bg-indigo-600 text-white py-2.5 rounded-xl text-xs font-black flex items-center justify-center gap-1 shadow-sm active:scale-95 transition"><i class="fa-solid fa-envelope text-sm"></i> Email</button>
+                <button onclick="window.print()" class="px-3 bg-blue-600 text-white py-2.5 rounded-xl text-xs font-black flex items-center justify-center gap-1 shadow-sm active:scale-95 transition"><i class="fa-solid fa-print"></i></button>
+                <button onclick="savePIToCloud()" class="flex-1 bg-slate-900 text-emerald-400 border border-emerald-500 py-2.5 rounded-xl text-xs font-black flex items-center justify-center gap-1 shadow-sm active:scale-95 transition"><i class="fa-solid fa-cloud-arrow-up"></i> Save</button>
             </div>
 
             <!-- ==================== A4 PROFORMA INVOICE TEMPLATE ==================== -->
@@ -1025,6 +1029,22 @@
                 <div class="space-y-1 pt-2 border-t border-slate-100">
                     <label class="text-[10px] font-black text-slate-700 uppercase tracking-widest">Bank UPI VPA (for Auto Payment QR)</label>
                     <input type="text" id="modal_upi_vpa" class="w-full border-2 border-slate-300 rounded p-2 text-sm font-mono font-bold focus:border-emerald-500 outline-none" value="8898517528@kotak" placeholder="8898517528@kotak">
+                </div>
+
+                <div class="space-y-2 mt-2 pt-3 border-t-2 border-slate-100">
+                    <div class="text-[10px] font-black text-blue-700 uppercase tracking-widest flex items-center gap-1.5">
+                        <i class="fa-solid fa-envelope-open-text"></i> Zoho Mail Direct Connect (Shared ERP Bridge)
+                    </div>
+                    <input type="url" id="modal_zoho_bridge_url" class="w-full border-2 border-slate-300 rounded p-2 text-xs font-mono font-bold focus:border-blue-500 outline-none" placeholder="https://mg-zoho-mail-bridge.mukund-gawale-0.workers.dev">
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="email" id="modal_zoho_from" class="w-full border-2 border-slate-300 rounded p-2 text-xs font-bold focus:border-blue-500 outline-none" placeholder="mukund.gawale@mgtransformer.com">
+                        <div class="relative w-full">
+                            <input type="password" id="modal_zoho_bridge_key" class="w-full border-2 border-slate-300 rounded p-2 pr-8 text-xs font-mono font-bold focus:border-blue-500 outline-none" placeholder="Bridge Secret">
+                            <button type="button" onclick="toggleKeyVis('modal_zoho_bridge_key', 'eye_zoho_key')" class="absolute right-2.5 top-1/2 transform -translate-y-1/2 text-slate-400 hover:text-blue-600 transition">
+                                <i id="eye_zoho_key" class="fa-solid fa-eye text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="flex items-start gap-2 pt-1">
@@ -1565,9 +1585,13 @@
             document.getElementById('modal_firebase_key').value = safeGetLS('mg_quote_fb_key') || '';
             document.getElementById('modal_sync_pin').value = safeGetLS('mg_quote_sync_pin') || '';
             document.getElementById('modal_upi_vpa').value = getActiveUpiVpa();
+            const zCfg = window.MGZohoMailBridge ? window.MGZohoMailBridge.getConfig() : { bridgeUrl: safeGetLS('mg_zoho_bridge_url') || 'https://mg-zoho-mail-bridge.mukund-gawale-0.workers.dev', fromAddress: safeGetLS('mg_zoho_from') || 'mukund.gawale@mgtransformer.com', bridgeKey: safeGetLS('mg_zoho_bridge_key') || '' };
+            document.getElementById('modal_zoho_bridge_url').value = zCfg.bridgeUrl;
+            document.getElementById('modal_zoho_from').value = zCfg.fromAddress;
+            document.getElementById('modal_zoho_bridge_key').value = zCfg.bridgeKey;
             document.getElementById('save_keys_local').checked = safeGetLS('mg_quote_save_keys') !== 'false';
-            ['modal_gemini_key', 'modal_firebase_key', 'modal_sync_pin'].forEach(id => document.getElementById(id).type = 'password');
-            ['eye_gemini', 'eye_firebase', 'eye_pin'].forEach(id => document.getElementById(id).className = 'fa-solid fa-eye');
+            ['modal_gemini_key', 'modal_firebase_key', 'modal_sync_pin', 'modal_zoho_bridge_key'].forEach(id => document.getElementById(id).type = 'password');
+            ['eye_gemini', 'eye_firebase', 'eye_pin', 'eye_zoho_key'].forEach(id => document.getElementById(id).className = 'fa-solid fa-eye');
             const modal = document.getElementById('settings-modal');
             modal.classList.remove('hidden');
             setTimeout(() => { modal.classList.remove('opacity-0'); document.getElementById('settings-content-div').classList.remove('scale-95'); }, 10);
@@ -1585,9 +1609,14 @@
                 safeSetLS('mg_quote_gemini_key', document.getElementById('modal_gemini_key').value.trim());
                 safeSetLS('mg_quote_fb_key', document.getElementById('modal_firebase_key').value.trim());
                 safeSetLS('mg_quote_sync_pin', document.getElementById('modal_sync_pin').value.trim());
+                const zUrl = document.getElementById('modal_zoho_bridge_url').value.trim().replace(/\/+$/, '') || 'https://mg-zoho-mail-bridge.mukund-gawale-0.workers.dev';
+                const zFrom = document.getElementById('modal_zoho_from').value.trim() || 'mukund.gawale@mgtransformer.com';
+                const zKey = document.getElementById('modal_zoho_bridge_key').value.trim();
+                if (window.MGZohoMailBridge) window.MGZohoMailBridge.saveConfig({ bridgeUrl: zUrl, fromAddress: zFrom, bridgeKey: zKey });
+                else { safeSetLS('mg_zoho_bridge_url', zUrl); safeSetLS('mg_zoho_from', zFrom); safeSetLS('mg_zoho_bridge_key', zKey); }
                 safeSetLS('mg_quote_save_keys', 'true');
             } else {
-                try { localStorage.removeItem('mg_quote_gemini_key'); localStorage.removeItem('mg_quote_fb_key'); localStorage.removeItem('mg_quote_sync_pin'); } catch(_) {}
+                try { localStorage.removeItem('mg_quote_gemini_key'); localStorage.removeItem('mg_quote_fb_key'); localStorage.removeItem('mg_quote_sync_pin'); localStorage.removeItem('mg_zoho_bridge_url'); localStorage.removeItem('mg_zoho_from'); localStorage.removeItem('mg_zoho_bridge_key'); } catch(_) {}
                 safeSetLS('mg_quote_save_keys', 'false');
             }
             closeSettings(); window.location.reload();
@@ -3399,6 +3428,78 @@ window.addEventListener('load',()=>{
     }catch(e){ if(e.name!=='AbortError'){ alert('PDF failed: '+e.message); btn.textContent=label; file=null; } }
     finally{ btn.disabled=false; }
   };
+});
+</script>
+<!-- === MG ZOHO MAIL DIRECT-SEND MODULE (STANDARD v1) === -->
+<script defer src="./mg_zoho_mail_bridge.js"></script>
+<script>
+window.addEventListener('load', () => {
+  if (!window.MGZohoMailBridge) return;
+  const LOCKED = ['approved', 'sent', 'part paid', 'paid'];
+  const canSendPI = () => {
+    if (window.mgRole === 'owner') return true;
+    const id = document.getElementById('internal_pi_id')?.value || '';
+    const p = (window.piData || []).find(x => String(x.id) === String(id));
+    if (p && LOCKED.includes(String(p.status || '').trim().toLowerCase())) return true;
+    const msg = 'This Proforma Invoice is not approved yet. It can be emailed only after Owner approval.';
+    if (typeof window.showAlert === 'function') window.showAlert('Approval Required', msg, 'error');
+    else alert(msg);
+    return false;
+  };
+  window.MGZohoMailBridge.register({
+    docLabel: 'Proforma Invoice',
+    canSend: canSendPI,
+    getDraft: () => {
+      const st = (typeof serializeState === 'function') ? serializeState() : {};
+      const piNo = document.getElementById('full-doc-num')?.innerText || 'PI';
+      const lines = (typeof htmlToCleanLines === 'function') ? htmlToCleanLines(st.bill_to_address || document.getElementById('bill-to-address')?.innerHTML || '') : [];
+      const clientName = lines[0] || 'Valued Client';
+      const grandAmt = document.getElementById('grand-total')?.innerText || '₹ 0.00';
+      const advAmt = document.getElementById('advance-payable-display')?.innerText || '';
+      const dateDisp = (typeof formatDisplayDateIN === 'function' && st.doc_date) ? formatDisplayDateIN(st.doc_date) : (st.doc_date || '');
+      const contactName = (st.bill_contact_name || document.getElementById('bill-contact-name')?.innerText || '').trim();
+      const greeting = contactName ? `Dear ${contactName},` : 'Dear Sir / Madam,';
+      const subject = `PROFORMA INVOICE ${piNo} — ${clientName} | MG TRANSFORMER SERVICES & SUPPLIES`.toUpperCase();
+      const bodyLines = [
+        greeting,
+        '',
+        `Please find attached our Proforma Invoice (${piNo}${dateDisp ? ', dated ' + dateDisp : ''}) for ${clientName}.`,
+        '',
+        `Proforma Invoice Summary:`,
+        `- Proforma Invoice No.: ${piNo}`,
+        `- Total Invoice Value (Incl. GST): ${grandAmt}`,
+        advAmt ? `- Advance Payable: ${advAmt}` : null,
+        '',
+        'Kindly arrange the payment as per the bank/UPI details mentioned in the attached Proforma Invoice and share the payment advice for immediate dispatch/execution.'
+      ].filter(x => x !== null);
+      return {
+        to: (document.getElementById('bill-contact-email')?.innerText || '').trim(),
+        partyName: clientName,
+        subject,
+        body: bodyLines.join('\n'),
+        baseFileName: (typeof window.mgPIName === 'function') ? window.mgPIName() : 'MG_Proforma_Invoice'
+      };
+    },
+    getLocalContacts: () => (window.custMasterData || []).map(c => ({
+      name: c.contact_name ? `${c.contact_name} (${c.name || ''})` : (c.name || ''),
+      email: c.email || '',
+      source: 'Client'
+    })),
+    getPngBlob: () => window.mgPIPng(),
+    onPrintPdf: () => { if (typeof window.saveNamedVectorPDF === 'function') window.saveNamedVectorPDF(); else window.print(); },
+    onSent: async () => {
+      try {
+        const id = document.getElementById('internal_pi_id')?.value?.trim() || '';
+        if (!id) return;
+        const existing = (window.piData || []).find(p => String(p.id) === String(id));
+        const cur = String(existing?.status || 'Draft').trim().toLowerCase();
+        if (['part paid', 'paid', 'sent'].includes(cur)) return;
+        if (typeof window.changePIStatus === 'function') await window.changePIStatus(id, 'Sent');
+      } catch (e) { console.warn('PI auto-mark Sent skipped:', e); }
+    }
+  });
+  window.openEmailModal = () => window.MGZohoMailBridge.open();
+  window.launchEmailShare = () => { if (typeof window.closeWhatsAppModal === 'function') window.closeWhatsAppModal(); window.MGZohoMailBridge.open(); };
 });
 </script>
 </body>
