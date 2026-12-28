@@ -147,9 +147,27 @@
     });
   }
 
+  let _jsPdfLoadPromise = null;
+  async function ensureJsPDF() {
+    let JsPDF = (global.jspdf && global.jspdf.jsPDF) || global.jsPDF;
+    if (JsPDF) return JsPDF;
+    if (!_jsPdfLoadPromise) {
+      _jsPdfLoadPromise = new Promise((resolve, reject) => {
+        const sc = document.createElement('script');
+        sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+        sc.async = true;
+        sc.onload = () => resolve((global.jspdf && global.jspdf.jsPDF) || global.jsPDF);
+        sc.onerror = () => reject(new Error('Could not load jsPDF library.'));
+        document.head.appendChild(sc);
+      });
+    }
+    JsPDF = await _jsPdfLoadPromise;
+    if (!JsPDF) throw new Error('PDF engine (jsPDF) failed to initialize.');
+    return JsPDF;
+  }
+
   async function pngBlobToPdfBlob(pngBlob) {
-    const JsPDF = (global.jspdf && global.jspdf.jsPDF) || global.jsPDF;
-    if (!JsPDF) throw new Error('PDF engine (jsPDF) is still loading. Try again in a moment.');
+    const JsPDF = await ensureJsPDF();
     const dataUrl = await new Promise((resolve, reject) => {
       const rd = new FileReader();
       rd.onload = () => resolve(String(rd.result || ''));
