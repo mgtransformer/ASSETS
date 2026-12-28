@@ -274,9 +274,14 @@
       const cc = cloneCanvases[idx];
       if (!cc) return;
       try {
+        const cs = global.getComputedStyle(oc);
+        const hasSiblingImg = cc.parentElement && cc.parentElement.querySelector('img');
+        if (cs.display === 'none' || oc.style.display === 'none' || hasSiblingImg) {
+          cc.remove();
+          return;
+        }
         const im = document.createElement('img');
         im.src = oc.toDataURL('image/png');
-        const cs = global.getComputedStyle(oc);
         im.style.width = (oc.style.width || cs.width || '78px');
         im.style.height = (oc.style.height || cs.height || '78px');
         im.style.display = 'block';
@@ -297,8 +302,8 @@
     const PAGE_W_PX = 794;
     const pageW = 210;
     const pageH = 297;
-    const marginX = 6;
-    const marginY = 6.5;
+    const marginX = 3;
+    const marginY = 3.2;
     const usableW = pageW - marginX * 2;
     const usableH = pageH - marginY * 2;
     const maxPagePx = Math.floor(PAGE_W_PX * (usableH / usableW));
