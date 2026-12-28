@@ -3070,12 +3070,17 @@ CURRENT PI STATE JSON:\n${JSON.stringify(state)}` }];
                 const sp = document.createElement('span');
                 let v = oi.tagName === 'SELECT' ? (oi.options[oi.selectedIndex]?.text || oi.value) : (oi.value || '');
                 if (oi.type === 'date' && v) v = formatDisplayDateIN(v);
-                sp.textContent = v; sp.className = ci.className.replace(/editable-input/g, '');
-                sp.style.cssText = oi.tagName === 'TEXTAREA' ? 'display:block;white-space:pre-wrap;word-break:break-word;border:none;background:transparent;width:100%;' : 'display:inline-block;border:none;background:transparent;';
+                sp.textContent = v; sp.className = ci.className.replace(/editable-input|overflow-hidden/g, '');
+                sp.style.cssText = oi.tagName === 'TEXTAREA' ? 'display:block;white-space:pre-wrap;word-break:break-word;border:none;background:transparent;width:100%;height:auto;min-height:0;overflow:visible;line-height:1.4;padding:1px 0;color:#1c1c1e;' : 'display:inline-block;border:none;background:transparent;height:auto;overflow:visible;line-height:1.35;color:#1c1c1e;';
                 ci.replaceWith(sp);
             });
             clone.querySelectorAll('.no-print, .no-print-discount, .no-print-advance').forEach(n => n.remove());
             clone.querySelectorAll('[contenteditable="true"]').forEach(el => { el.removeAttribute('contenteditable'); el.style.borderColor = 'transparent'; });
+            clone.querySelectorAll('*').forEach(el => {
+                if (el.classList && el.classList.contains('overflow-hidden')) el.classList.remove('overflow-hidden');
+                if (el.style && el.style.overflow === 'hidden') el.style.overflow = 'visible';
+            });
+            clone.querySelectorAll('h1, h2, h3').forEach(h => { h.style.overflow = 'visible'; h.style.lineHeight = '1.28'; h.style.paddingTop = '2px'; h.style.paddingBottom = '2px'; });
 
             // Convert both Verification QR and UPI Payment QR canvases to <img>
             [['#qrcode', '78px'], ['#upi-qrcode', '76px']].forEach(([sel, sz]) => {
@@ -3086,13 +3091,14 @@ CURRENT PI STATE JSON:\n${JSON.stringify(state)}` }];
             const BASE_W = 820;
             clone.style.cssText = `width:${BASE_W}px;max-width:none;min-height:0;height:auto;margin:0;padding:22px 24px 20px 24px;box-shadow:none;border:none;background:#ffffff;box-sizing:border-box;display:block;position:relative;overflow:visible;`;
             const host = document.createElement('div');
-            host.style.cssText = 'position:fixed;left:0;top:0;width:1200px;height:1px;overflow:hidden;opacity:0.001;pointer-events:none;z-index:-9999;background:#ffffff;';
+            host.style.cssText = `position:fixed;left:-12000px;top:0;width:${BASE_W + 40}px;height:auto;overflow:visible;opacity:1;pointer-events:none;z-index:-1;background:#ffffff;`;
             host.appendChild(clone); document.body.appendChild(host);
             try {
+                if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch(_) {} }
                 await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
                 const actualW = Math.ceil(Math.max(clone.scrollWidth, clone.offsetWidth, BASE_W));
-                const totalH = Math.ceil(Math.max(clone.scrollHeight, clone.offsetHeight)) + 4;
-                const safeScale = Math.min(2.8, Math.max(1.5, Math.floor(14000 / Math.max(totalH, 1) * 10) / 10));
+                const totalH = Math.ceil(Math.max(clone.scrollHeight, clone.offsetHeight)) + 6;
+                const safeScale = Math.min(3.2, Math.max(2.0, Math.floor(14000 / Math.max(totalH, 1) * 10) / 10));
                 const canvas = await html2pdf().set({
                     margin: 0, jsPDF: { unit: 'px', format: [actualW, totalH], hotfixes: ['px_scaling'] },
                     html2canvas: { scale: safeScale, useCORS: true, allowTaint: false, logging: false, backgroundColor: '#ffffff', x: 0, y: 0, width: actualW, height: totalH, windowWidth: actualW, windowHeight: totalH, scrollX: 0, scrollY: 0 }

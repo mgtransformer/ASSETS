@@ -3352,6 +3352,10 @@ PLOT NO. 42/43, KAMOTHE, NAVI MUMBAI - 410209</div>
       const src = document.getElementById('po-a4-sheet');
       const clone = src.cloneNode(true);
       clone.querySelectorAll('.no-print').forEach(el => el.remove());
+      clone.querySelectorAll('*').forEach(el => {
+        if (el.classList && el.classList.contains('overflow-hidden')) el.classList.remove('overflow-hidden');
+        if (el.style && el.style.overflow === 'hidden') el.style.overflow = 'visible';
+      });
       clone.style.position = 'fixed';
       clone.style.left = '-9999px';
       clone.style.top = '0';
@@ -3359,8 +3363,10 @@ PLOT NO. 42/43, KAMOTHE, NAVI MUMBAI - 410209</div>
       clone.style.width = '210mm';
       clone.style.background = '#ffffff';
       clone.style.boxShadow = 'none';
+      clone.style.overflow = 'visible';
       document.body.appendChild(clone);
       try {
+        if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch(_) {} }
         return await html2canvas(clone, {
           scale: 3.5,
           useCORS: true,

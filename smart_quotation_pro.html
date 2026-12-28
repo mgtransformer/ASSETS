@@ -4126,14 +4126,25 @@ ${JSON.stringify(pendingAIState)}`;
                 let v = oi.tagName === 'SELECT' ? (oi.options[oi.selectedIndex]?.text || oi.value) : (oi.value || '');
                 if (oi.type === 'date' && v) v = formatDisplayDateIN(v);
                 sp.textContent = v;
-                sp.className = ci.className.replace(/editable-input/g, '');
+                sp.className = ci.className.replace(/editable-input|overflow-hidden/g, '');
                 sp.style.cssText = oi.tagName === 'TEXTAREA'
-                    ? 'display:block;white-space:pre-wrap;word-break:break-word;border:none;background:transparent;width:100%;color:#1c1c1e;'
-                    : 'display:inline-block;border:none;background:transparent;color:#1c1c1e;';
+                    ? 'display:block;white-space:pre-wrap;word-break:break-word;border:none;background:transparent;width:100%;height:auto;min-height:0;overflow:visible;line-height:1.4;padding:1px 0;color:#1c1c1e;'
+                    : 'display:inline-block;border:none;background:transparent;height:auto;overflow:visible;line-height:1.35;color:#1c1c1e;';
                 ci.replaceWith(sp);
             });
             clone.querySelectorAll('.no-print, .no-print-discount, .hidden').forEach(n => n.remove());
             clone.querySelectorAll('[contenteditable="true"]').forEach(el => { el.removeAttribute('contenteditable'); el.style.borderColor = 'transparent'; });
+            // Prevent html2canvas from vertically clipping headings, quote numbers, and wrapped text
+            clone.querySelectorAll('*').forEach(el => {
+                if (el.classList && el.classList.contains('overflow-hidden')) el.classList.remove('overflow-hidden');
+                if (el.style && el.style.overflow === 'hidden') el.style.overflow = 'visible';
+            });
+            clone.querySelectorAll('h1, h2, h3').forEach(h => {
+                h.style.overflow = 'visible';
+                h.style.lineHeight = '1.28';
+                h.style.paddingTop = '2px';
+                h.style.paddingBottom = '2px';
+            });
 
             const origQr = orig.querySelector('#qrcode canvas');
             const cloneQr = clone.querySelector('#qrcode');

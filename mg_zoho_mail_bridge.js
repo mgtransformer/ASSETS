@@ -182,14 +182,123 @@
     });
     const w = img.naturalWidth || img.width || 1240;
     const h = img.naturalHeight || img.height || 1754;
-    const pdf = new JsPDF({ orientation: h >= w ? 'portrait' : 'landscape', unit: 'mm', format: 'a4', compress: true });
-    const pageW = pdf.internal.pageSize.getWidth();
-    const pageH = pdf.internal.pageSize.getHeight();
-    const ratio = Math.min(pageW / w, pageH / h);
-    const drawW = w * ratio;
-    const drawH = h * ratio;
-    const offsetX = (pageW - drawW) / 2;
-    pdf.addImage(dataUrl, 'PNG', offsetX, 0, drawW, drawH, undefined, 'FAST');
+
+    const srcCanvas = document.createElement('canvas');
+    srcCanvas.width = w;
+    srcCanvas.height = h;
+    const srcCtx = srcCanvas.getContext('2d', { willReadFrequently: true });
+    srcCtx.fillStyle = '#ffffff';
+    srcCtx.fillRect(0, 0, w, h);
+    srcCtx.drawImage(img, 0, 0, w, h);
+
+    const pdf = new JsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
+    const pageW = pdf.internal.pageSize.getWidth();   // 210 mm
+    const pageH = pdf.internal.pageSize.getHeight();  // 297 mm
+    const marginX = 7.5;
+    const marginY = 8.5;
+    const usableW = pageW - marginX * 2;              // 195 mm
+    const usableH = pageH - marginY * 2;              // 280 mm
+    const pxPerMm = w / usableW;
+    const maxSlicePx = Math.floor(usableH * pxPerMm);
+
+    // Helper: check if a horizontal pixel row is nearly pure white
+    const isWhiteRow = (rowData, rowOffset, widthPx) => {
+      const xStart = Math.floor(widthPx * 0.015);
+      const xEnd = Math.ceil(widthPx * 0.985);
+      const step = Math.max(1, Math.floor(widthPx / 450));
+      let total = 0;
+      let nonWhite = 0;
+      for (let x = xStart; x < xEnd; x += step) {
+        const idx = rowOffset + x * 4;
+        const r = rowData[idx];
+        const g = rowData[idx + 1];
+        const b = rowData[idx + 2];
+        total++;
+        if (r < 245 || g < 245 || b < 245) nonWhite++;
+      }
+      return total > 0 && (nonWhite / total) <= 0.004;
+    };
+
+    // Fits comfortably on a single A4 page (<= 3% tolerance)
+    if (h <= Math.ceil(maxSlicePx * 1.03)) {
+      const ratio = Math.min(usableW / w, usableH / h);
+      const drawW = w * ratio;
+      const drawH = h * ratio;
+      const offsetX = (pageW - drawW) / 2;
+      const sliceUrl = srcCanvas.toDataURL('image/jpeg', 0.95);
+      pdf.addImage(sliceUrl, 'JPEG', offsetX, marginY, drawW, drawH, undefined, 'FAST');
+      return pdf.output('blob');
+    }
+
+    // Multi-page A4 pagination with whitespace-aware section breaks
+    const bandTargetPx = Math.max(8, Math.round(pxPerMm * 2.2)); // ~2.2mm gap between boxes
+    let curY = 0;
+    let pageIdx = 0;
+
+    while (curY < h - 10 && pageIdx < 20) {
+      let nextY;
+      if (h - curY <= maxSlicePx) {
+        nextY = h;
+      } else {
+        const targetY = Math.min(h, curY + maxSlicePx);
+        const searchTop = curY + Math.floor(maxSlicePx * 0.58);
+        const searchH = targetY - searchTop + 1;
+        let chosenY = targetY;
+
+        if (searchH > 10) {
+          const imgData = srcCtx.getImageData(0, searchTop, w, searchH).data;
+          let runLen = 0;
+          let fallbackCut = -1;
+          for (let y = targetY; y >= searchTop; y--) {
+            const relRow = y - searchTop;
+            if (isWhiteRow(imgData, relRow * w * 4, w)) {
+              runLen++;
+              if (fallbackCut === -1 && runLen >= 3) {
+                fallbackCut = y + Math.floor(runLen / 2);
+              }
+              if (runLen >= bandTargetPx) {
+                chosenY = y + Math.floor(runLen / 2);
+                break;
+              }
+            } else {
+              runLen = 0;
+            }
+          }
+          if (chosenY === targetY && fallbackCut > searchTop) {
+            chosenY = fallbackCut;
+          }
+        }
+        nextY = Math.max(curY + Math.floor(maxSlicePx * 0.35), chosenY);
+      }
+
+      const sliceH = Math.max(1, nextY - curY);
+      const sliceCanvas = document.createElement('canvas');
+      sliceCanvas.width = w;
+      sliceCanvas.height = sliceH;
+      const sliceCtx = sliceCanvas.getContext('2d');
+      sliceCtx.fillStyle = '#ffffff';
+      sliceCtx.fillRect(0, 0, w, sliceH);
+      sliceCtx.drawImage(srcCanvas, 0, curY, w, sliceH, 0, 0, w, sliceH);
+
+      if (pageIdx > 0) pdf.addPage();
+      const drawH = sliceH / pxPerMm;
+      const sliceUrl = sliceCanvas.toDataURL('image/jpeg', 0.95);
+      pdf.addImage(sliceUrl, 'JPEG', marginX, marginY, usableW, drawH, undefined, 'FAST');
+
+      // Advance curY and trim leading blank whitespace at the top of the next page
+      curY = nextY;
+      if (curY < h) {
+        const trimScanH = Math.min(Math.round(pxPerMm * 12), h - curY);
+        if (trimScanH > 0) {
+          const trimData = srcCtx.getImageData(0, curY, w, trimScanH).data;
+          let skip = 0;
+          while (skip < trimScanH && isWhiteRow(trimData, skip * w * 4, w)) skip++;
+          if (skip > 2) curY += (skip - 2);
+        }
+      }
+      pageIdx++;
+    }
+
     return pdf.output('blob');
   }
 
