@@ -4395,13 +4395,7 @@ ${JSON.stringify(pendingAIState)}`;
                 `- Total Amount (Incl. GST): ${grandAmt}`,
                 validDisp ? `- Valid Upto: ${validDisp}` : null,
                 ``,
-                `Kindly review and let us know if any technical or commercial clarification is required. We look forward to receiving your valued Purchase Order.`,
-                ``,
-                `Best regards,`,
-                `Mukund M. Gawale`,
-                `MG Transformer Services & Supplies`,
-                `Mob: +91-8898517528 | +91-8591327528`,
-                `Email: mukund.gawale@mgtransformer.com`
+                `Kindly review and let us know if any technical or commercial clarification is required. We look forward to receiving your valued Purchase Order.`
             ];
             return { subject, body: bodyLines.filter(l => l !== null).join('\n') };
         }

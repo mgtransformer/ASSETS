@@ -3159,7 +3159,7 @@ PLOT NO. 42/43, KAMOTHE, NAVI MUMBAI - 410209</div>
       const emailToEl = document.getElementById('share-email-to');
       if (emailToEl) emailToEl.value = currentPO.vendorContactEmail || '';
       document.getElementById('share-email-subject').value = `PURCHASE ORDER ${currentPO.poNo} - MG TRANSFORMER`;
-      document.getElementById('share-email-body').value = `${contactGreeting}\n\nPlease find attached our Purchase Order ${currentPO.poNo} dated ${currentPO.docDate} for INR ${formatINR(currentPO.grandTotal || 0)}. Kindly acknowledge receipt and share the expected dispatch schedule.\n\nRegards,\nMG Transformer Services & Supplies`;
+      document.getElementById('share-email-body').value = `${contactGreeting}\n\nPlease find attached our Purchase Order ${currentPO.poNo} dated ${currentPO.docDate} for INR ${formatINR(currentPO.grandTotal || 0)}. Kindly acknowledge receipt and share the expected dispatch schedule.`;
       document.getElementById('share-modal').classList.remove('hidden');
       if (focusSection === 'email' && emailToEl) setTimeout(() => emailToEl.focus(), 80);
     }

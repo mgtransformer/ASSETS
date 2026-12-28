@@ -304,6 +304,10 @@
               </button>
             </div>
             <textarea id="mgz-body" rows="6" class="w-full border border-slate-300 rounded-lg p-2 text-[11.5px] font-medium text-slate-800 focus:border-blue-600 outline-none leading-snug"></textarea>
+            <div class="mt-1 flex items-center gap-1.5 text-[10px] font-semibold text-emerald-700">
+              <i class="fa-solid fa-signature text-orange-600"></i>
+              <span>Your official MG Transformer Zoho HTML signature (with logo &amp; Digital Card QR) is auto-attached on send.</span>
+            </div>
           </div>
 
           <!-- Attachment Mode + Direct Zoho Send Box -->
@@ -630,6 +634,7 @@
           ccAddress: cc,
           subject,
           content,
+          appendSignature: true,
           attachment
         })
       });
