@@ -279,6 +279,37 @@
     .doc-textarea {
       resize: none;
       overflow: hidden;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+    .suggest-dropdown {
+      position: absolute;
+      z-index: 60;
+      left: 0;
+      right: 0;
+      top: 100%;
+      margin-top: 2px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+      max-height: 170px;
+      overflow-y: auto;
+      display: none;
+    }
+    .suggest-item {
+      padding: 6px 9px;
+      font-size: 10.5px;
+      cursor: pointer;
+      border-bottom: 1px solid #f1f5f9;
+      text-align: left;
+      line-height: 1.3;
+    }
+    .suggest-item:last-child { border-bottom: none; }
+    .suggest-item:hover {
+      background-color: #fff7ed;
+      color: #c2410c;
     }
 
     /* Mobile Mode Overrides */
@@ -848,9 +879,9 @@
             </tr>
           </table>
 
-          <!-- Vendor & Ship-To Grid -->
+          <!-- Vendor & Ship-To Grid (Twin Contact / GSTIN / Email + Live Auto-Suggest) -->
           <div class="grid grid-cols-2 gap-2.5 mb-2.5">
-            <table class="erp-table" style="table-layout:fixed;">
+            <table class="erp-table h-full" style="table-layout:fixed;">
               <tr>
                 <th style="text-align:left;" class="orange-stripe-th flex items-center justify-between">
                   <span>VENDOR DETAILS (TO)</span>
@@ -858,40 +889,69 @@
                 </th>
               </tr>
               <tr>
-                <td class="p-2.5" style="min-height:112px;">
-                  <input type="text" id="po-vendor-name" class="doc-input font-extrabold text-[11px] uppercase mb-1" placeholder="VENDOR LEGAL NAME" oninput="onVendorFieldChange()">
-                  <div id="po-vendor-addr" contenteditable="true" class="doc-editable text-[10.5px] leading-snug min-h-[34px] whitespace-pre-wrap font-semibold" data-placeholder="Street, Area, City, State - PIN" oninput="onVendorFieldChange()"></div>
+                <td class="p-2.5 relative" style="min-height:120px;">
+                  <div class="relative">
+                    <textarea id="po-vendor-name" rows="1" class="doc-input doc-textarea font-extrabold text-[11px] uppercase mb-1 leading-snug" placeholder="VENDOR LEGAL NAME (type to auto-suggest)" oninput="autoExpand(this); onVendorFieldChange(); showVendorSuggest(this.value);" onfocus="showVendorSuggest(this.value)" onblur="setTimeout(()=>hideSuggest('vendor-suggest-dropdown'),180)"></textarea>
+                    <div id="vendor-suggest-dropdown" class="suggest-dropdown no-print"></div>
+                  </div>
+                  <div id="po-vendor-addr" contenteditable="true" class="doc-editable text-[10.5px] leading-snug min-h-[34px] whitespace-pre-wrap break-words font-semibold" data-placeholder="Street, Area, City, State - PIN" oninput="onVendorFieldChange()"></div>
                   <div class="mt-2 space-y-1 text-[10.5px]">
-                    <div class="flex items-center gap-1.5">
-                      <span class="navy-label whitespace-nowrap">GSTIN:</span>
+                    <div class="flex items-start gap-1.5">
+                      <span class="navy-label whitespace-nowrap pt-0.5">GSTIN:</span>
                       <input type="text" id="po-vendor-gstin" class="flex-1 min-w-0 border-b border-slate-400 font-bold text-[10.5px] pb-0.5 bg-transparent outline-none uppercase" placeholder="27XXXXXXXXXXXXX" oninput="onVendorFieldChange()">
                     </div>
-                    <div class="flex items-center gap-1.5">
-                      <span class="navy-label whitespace-nowrap">CONTACT PERSON:</span>
-                      <input type="text" id="po-vendor-contact-name" class="flex-1 min-w-0 border-b border-slate-300 font-semibold text-[10.5px] pb-0.5 bg-transparent outline-none normal-case" placeholder="Contact person name..." oninput="onVendorFieldChange()">
-                      <button type="button" onclick="pickPhoneContact()" class="no-print text-blue-600 hover:text-blue-800 bg-blue-50 border border-blue-200 rounded px-1.5 py-0.5 text-[9px] font-bold shrink-0" title="Pick from Phone Contacts (Android Chrome)"><i class="fa-solid fa-address-book"></i></button>
+                    <div class="flex items-start gap-1.5">
+                      <span class="navy-label whitespace-nowrap pt-0.5">CONTACT PERSON:</span>
+                      <div id="po-vendor-contact-name" contenteditable="true" class="doc-editable flex-1 min-w-0 border-b border-slate-300 font-semibold text-[10.5px] pb-0.5 normal-case leading-snug break-words" data-placeholder="Contact person name..." oninput="onVendorFieldChange()"></div>
+                      <button type="button" onclick="pickPhoneContact('vendor')" class="no-print text-blue-600 hover:text-blue-800 bg-blue-50 border border-blue-200 rounded px-1.5 py-0.5 text-[9px] font-bold shrink-0" title="Pick from Phone Contacts (Android Chrome)"><i class="fa-solid fa-address-book"></i></button>
                     </div>
-                    <div class="flex items-center gap-1.5">
-                      <span class="navy-label whitespace-nowrap">CONTACT NO.:</span>
-                      <input type="text" id="po-vendor-contact-phone" class="flex-1 min-w-0 border-b border-slate-300 font-semibold text-[10.5px] pb-0.5 bg-transparent outline-none normal-case" placeholder="Mobile / Phone number(s)..." oninput="onVendorFieldChange()" onblur="normalizeContactPhoneInput(this, false)">
+                    <div class="flex items-start gap-1.5">
+                      <span class="navy-label whitespace-nowrap pt-0.5">CONTACT NO.:</span>
+                      <div id="po-vendor-contact-phone" contenteditable="true" class="doc-editable flex-1 min-w-0 border-b border-slate-300 font-semibold text-[10.5px] pb-0.5 normal-case leading-snug break-words" data-placeholder="Mobile / Phone number(s)..." oninput="onVendorFieldChange()" onblur="normalizeContactPhoneInput(this, false)"></div>
                     </div>
-                    <div class="flex items-center gap-1.5">
-                      <span class="navy-label whitespace-nowrap">EMAIL:</span>
-                      <input type="text" id="po-vendor-contact-email" class="flex-1 min-w-0 border-b border-slate-300 font-semibold text-[10.5px] pb-0.5 bg-transparent outline-none normal-case" placeholder="Vendor email address..." oninput="onVendorFieldChange()">
+                    <div class="flex items-start gap-1.5">
+                      <span class="navy-label whitespace-nowrap pt-0.5">EMAIL:</span>
+                      <div id="po-vendor-contact-email" contenteditable="true" class="doc-editable flex-1 min-w-0 border-b border-slate-300 font-semibold text-[10.5px] pb-0.5 normal-case leading-snug break-words" data-placeholder="Vendor email address..." oninput="onVendorFieldChange()"></div>
                     </div>
                   </div>
                 </td>
               </tr>
             </table>
-            <table class="erp-table" style="table-layout:fixed;">
-              <tr><th style="text-align:left;" class="orange-stripe-th">SHIPPING / DELIVERY ADDRESS</th></tr>
+            <table class="erp-table h-full" style="table-layout:fixed;">
               <tr>
-                <td class="p-2">
-                  <div id="po-ship-to" contenteditable="true" class="doc-editable text-[10px] leading-snug font-semibold whitespace-pre-wrap" oninput="onDocMetaChange()">MG TRANSFORMER SERVICES &amp; SUPPLIES
-6 &amp; 7, SURYADARSHAN RESIDENCY, SEC-20
-PLOT NO. 42/43, KAMOTHE, NAVI MUMBAI - 410209
-GSTIN: 27BJLPG4904L1ZY
-Contact: +91-8898517528</div>
+                <th style="text-align:left;" class="orange-stripe-th flex items-center justify-between gap-1">
+                  <span>SHIPPING / DELIVERY ADDRESS</span>
+                  <button type="button" onclick="resetShipToMGOffice()" class="no-print text-[9px] font-bold bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 px-1.5 py-0.5 rounded normal-case shrink-0" title="Reset delivery address to MG Transformer Kamothe Office">MG Office</button>
+                </th>
+              </tr>
+              <tr>
+                <td class="p-2.5 relative" style="min-height:120px;">
+                  <div class="font-extrabold text-[11px] uppercase text-[#132F5C] leading-snug">MG TRANSFORMER SERVICES &amp; SUPPLIES</div>
+                  <div class="relative mt-0.5">
+                    <textarea id="po-ship-site-name" rows="1" class="doc-input doc-textarea font-bold text-[10.5px] uppercase leading-snug text-orange-700" placeholder="Site / Customer Name (type to pick from Customers, or leave blank for MG Office)" oninput="autoExpand(this); onShipFieldChange(); showShipCustomerSuggest(this.value);" onfocus="showShipCustomerSuggest(this.value)" onblur="setTimeout(()=>hideSuggest('ship-cust-suggest-dropdown'),180)"></textarea>
+                    <div id="ship-cust-suggest-dropdown" class="suggest-dropdown no-print"></div>
+                  </div>
+                  <div id="po-ship-to" contenteditable="true" class="doc-editable text-[10.5px] leading-snug min-h-[34px] whitespace-pre-wrap break-words font-semibold mt-0.5" data-placeholder="Delivery / Site Address..." oninput="onShipFieldChange()">6 &amp; 7, SURYADARSHAN RESIDENCY, SEC-20
+PLOT NO. 42/43, KAMOTHE, NAVI MUMBAI - 410209</div>
+                  <div class="mt-2 space-y-1 text-[10.5px]">
+                    <div class="flex items-start gap-1.5">
+                      <span class="navy-label whitespace-nowrap pt-0.5">GSTIN:</span>
+                      <input type="text" id="po-ship-gstin" value="27BJLPG4904L1ZY" class="flex-1 min-w-0 border-b border-slate-400 font-bold text-[10.5px] pb-0.5 bg-transparent outline-none uppercase" placeholder="27BJLPG4904L1ZY" oninput="onShipFieldChange()">
+                    </div>
+                    <div class="flex items-start gap-1.5">
+                      <span class="navy-label whitespace-nowrap pt-0.5">CONTACT PERSON:</span>
+                      <div id="po-ship-contact-name" contenteditable="true" class="doc-editable flex-1 min-w-0 border-b border-slate-300 font-semibold text-[10.5px] pb-0.5 normal-case leading-snug break-words" data-placeholder="Site contact person..." oninput="onShipFieldChange()">Mukund Gawale</div>
+                      <button type="button" onclick="pickPhoneContact('ship')" class="no-print text-blue-600 hover:text-blue-800 bg-blue-50 border border-blue-200 rounded px-1.5 py-0.5 text-[9px] font-bold shrink-0" title="Pick from Phone Contacts (Android Chrome)"><i class="fa-solid fa-address-book"></i></button>
+                    </div>
+                    <div class="flex items-start gap-1.5">
+                      <span class="navy-label whitespace-nowrap pt-0.5">CONTACT NO.:</span>
+                      <div id="po-ship-contact-phone" contenteditable="true" class="doc-editable flex-1 min-w-0 border-b border-slate-300 font-semibold text-[10.5px] pb-0.5 normal-case leading-snug break-words" data-placeholder="Site contact mobile..." oninput="onShipFieldChange()" onblur="normalizeContactPhoneInput(this, false, 'ship')">+91-8898517528</div>
+                    </div>
+                    <div class="flex items-start gap-1.5">
+                      <span class="navy-label whitespace-nowrap pt-0.5">EMAIL:</span>
+                      <div id="po-ship-contact-email" contenteditable="true" class="doc-editable flex-1 min-w-0 border-b border-slate-300 font-semibold text-[10.5px] pb-0.5 normal-case leading-snug break-words" data-placeholder="Delivery email..." oninput="onShipFieldChange()">mukund.gawale@mgtransformer.com</div>
+                    </div>
+                  </div>
                 </td>
               </tr>
             </table>
@@ -1274,6 +1334,9 @@ Contact: +91-8898517528</div>
     let allItems = [];
     let allInventory = [];
     let allLedger = [];
+    let allCustomers = [];
+    let allContacts = [];
+    let allQuotationCustomers = [];
     let currentPO = null;
     let activeDirTab = 'pos';
     let activeStatusFilter = 'all';
@@ -1613,6 +1676,46 @@ Contact: +91-8898517528</div>
           renderStockLedger();
         }
       }, () => {});
+
+      // Subscribe to shared Quotation PRO Customer & Contact directories for direct site delivery auto-suggest
+      fbModules.onSnapshot(getColRef('customer_master'), (snap) => {
+        const list = [];
+        snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+        allCustomers = list;
+        lsSet('mg_po_cached_customers', JSON.stringify(allCustomers));
+      }, () => {});
+
+      fbModules.onSnapshot(getColRef('contact_master'), (snap) => {
+        const list = [];
+        snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+        allContacts = list;
+        lsSet('mg_po_cached_contacts', JSON.stringify(allContacts));
+      }, () => {});
+
+      fbModules.onSnapshot(getColRef('quotations'), (snap) => {
+        const map = new Map();
+        snap.forEach(d => {
+          const q = d.data() || {};
+          const rawBill = String(q.billTo || q.clientName || '').trim();
+          if (!rawBill) return;
+          const lines = rawBill.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+          const name = (q.clientName || lines[0] || '').trim();
+          const addr = lines.length > 1 ? lines.slice(1).join('\n') : (q.clientAddress || q.clientCity || '');
+          const key = normalizeName(name);
+          if (key && !map.has(key)) {
+            map.set(key, {
+              name,
+              address: addr,
+              gstin: q.billGstin || q.gstin || '',
+              contactName: q.contactName || q.billContactName || '',
+              contactPhone: q.contactPhone || q.billContactPhone || '',
+              contactEmail: q.contactEmail || q.billContactEmail || ''
+            });
+          }
+        });
+        allQuotationCustomers = Array.from(map.values());
+        lsSet('mg_po_cached_q_customers', JSON.stringify(allQuotationCustomers));
+      }, () => {});
     }
 
     async function cloudSetDoc(colName, id, payload) {
@@ -1660,6 +1763,9 @@ Contact: +91-8898517528</div>
       try { allItems = JSON.parse(lsGet(STORAGE_KEYS.items, '[]')) || []; } catch (e) { allItems = []; }
       try { allInventory = JSON.parse(lsGet(STORAGE_KEYS.inventory, '[]')) || []; } catch (e) { allInventory = []; }
       try { allLedger = JSON.parse(lsGet(STORAGE_KEYS.ledger, '[]')) || []; } catch (e) { allLedger = []; }
+      try { allCustomers = JSON.parse(lsGet('mg_po_cached_customers', '[]')) || []; } catch (e) { allCustomers = []; }
+      try { allContacts = JSON.parse(lsGet('mg_po_cached_contacts', '[]')) || []; } catch (e) { allContacts = []; }
+      try { allQuotationCustomers = JSON.parse(lsGet('mg_po_cached_q_customers', '[]')) || []; } catch (e) { allQuotationCustomers = []; }
       backfillDirectories();
     }
 
@@ -1701,19 +1807,29 @@ Contact: +91-8898517528</div>
           const gst = String(po.vendorGstin || '').trim().toUpperCase();
           const key = gst.length >= 10 ? gst : normalizeName(po.vendorName);
           if (key) {
+            const parsedC = parseCombinedContact(po.vendorContact || po.vendorContactPhone || '');
+            const cName = po.vendorContactName || parsedC.name || '';
+            const cPhone = (po.vendorContactPhone && !/email:|\|/i.test(po.vendorContactPhone)) ? po.vendorContactPhone : (parsedC.phone || '');
+            const cEmail = po.vendorContactEmail || parsedC.email || '';
             const cur = vMap.get(key) || {
               id: `vnd_${key.replace(/[^A-Z0-9]/g, '').slice(0, 18)}`,
               name: po.vendorName.trim(),
               address: po.vendorAddr || '',
               gstin: gst,
               contact: po.vendorContact || '',
+              contactName: cName,
+              contactPhone: cPhone,
+              contactEmail: cEmail,
               poCount: 0,
               totalSpend: 0
             };
             cur.poCount = (cur.poCount || 0) + 1;
             cur.totalSpend = (cur.totalSpend || 0) + (Number(po.grandTotal) || 0);
-            if (!cur.address && po.vendorAddr) cur.address = po.vendorAddr;
-            if (!cur.contact && po.vendorContact) cur.contact = po.vendorContact;
+            if (po.vendorAddr) cur.address = po.vendorAddr;
+            if (cName) cur.contactName = cName;
+            if (cPhone) cur.contactPhone = cPhone;
+            if (cEmail) cur.contactEmail = cEmail;
+            if (po.vendorContact) cur.contact = po.vendorContact;
             vMap.set(key, cur);
           }
         }
@@ -1726,15 +1842,20 @@ Contact: +91-8898517528</div>
               id: `itm_${key.replace(/[^A-Z0-9]/g, '').slice(0, 18)}`,
               category: guessItemCategory(it.name),
               name: it.name.trim(),
+              desc: it.desc || '',
               hsn: it.hsn || '8504',
               uom: it.uom || 'NOS',
               lastRate: Number(it.rate) || 0,
+              lastVendor: po.vendorName || '',
               stockQty: 0,
               minStock: 2
             });
-          } else if (Number(it.rate) > 0) {
-            existing.lastRate = Number(it.rate);
+          } else {
+            if (Number(it.rate) > 0) existing.lastRate = Number(it.rate);
             if (it.hsn) existing.hsn = it.hsn;
+            if (it.uom) existing.uom = it.uom;
+            if (it.desc && !existing.desc) existing.desc = it.desc;
+            if (po.vendorName) existing.lastVendor = po.vendorName;
           }
         });
       });
@@ -2024,6 +2145,10 @@ Contact: +91-8898517528</div>
           <button type="button" onclick="createNewPO({vendorName:'${escapeHtml(v.name).replace(/'/g, "\\'")}',vendorAddr:'${escapeHtml(v.address || '').replace(/'/g, "\\'").replace(/\n/g, ' ')}',vendorGstin:'${escapeHtml(v.gstin || '')}',vendorContact:'${escapeHtml(v.contact || '')}'})" class="px-2 py-1 rounded bg-orange-600 text-white font-bold text-[10px]">+ New PO</button>
         </div>
       </div>`).join('');
+      // Auto-expand all item name & spec textareas so long names wrap cleanly across lines
+      setTimeout(() => {
+        document.querySelectorAll('#po-items-tbody textarea.doc-textarea, #po-vendor-name, #po-ship-site-name').forEach(autoExpand);
+      }, 20);
     }
 
     function renderItemDirectory() {
@@ -2159,16 +2284,45 @@ Contact: +91-8898517528</div>
       document.getElementById('po-ref').value = po.ref || '';
       document.getElementById('po-currency').value = po.currency || 'INR (₹)';
       document.getElementById('po-req-by').value = po.reqBy || 'Production & Stores';
+      // Smart split any legacy/AI combined contact string into Name, Phone, Email
+      const needsSplit = (!po.vendorContactName && !po.vendorContactEmail) && (
+        /email:|mob:|ph:|\||@/i.test(String(po.vendorContactPhone || '')) ||
+        /email:|mob:|ph:|\||@/i.test(String(po.vendorContact || ''))
+      );
+      if (needsSplit) {
+        const sp = parseCombinedContact(po.vendorContactPhone || po.vendorContact || '');
+        if (sp.name) po.vendorContactName = sp.name;
+        if (sp.phone) po.vendorContactPhone = sp.phone;
+        if (sp.email) po.vendorContactEmail = sp.email;
+      }
       document.getElementById('po-vendor-name').value = po.vendorName || '';
+      autoExpand(document.getElementById('po-vendor-name'));
       document.getElementById('po-vendor-addr').innerText = po.vendorAddr || '';
       document.getElementById('po-vendor-gstin').value = po.vendorGstin || '';
-      document.getElementById('po-vendor-contact-name').value = po.vendorContactName || '';
-      document.getElementById('po-vendor-contact-phone').value = po.vendorContactPhone || po.vendorContact || '';
-      document.getElementById('po-vendor-contact-email').value = po.vendorContactEmail || '';
+      document.getElementById('po-vendor-contact-name').innerText = po.vendorContactName || '';
+      document.getElementById('po-vendor-contact-phone').innerText = po.vendorContactPhone || '';
+      document.getElementById('po-vendor-contact-email').innerText = po.vendorContactEmail || '';
       const revBtnLbl = document.getElementById('revise-po-btn-label');
       if (revBtnLbl) revBtnLbl.textContent = 'R' + ((Number(po.revision) || 0) + 1);
       updateEditorLockBtnUI();
-      document.getElementById('po-ship-to').innerText = po.shipTo || '';
+
+      // Shipping / Delivery Address (MG Transformer always at top; address defaults to MG Office unless customer site selected)
+      const defaultMgAddr = '6 & 7, SURYADARSHAN RESIDENCY, SEC-20\nPLOT NO. 42/43, KAMOTHE, NAVI MUMBAI - 410209';
+      let shipAddrClean = po.shipAddr || '';
+      if (!shipAddrClean && po.shipTo) {
+        shipAddrClean = String(po.shipTo)
+          .replace(/^MG TRANSFORMER SERVICES\s*&\s*SUPPLIES\s*\n?/i, '')
+          .replace(/\n?GSTIN:\s*[^\n]+/i, '')
+          .replace(/\n?Contact:\s*[^\n]+/i, '')
+          .trim();
+      }
+      document.getElementById('po-ship-site-name').value = po.shipSiteName || '';
+      autoExpand(document.getElementById('po-ship-site-name'));
+      document.getElementById('po-ship-to').innerText = shipAddrClean || defaultMgAddr;
+      document.getElementById('po-ship-gstin').value = po.shipGstin || '27BJLPG4904L1ZY';
+      document.getElementById('po-ship-contact-name').innerText = po.shipContactName || 'Mukund Gawale';
+      document.getElementById('po-ship-contact-phone').innerText = po.shipContactPhone || '+91-8898517528';
+      document.getElementById('po-ship-contact-email').innerText = po.shipContactEmail || 'mukund.gawale@mgtransformer.com';
       document.getElementById('po-sow').innerHTML = po.sowHtml || '';
       document.getElementById('po-terms').innerHTML = po.termsHtml || '';
       document.getElementById('editor-status-select').value = po.status || 'Draft';
@@ -2250,14 +2404,34 @@ Contact: +91-8898517528</div>
       recalcTotals();
     }
 
+    function parseCombinedContact(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return { name: '', phone: '', email: '' };
+      let email = '';
+      const em = s.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
+      if (em) email = em[0].trim();
+      let phone = '';
+      const pm = s.match(/(?:\+?91[-\s]?)?[6-9]\d{9}/g);
+      if (pm) phone = pm.map(n => n.replace(/\D/g, '').slice(-10)).join(', ');
+      let cleaned = s;
+      if (email) cleaned = cleaned.replace(email, '');
+      if (pm) pm.forEach(n => { cleaned = cleaned.replace(n, ''); });
+      cleaned = cleaned
+        .replace(/\b(?:mob(?:ile)?|ph(?:one)?|tel|contact(?:\s*no\.?)?|email(?:\s*id)?|mail)\s*[:.-]?/gi, '')
+        .replace(/[|;/,]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      return { name: cleaned, phone, email };
+    }
+
     function onVendorFieldChange() {
       if (!currentPO) return;
       currentPO.vendorName = document.getElementById('po-vendor-name').value;
       currentPO.vendorAddr = document.getElementById('po-vendor-addr').innerText;
       currentPO.vendorGstin = document.getElementById('po-vendor-gstin').value.toUpperCase();
-      currentPO.vendorContactName = document.getElementById('po-vendor-contact-name').value;
-      currentPO.vendorContactPhone = document.getElementById('po-vendor-contact-phone').value;
-      currentPO.vendorContactEmail = document.getElementById('po-vendor-contact-email').value;
+      currentPO.vendorContactName = document.getElementById('po-vendor-contact-name').innerText.trim();
+      currentPO.vendorContactPhone = document.getElementById('po-vendor-contact-phone').innerText.trim();
+      currentPO.vendorContactEmail = document.getElementById('po-vendor-contact-email').innerText.trim();
       currentPO.vendorContact = [currentPO.vendorContactName, currentPO.vendorContactPhone, currentPO.vendorContactEmail].filter(Boolean).join(' | ');
       document.getElementById('m-vendor-name').value = currentPO.vendorName;
       document.getElementById('m-vendor-addr').value = currentPO.vendorAddr;
@@ -2266,6 +2440,159 @@ Contact: +91-8898517528</div>
       document.getElementById('m-vendor-contact-phone').value = currentPO.vendorContactPhone;
       document.getElementById('m-vendor-contact-email').value = currentPO.vendorContactEmail;
       renderQRCode();
+    }
+
+    function onShipFieldChange() {
+      if (!currentPO) return;
+      currentPO.shipSiteName = document.getElementById('po-ship-site-name').value.trim();
+      currentPO.shipAddr = document.getElementById('po-ship-to').innerText.trim();
+      currentPO.shipGstin = document.getElementById('po-ship-gstin').value.trim().toUpperCase();
+      currentPO.shipContactName = document.getElementById('po-ship-contact-name').innerText.trim();
+      currentPO.shipContactPhone = document.getElementById('po-ship-contact-phone').innerText.trim();
+      currentPO.shipContactEmail = document.getElementById('po-ship-contact-email').innerText.trim();
+      currentPO.shipTo = [
+        'MG TRANSFORMER SERVICES & SUPPLIES',
+        currentPO.shipSiteName ? ('C/O ' + currentPO.shipSiteName) : '',
+        currentPO.shipAddr
+      ].filter(Boolean).join('\n');
+    }
+
+    function resetShipToMGOffice() {
+      if (!currentPO) return;
+      document.getElementById('po-ship-site-name').value = '';
+      autoExpand(document.getElementById('po-ship-site-name'));
+      document.getElementById('po-ship-to').innerText = '6 & 7, SURYADARSHAN RESIDENCY, SEC-20\nPLOT NO. 42/43, KAMOTHE, NAVI MUMBAI - 410209';
+      document.getElementById('po-ship-gstin').value = '27BJLPG4904L1ZY';
+      document.getElementById('po-ship-contact-name').innerText = 'Mukund Gawale';
+      document.getElementById('po-ship-contact-phone').innerText = '+91-8898517528';
+      document.getElementById('po-ship-contact-email').innerText = 'mukund.gawale@mgtransformer.com';
+      onShipFieldChange();
+      showToast('Shipping address reset to MG Transformer Kamothe Office.', 'info');
+    }
+
+    function hideSuggest(id) {
+      const el = document.getElementById(id);
+      if (el) el.style.display = 'none';
+    }
+
+    function showVendorSuggest(query) {
+      const dd = document.getElementById('vendor-suggest-dropdown');
+      if (!dd) return;
+      const q = String(query || '').trim().toLowerCase();
+      const matches = allVendors.filter(v => !q || `${v.name} ${v.gstin} ${v.address}`.toLowerCase().includes(q)).slice(0, 8);
+      if (!matches.length) { dd.style.display = 'none'; return; }
+      dd.innerHTML = matches.map((v, i) => `<div class="suggest-item" onmousedown="selectVendorSuggest(${i}, '${escapeHtml(q).replace(/'/g, '')}')">
+        <div class="font-bold text-slate-900">${escapeHtml(v.name)}</div>
+        <div class="text-[9.5px] text-slate-500 truncate">${escapeHtml(v.gstin || '')} ${v.contactName ? '• ' + escapeHtml(v.contactName) : ''} ${v.contactPhone ? '• ' + escapeHtml(v.contactPhone) : ''}</div>
+      </div>`).join('');
+      window._vendorSuggestMatches = matches;
+      dd.style.display = 'block';
+    }
+
+    function selectVendorSuggest(idx) {
+      const v = (window._vendorSuggestMatches || [])[idx];
+      if (!v) return;
+      const parsed = parseCombinedContact(v.contact || '');
+      document.getElementById('po-vendor-name').value = v.name || '';
+      autoExpand(document.getElementById('po-vendor-name'));
+      document.getElementById('po-vendor-addr').innerText = v.address || '';
+      document.getElementById('po-vendor-gstin').value = v.gstin || '';
+      document.getElementById('po-vendor-contact-name').innerText = v.contactName || parsed.name || '';
+      document.getElementById('po-vendor-contact-phone').innerText = v.contactPhone || parsed.phone || '';
+      document.getElementById('po-vendor-contact-email').innerText = v.contactEmail || parsed.email || '';
+      hideSuggest('vendor-suggest-dropdown');
+      onVendorFieldChange();
+      showToast(`Auto-filled vendor: ${v.name}`, 'success');
+    }
+
+    function getMergedCustomerDirectory() {
+      const map = new Map();
+      const add = (c) => {
+        const name = String(c.name || c.clientName || c.company || '').trim();
+        const key = normalizeName(name);
+        if (!key) return;
+        const cur = map.get(key) || { name, address: '', gstin: '', contactName: '', contactPhone: '', contactEmail: '' };
+        if (!cur.address && (c.address || c.clientAddress || c.billTo)) {
+          cur.address = String(c.address || c.clientAddress || c.billTo).replace(new RegExp('^' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\s*\n?', 'i'), '').trim();
+        }
+        if (!cur.gstin && (c.gstin || c.billGstin)) cur.gstin = c.gstin || c.billGstin;
+        if (!cur.contactName && (c.contactName || c.contactPerson)) cur.contactName = c.contactName || c.contactPerson;
+        if (!cur.contactPhone && (c.contactPhone || c.phone || c.mobile)) cur.contactPhone = c.contactPhone || c.phone || c.mobile;
+        if (!cur.contactEmail && (c.contactEmail || c.email)) cur.contactEmail = c.contactEmail || c.email;
+        map.set(key, cur);
+      };
+      (allCustomers || []).forEach(add);
+      (allQuotationCustomers || []).forEach(add);
+      // Enrich contact details from contact_master if available
+      (allContacts || []).forEach(ct => {
+        const key = normalizeName(ct.company || ct.clientName || ct.org || '');
+        if (key && map.has(key)) {
+          const cur = map.get(key);
+          if (!cur.contactName && ct.name) cur.contactName = ct.name;
+          if (!cur.contactPhone && (ct.phone || ct.mobile)) cur.contactPhone = ct.phone || ct.mobile;
+          if (!cur.contactEmail && ct.email) cur.contactEmail = ct.email;
+        }
+      });
+      return Array.from(map.values());
+    }
+
+    function showShipCustomerSuggest(query) {
+      const dd = document.getElementById('ship-cust-suggest-dropdown');
+      if (!dd) return;
+      const q = String(query || '').trim().toLowerCase();
+      const list = getMergedCustomerDirectory();
+      const matches = list.filter(c => !q || `${c.name} ${c.address} ${c.gstin} ${c.contactName}`.toLowerCase().includes(q)).slice(0, 8);
+      if (!matches.length) { dd.style.display = 'none'; return; }
+      window._shipCustMatches = matches;
+      dd.innerHTML = `<div class="px-2 py-1 text-[9px] font-extrabold uppercase bg-orange-50 text-orange-700 border-b border-orange-100">Direct Customer Site Delivery (from Quotation Directory)</div>` +
+        matches.map((c, i) => `<div class="suggest-item" onmousedown="selectShipCustomer(${i})">
+          <div class="font-bold text-slate-900">${escapeHtml(c.name)}</div>
+          <div class="text-[9.5px] text-slate-500 truncate">${escapeHtml((c.address || '').replace(/\n/g, ', '))}</div>
+        </div>`).join('');
+      dd.style.display = 'block';
+    }
+
+    function selectShipCustomer(idx) {
+      const c = (window._shipCustMatches || [])[idx];
+      if (!c) return;
+      document.getElementById('po-ship-site-name').value = 'SITE: ' + (c.name || '');
+      autoExpand(document.getElementById('po-ship-site-name'));
+      document.getElementById('po-ship-to').innerText = c.address || '';
+      document.getElementById('po-ship-gstin').value = c.gstin || '27BJLPG4904L1ZY';
+      document.getElementById('po-ship-contact-name').innerText = c.contactName || 'Site In-Charge';
+      document.getElementById('po-ship-contact-phone').innerText = c.contactPhone || '';
+      document.getElementById('po-ship-contact-email').innerText = c.contactEmail || '';
+      hideSuggest('ship-cust-suggest-dropdown');
+      onShipFieldChange();
+      showToast(`Delivery site populated for ${c.name}`, 'success');
+    }
+
+    function showItemSuggest(idx, query) {
+      const dd = document.getElementById(`item-suggest-${idx}`);
+      if (!dd) return;
+      const q = String(query || '').trim().toLowerCase();
+      if (!q) { dd.style.display = 'none'; return; }
+      const matches = allInventory.filter(it => `${it.name} ${it.hsn} ${it.category}`.toLowerCase().includes(q)).slice(0, 7);
+      if (!matches.length) { dd.style.display = 'none'; return; }
+      window._itemSuggestMatches = matches;
+      dd.innerHTML = matches.map((it, mIdx) => `<div class="suggest-item" onmousedown="selectItemSuggest(${idx}, ${mIdx})">
+        <div class="font-bold text-slate-900">${escapeHtml(it.name)}</div>
+        <div class="text-[9.5px] text-slate-500">HSN: ${escapeHtml(it.hsn || '8504')} • ${escapeHtml(it.uom || 'NOS')} • Last Rate: <strong class="text-emerald-700">₹${formatINR(it.lastRate || 0)}</strong></div>
+      </div>`).join('');
+      dd.style.display = 'block';
+    }
+
+    function selectItemSuggest(rowIdx, matchIdx) {
+      const it = (window._itemSuggestMatches || [])[matchIdx];
+      if (!it || !currentPO.items[rowIdx]) return;
+      currentPO.items[rowIdx].name = it.name || '';
+      if (it.desc) currentPO.items[rowIdx].desc = it.desc;
+      if (it.hsn) currentPO.items[rowIdx].hsn = it.hsn;
+      if (it.uom) currentPO.items[rowIdx].uom = it.uom;
+      if (Number(it.lastRate) > 0) currentPO.items[rowIdx].rate = Number(it.lastRate);
+      renderLineItems();
+      recalcTotals();
+      showToast(`Auto-filled item & last rate (₹${formatINR(it.lastRate || 0)})`, 'success');
     }
 
     function syncFromMobile(field, val) {
@@ -2277,9 +2604,9 @@ Contact: +91-8898517528</div>
       if (field === 'vendorName') document.getElementById('po-vendor-name').value = val;
       if (field === 'vendorAddr') document.getElementById('po-vendor-addr').innerText = val;
       if (field === 'vendorGstin') document.getElementById('po-vendor-gstin').value = val;
-      if (field === 'vendorContactName') document.getElementById('po-vendor-contact-name').value = val;
-      if (field === 'vendorContactPhone') document.getElementById('po-vendor-contact-phone').value = val;
-      if (field === 'vendorContactEmail') document.getElementById('po-vendor-contact-email').value = val;
+      if (field === 'vendorContactName') document.getElementById('po-vendor-contact-name').innerText = val;
+      if (field === 'vendorContactPhone') document.getElementById('po-vendor-contact-phone').innerText = val;
+      if (field === 'vendorContactEmail') document.getElementById('po-vendor-contact-email').innerText = val;
       onDocMetaChange();
       onVendorFieldChange();
     }
@@ -2300,9 +2627,12 @@ Contact: +91-8898517528</div>
           ${idx + 1}
           <button type="button" onclick="removeLineItem(${idx})" class="no-print absolute -left-5 top-0.5 text-rose-600 font-bold opacity-0 group-hover:opacity-100 transition" title="Remove row">×</button>
         </td>
-        <td>
-          <input type="text" value="${escapeHtml(it.name)}" placeholder="Item / Material Name" class="doc-input font-bold text-[10.5px]" oninput="updateItem(${idx},'name',this.value)">
-          <textarea rows="1" placeholder="Technical spec / rating / make..." class="doc-input doc-textarea text-[9.5px] text-slate-700 mt-0.5" oninput="autoExpand(this);updateItem(${idx},'desc',this.value)">${escapeHtml(it.desc)}</textarea>
+        <td class="relative">
+          <div class="relative">
+            <textarea rows="1" placeholder="Item / Material Name (type to auto-suggest)" class="doc-input doc-textarea font-bold text-[10.5px] leading-snug" oninput="autoExpand(this);updateItem(${idx},'name',this.value);showItemSuggest(${idx},this.value)" onblur="setTimeout(()=>hideSuggest('item-suggest-${idx}'),180)">${escapeHtml(it.name)}</textarea>
+            <div id="item-suggest-${idx}" class="suggest-dropdown no-print"></div>
+          </div>
+          <textarea rows="1" placeholder="Technical spec / rating / make..." class="doc-input doc-textarea text-[9.5px] text-slate-700 mt-0.5 leading-snug" oninput="autoExpand(this);updateItem(${idx},'desc',this.value)">${escapeHtml(it.desc)}</textarea>
         </td>
         <td><input type="text" value="${escapeHtml(it.hsn)}" class="doc-input text-center font-semibold text-[10px]" oninput="updateItem(${idx},'hsn',this.value)"></td>
         <td><input type="text" value="${escapeHtml(it.uom)}" class="doc-input text-center font-bold text-[10px]" oninput="updateItem(${idx},'uom',this.value)"></td>
@@ -2352,7 +2682,7 @@ Contact: +91-8898517528</div>
         // Keep desktop input in sync without losing focus on mobile
         const row = document.getElementById('po-items-tbody')?.children[idx];
         if (row) {
-          if (key === 'name') row.querySelector('input[type="text"]').value = val;
+          if (key === 'name') { const ta = row.querySelector('textarea'); if (ta) { ta.value = val; autoExpand(ta); } }
         }
       }
       recalcTotals();
@@ -2404,7 +2734,7 @@ Contact: +91-8898517528</div>
       let cgst = 0, sgst = 0, igst = 0;
       if (currentPO.taxMode === 'inter') igst = taxable * (rate / 100);
       else { cgst = taxable * (rate / 200); sgst = taxable * (rate / 200); }
-      const grand = taxable + cgst + sgst;
+      const grand = taxable + cgst + sgst + igst;
 
       currentPO.discountPct = discPct;
       currentPO.basicValue = basic;
@@ -2480,8 +2810,46 @@ Contact: +91-8898517528</div>
       lsSet(STORAGE_KEYS.vendors, JSON.stringify(allVendors));
       lsSet(STORAGE_KEYS.inventory, JSON.stringify(allInventory));
 
+      onShipFieldChange();
       await cloudSetDoc('purchase_orders', currentPO.id, currentPO);
-      if (toastOnSave) showToast(`Saved ${currentPO.poNo}`, 'success');
+      // Auto-feed Vendor, Contact Person, and Items/Prices to Cloud Directories
+      if (currentPO.vendorName) {
+        const gst = String(currentPO.vendorGstin || '').trim().toUpperCase();
+        const vKey = gst.length >= 10 ? gst : normalizeName(currentPO.vendorName);
+        const vObj = allVendors.find(v => ((v.gstin && v.gstin.length >= 10) ? v.gstin.toUpperCase() : normalizeName(v.name)) === vKey);
+        if (vObj) cloudSetDoc('vendor_master', vObj.id, vObj);
+        if (currentPO.vendorContactName || currentPO.vendorContactPhone || currentPO.vendorContactEmail) {
+          const cId = `cnt_${normalizeName((currentPO.vendorContactName || currentPO.vendorName)).replace(/[^A-Z0-9]/g, '').slice(0, 18)}`;
+          cloudSetDoc('contact_master', cId, {
+            id: cId,
+            name: currentPO.vendorContactName || currentPO.vendorName,
+            company: currentPO.vendorName,
+            phone: currentPO.vendorContactPhone || '',
+            email: currentPO.vendorContactEmail || '',
+            type: 'vendor',
+            updatedAt: new Date().toISOString()
+          });
+        }
+      }
+      (currentPO.items || []).forEach(it => {
+        const iKey = normalizeName(it.name);
+        if (!iKey) return;
+        const invObj = allInventory.find(x => normalizeName(x.name) === iKey);
+        if (invObj) {
+          cloudSetDoc('item_master', invObj.id, {
+            id: invObj.id,
+            name: invObj.name,
+            desc: invObj.desc || it.desc || '',
+            hsn: invObj.hsn || it.hsn || '8504',
+            uom: invObj.uom || it.uom || 'NOS',
+            rate: Number(it.rate) || invObj.lastRate || 0,
+            lastRate: Number(it.rate) || invObj.lastRate || 0,
+            category: invObj.category || guessItemCategory(invObj.name),
+            updatedAt: new Date().toISOString()
+          });
+        }
+      });
+      if (toastOnSave) showToast(`Saved ${currentPO.poNo} & synced directory`, 'success');
     }
 
     function duplicatePORevision(id) {
@@ -2800,9 +3168,10 @@ Contact: +91-8898517528</div>
     function openWhatsAppModal() { openShareModal('wa'); }
     function openEmailModal() { openShareModal('email'); }
 
-    function normalizeContactPhoneInput(el, isMobile = false) {
+    function normalizeContactPhoneInput(el, isMobile = false, target = 'vendor') {
       if (!el) return;
-      const raw = String(el.value || '').trim();
+      const isInput = el.tagName === 'INPUT' || el.tagName === 'TEXTAREA';
+      const raw = String(isInput ? el.value : el.innerText || '').trim();
       if (!raw) return;
       const parts = raw.split(/[,;/]+/).map(s => {
         const digits = s.replace(/\D/g, '');
@@ -2810,14 +3179,17 @@ Contact: +91-8898517528</div>
         if (digits.length === 11 && digits.startsWith('0')) return digits.slice(1);
         return digits || s.trim();
       }).filter(Boolean);
-      el.value = parts.join(', ');
-      if (isMobile) syncFromMobile('vendorContactPhone', el.value);
+      const formatted = parts.join(', ');
+      if (isInput) el.value = formatted;
+      else el.innerText = formatted;
+      if (isMobile) syncFromMobile('vendorContactPhone', formatted);
+      else if (target === 'ship') onShipFieldChange();
       else onVendorFieldChange();
     }
 
-    async function pickPhoneContact() {
+    async function pickPhoneContact(target = 'vendor') {
       if (!('contacts' in navigator && 'ContactsManager' in window)) {
-        showToast('Phone Contacts picker works on Android Chrome. On desktop, use + Pick from Vendor Master or type directly.', 'info');
+        showToast('Phone Contacts picker works on Android Chrome. On desktop, type directly or pick from directory.', 'info');
         return;
       }
       try {
@@ -2827,10 +3199,12 @@ Contact: +91-8898517528</div>
         const name = (c.name && c.name[0]) ? c.name[0] : '';
         const tel = (c.tel && c.tel.length) ? c.tel.map(t => t.replace(/\D/g, '').slice(-10)).join(', ') : '';
         const email = (c.email && c.email[0]) ? c.email[0] : '';
-        if (name) document.getElementById('po-vendor-contact-name').value = name;
-        if (tel) document.getElementById('po-vendor-contact-phone').value = tel;
-        if (email) document.getElementById('po-vendor-contact-email').value = email;
-        onVendorFieldChange();
+        const prefix = target === 'ship' ? 'po-ship' : 'po-vendor';
+        if (name) document.getElementById(`${prefix}-contact-name`).innerText = name;
+        if (tel) document.getElementById(`${prefix}-contact-phone`).innerText = tel;
+        if (email) document.getElementById(`${prefix}-contact-email`).innerText = email;
+        if (target === 'ship') onShipFieldChange();
+        else onVendorFieldChange();
         showToast('Contact details filled from phone!', 'success');
       } catch (err) {
         if (err.name !== 'AbortError') showToast('Could not read phone contact: ' + err.message, 'warn');
@@ -3186,8 +3560,8 @@ Contact: +91-8898517528</div>
       });
     }
 
-    const PO_AI_PROMPT = `Extract or update a Purchase Order for MG Transformer Services & Supplies (GSTIN: 27BJLPG4904L1ZY, Maharashtra). Return ONLY valid JSON matching:
-{"vendorName":"","vendorAddr":"","vendorGstin":"","vendorContact":"","ref":"","delDate":"YYYY-MM-DD","gstRate":18,"taxMode":"intra","items":[{"name":"","desc":"","hsn":"8504","uom":"NOS","qty":1,"rate":0}],"sowBullets":["Header: detail"]}`;
+    const PO_AI_PROMPT = `Extract or update a Purchase Order for MG Transformer Services & Supplies (GSTIN: 27BJLPG4904L1ZY, Maharashtra). Put contact person name, 10-digit mobile number, and email strictly in their separate fields (never combine them into one string). Return ONLY valid JSON matching:
+{"vendorName":"","vendorAddr":"","vendorGstin":"","vendorContactName":"","vendorContactPhone":"","vendorContactEmail":"","ref":"","delDate":"YYYY-MM-DD","gstRate":18,"taxMode":"intra","items":[{"name":"","desc":"","hsn":"8504","uom":"NOS","qty":1,"rate":0}],"sowBullets":["Header: detail"]}`;
 
     function openAIBuilderModal() {
       createNewPO();
@@ -3315,7 +3689,11 @@ Contact: +91-8898517528</div>
       if (d.vendorName) currentPO.vendorName = d.vendorName;
       if (d.vendorAddr) currentPO.vendorAddr = d.vendorAddr;
       if (d.vendorGstin) currentPO.vendorGstin = d.vendorGstin;
-      if (d.vendorContact) currentPO.vendorContact = d.vendorContact;
+      const parsedAiC = parseCombinedContact(d.vendorContact || '');
+      if (d.vendorContactName || parsedAiC.name) currentPO.vendorContactName = d.vendorContactName || parsedAiC.name;
+      if (d.vendorContactPhone || parsedAiC.phone) currentPO.vendorContactPhone = d.vendorContactPhone || parsedAiC.phone;
+      if (d.vendorContactEmail || parsedAiC.email) currentPO.vendorContactEmail = d.vendorContactEmail || parsedAiC.email;
+      currentPO.vendorContact = [currentPO.vendorContactName, currentPO.vendorContactPhone, currentPO.vendorContactEmail].filter(Boolean).join(' | ');
       if (d.ref) currentPO.ref = d.ref;
       if (d.delDate) currentPO.delDate = d.delDate;
       if (d.gstRate !== undefined) currentPO.gstRate = Number(d.gstRate);
