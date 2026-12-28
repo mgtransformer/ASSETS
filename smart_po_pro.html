@@ -649,25 +649,34 @@
           </div>
 
           <div class="flex items-center gap-1.5 flex-wrap">
-            <button type="button" onclick="undoEdit()" class="px-2 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700" title="Undo"><i class="fa-solid fa-rotate-left"></i></button>
-            <button type="button" onclick="redoEdit()" class="px-2 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700" title="Redo"><i class="fa-solid fa-rotate-right"></i></button>
-            <button type="button" onclick="runSubmissionAudit()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white">
-              <i class="fa-solid fa-clipboard-check mr-1"></i>Audit
+            <button type="button" onclick="undoEdit()" class="px-2 py-1.5 rounded-md text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700" title="Undo"><i class="fa-solid fa-rotate-left"></i></button>
+            <button type="button" onclick="redoEdit()" class="px-2 py-1.5 rounded-md text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700" title="Redo"><i class="fa-solid fa-rotate-right"></i></button>
+            <button type="button" id="editor-lock-btn" onclick="toggleCurrentPOLock()" class="owner-only-btn px-2.5 py-1.5 rounded-md text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 transition" title="Lock or unlock this PO for Engineers (Staff)">
+              <i class="fa-solid fa-lock-open mr-1"></i><span>Lock for Engineers</span>
             </button>
-            <button type="button" onclick="saveCurrentPO(true)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">
-              <i class="fa-solid fa-cloud-arrow-up mr-1"></i>Save &amp; Sync
+            <button type="button" onclick="openWhatsAppModal()" class="bg-emerald-600 text-white border border-emerald-700 px-2.5 py-1.5 rounded-md text-xs font-bold hover:bg-emerald-700 transition flex items-center gap-1 shadow-sm" title="Share PO via WhatsApp">
+              <i class="fa-brands fa-whatsapp text-sm"></i> WhatsApp
             </button>
-            <button type="button" onclick="openShareModal()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-orange-600 hover:bg-orange-500 text-white shadow-sm">
-              <i class="fa-solid fa-share-nodes mr-1"></i>Share
+            <button type="button" onclick="openEmailModal()" class="bg-indigo-600 text-white border border-indigo-700 px-2.5 py-1.5 rounded-md text-xs font-bold hover:bg-indigo-700 transition flex items-center gap-1 shadow-sm" title="Send PO via Gmail, Zoho Mail, or Default Mail App">
+              <i class="fa-solid fa-envelope"></i> Email
             </button>
-            <button type="button" onclick="sendPOToRecon()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-teal-700 hover:bg-teal-800 text-white">
+            <button type="button" id="toolbar-hd-png" onclick="downloadUltraHdPng(this)" class="bg-purple-600 text-white px-2.5 py-1.5 rounded-md text-xs font-bold hover:bg-purple-700 transition flex items-center gap-1 shadow-sm" title="Download Ultra-HD 3.5x PNG">
+              <i class="fa-solid fa-image"></i> Ultra-HD PNG
+            </button>
+            <button type="button" id="toolbar-pdf-share" onclick="makePdfToShare(this)" class="bg-rose-600 text-white px-2.5 py-1.5 rounded-md text-xs font-bold hover:bg-rose-700 transition flex items-center gap-1 shadow-sm" title="Generate A4 PDF &amp; Share">
+              <i class="fa-solid fa-file-pdf"></i> PDF to Share
+            </button>
+            <button type="button" onclick="printCurrentPO()" class="bg-blue-50 text-blue-700 border border-blue-200 px-2.5 py-1.5 rounded-md text-xs font-extrabold uppercase tracking-wider hover:bg-blue-100 transition flex items-center gap-1 shadow-sm" title="Print / Save PDF">
+              <i class="fa-solid fa-print"></i> Print / PDF
+            </button>
+            <button type="button" onclick="sendPOToRecon()" class="px-2.5 py-1.5 rounded-md text-xs font-bold bg-teal-700 hover:bg-teal-800 text-white" title="Sync PO to Purchase Recon">
               <i class="fa-solid fa-link mr-1"></i>To Recon
             </button>
-            <button type="button" onclick="openReceiveGRNModal()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white">
+            <button type="button" onclick="openReceiveGRNModal()" class="px-2.5 py-1.5 rounded-md text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white" title="Post GRN to Stock Ledger">
               <i class="fa-solid fa-boxes-packing mr-1"></i>Post GRN
             </button>
-            <button type="button" onclick="printCurrentPO()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white">
-              <i class="fa-solid fa-print mr-1"></i>Print
+            <button type="button" onclick="saveCurrentPO(true)" class="bg-orange-600 text-white px-3.5 py-1.5 rounded-md text-xs font-black uppercase tracking-wider hover:bg-orange-700 transition flex items-center gap-1 shadow-md">
+              <i class="fa-solid fa-cloud-arrow-up"></i> Save &amp; Sync
             </button>
           </div>
         </div>
@@ -740,10 +749,16 @@
         </div>
 
         <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200 space-y-2">
-          <div class="text-xs font-extrabold uppercase text-blue-800 border-b pb-1.5">Vendor Details</div>
+          <div class="flex items-center justify-between border-b pb-1.5 gap-2">
+            <span class="text-xs font-extrabold uppercase text-blue-800">Vendor Details</span>
+            <button type="button" onclick="pickPhoneContact()" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-2.5 py-1 rounded-lg text-[11px] font-black flex items-center gap-1 shadow-sm"><i class="fa-solid fa-address-book"></i> Phone Contacts</button>
+          </div>
           <input type="text" id="m-vendor-name" oninput="syncFromMobile('vendorName', this.value)" placeholder="Vendor Legal Name" class="w-full border border-slate-300 rounded px-2.5 py-1.5 text-xs font-bold">
           <textarea id="m-vendor-addr" rows="2" oninput="autoExpand(this); syncFromMobile('vendorAddr', this.value)" placeholder="Vendor Address" class="w-full border border-slate-300 rounded px-2.5 py-1.5 text-xs doc-textarea"></textarea>
           <input type="text" id="m-vendor-gstin" oninput="syncFromMobile('vendorGstin', this.value)" placeholder="Vendor GSTIN" class="w-full border border-slate-300 rounded px-2.5 py-1.5 text-xs font-semibold uppercase">
+          <input type="text" id="m-vendor-contact-name" oninput="syncFromMobile('vendorContactName', this.value)" placeholder="Contact Person Name" class="w-full border border-slate-300 rounded px-2.5 py-1.5 text-xs">
+          <input type="tel" id="m-vendor-contact-phone" oninput="syncFromMobile('vendorContactPhone', this.value)" onblur="normalizeContactPhoneInput(this, true)" placeholder="Contact Mobile No. (Auto 10-Digit)" class="w-full border border-slate-300 rounded px-2.5 py-1.5 text-xs font-mono">
+          <input type="email" id="m-vendor-contact-email" oninput="syncFromMobile('vendorContactEmail', this.value)" placeholder="Vendor Email ID" class="w-full border border-slate-300 rounded px-2.5 py-1.5 text-xs">
         </div>
 
         <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200 space-y-2.5">
@@ -805,10 +820,13 @@
             <tr>
               <th style="width:16%;text-align:left;">PO NUMBER</th>
               <td style="width:34%;" class="font-bold text-xs text-[#132F5C]">
-                <div class="flex items-center gap-0.5">
-                  <span id="po-fy-prefix" class="text-slate-600">PO-2627-12/</span>
-                  <input type="text" id="po-seq-num" value="01" class="doc-input font-extrabold text-[#132F5C]" style="width:42px;" oninput="onDocMetaChange()">
-                  <span id="po-rev-suffix" class="text-orange-600 font-bold text-[10px]"></span>
+                <div class="flex items-center gap-1 flex-nowrap overflow-hidden">
+                  <span id="po-fy-prefix" class="text-slate-600 whitespace-nowrap shrink-0">PO-2627-12/</span>
+                  <input type="text" id="po-seq-num" value="01" class="doc-input font-extrabold text-[#132F5C]" style="width:42px;flex:0 0 auto;" oninput="onDocMetaChange()">
+                  <span id="po-rev-suffix" class="text-orange-600 font-bold text-[10px] whitespace-nowrap shrink-0"></span>
+                  <button type="button" onclick="reviseCurrentPO()" class="no-print bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 px-1.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wide transition inline-flex items-center gap-1 shrink-0" title="Create Revised PO (R1, R2...) with today's date without overwriting original">
+                    <i class="fa-solid fa-code-branch text-amber-600 text-[9px]"></i><span id="revise-po-btn-label">R1</span>
+                  </button>
                 </div>
               </td>
               <th style="width:16%;text-align:left;">PO DATE</th>
@@ -840,16 +858,27 @@
                 </th>
               </tr>
               <tr>
-                <td class="p-2" style="min-height:84px;">
+                <td class="p-2.5" style="min-height:112px;">
                   <input type="text" id="po-vendor-name" class="doc-input font-extrabold text-[11px] uppercase mb-1" placeholder="VENDOR LEGAL NAME" oninput="onVendorFieldChange()">
-                  <div id="po-vendor-addr" contenteditable="true" class="doc-editable text-[10px] leading-snug min-h-[34px] whitespace-pre-wrap" data-placeholder="Street, Area, City, State - PIN" oninput="onVendorFieldChange()"></div>
-                  <div class="flex items-center gap-1.5 mt-1.5 text-[10px]">
-                    <span class="navy-label whitespace-nowrap">GSTIN:</span>
-                    <input type="text" id="po-vendor-gstin" class="doc-input font-bold uppercase" placeholder="27XXXXXXXXXXXXX" oninput="onVendorFieldChange()">
-                  </div>
-                  <div class="flex items-center gap-1.5 mt-0.5 text-[10px]">
-                    <span class="navy-label whitespace-nowrap">CONTACT:</span>
-                    <input type="text" id="po-vendor-contact" class="doc-input" placeholder="Phone / Email" oninput="onVendorFieldChange()">
+                  <div id="po-vendor-addr" contenteditable="true" class="doc-editable text-[10.5px] leading-snug min-h-[34px] whitespace-pre-wrap font-semibold" data-placeholder="Street, Area, City, State - PIN" oninput="onVendorFieldChange()"></div>
+                  <div class="mt-2 space-y-1 text-[10.5px]">
+                    <div class="flex items-center gap-1.5">
+                      <span class="navy-label whitespace-nowrap">GSTIN:</span>
+                      <input type="text" id="po-vendor-gstin" class="flex-1 min-w-0 border-b border-slate-400 font-bold text-[10.5px] pb-0.5 bg-transparent outline-none uppercase" placeholder="27XXXXXXXXXXXXX" oninput="onVendorFieldChange()">
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="navy-label whitespace-nowrap">CONTACT PERSON:</span>
+                      <input type="text" id="po-vendor-contact-name" class="flex-1 min-w-0 border-b border-slate-300 font-semibold text-[10.5px] pb-0.5 bg-transparent outline-none normal-case" placeholder="Contact person name..." oninput="onVendorFieldChange()">
+                      <button type="button" onclick="pickPhoneContact()" class="no-print text-blue-600 hover:text-blue-800 bg-blue-50 border border-blue-200 rounded px-1.5 py-0.5 text-[9px] font-bold shrink-0" title="Pick from Phone Contacts (Android Chrome)"><i class="fa-solid fa-address-book"></i></button>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="navy-label whitespace-nowrap">CONTACT NO.:</span>
+                      <input type="text" id="po-vendor-contact-phone" class="flex-1 min-w-0 border-b border-slate-300 font-semibold text-[10.5px] pb-0.5 bg-transparent outline-none normal-case" placeholder="Mobile / Phone number(s)..." oninput="onVendorFieldChange()" onblur="normalizeContactPhoneInput(this, false)">
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="navy-label whitespace-nowrap">EMAIL:</span>
+                      <input type="text" id="po-vendor-contact-email" class="flex-1 min-w-0 border-b border-slate-300 font-semibold text-[10.5px] pb-0.5 bg-transparent outline-none normal-case" placeholder="Vendor email address..." oninput="onVendorFieldChange()">
+                    </div>
                   </div>
                 </td>
               </tr>
@@ -1156,15 +1185,38 @@ Contact: +91-8898517528</div>
     </div>
   </div>
 
+  <!-- A4 Preview Modal (View / Print / WA / Email / PNG / PDF directly from Dashboard) -->
+  <div id="po-preview-modal" class="modal-backdrop hidden">
+    <div class="bg-slate-100 rounded-2xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-eye text-orange-400"></i>
+          <span id="preview-modal-title" class="text-sm font-extrabold">PO Preview</span>
+        </div>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button type="button" onclick="openWhatsAppModal()" class="px-2.5 py-1.5 rounded-md text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white"><i class="fa-brands fa-whatsapp mr-1"></i>WhatsApp</button>
+          <button type="button" onclick="openEmailModal()" class="px-2.5 py-1.5 rounded-md text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white"><i class="fa-solid fa-envelope mr-1"></i>Email</button>
+          <button type="button" onclick="downloadUltraHdPng(this)" class="px-2.5 py-1.5 rounded-md text-xs font-bold bg-purple-600 hover:bg-purple-700 text-white"><i class="fa-solid fa-image mr-1"></i>Ultra-HD PNG</button>
+          <button type="button" onclick="makePdfToShare(this)" class="px-2.5 py-1.5 rounded-md text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white"><i class="fa-solid fa-file-pdf mr-1"></i>PDF to Share</button>
+          <button type="button" onclick="printCurrentPO()" class="px-2.5 py-1.5 rounded-md text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white"><i class="fa-solid fa-print mr-1"></i>Print</button>
+          <button type="button" onclick="closeModal('po-preview-modal')" class="px-2.5 py-1.5 rounded-md text-xs font-bold bg-slate-700 hover:bg-slate-600 text-white"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+      <div id="po-preview-body" class="p-4 overflow-auto flex-1 flex justify-center"></div>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toast-container" class="fixed top-4 right-4 z-[100000] flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- Mobile Bottom Quick Bar -->
   <nav id="mobile-bottom-bar" class="md:hidden fixed bottom-0 inset-x-0 bg-slate-900 border-t-2 border-orange-500 text-white flex justify-around py-2 z-30 no-print text-[10px] font-bold">
     <button type="button" onclick="showView('dashboard')" class="flex flex-col items-center gap-0.5"><i class="fa-solid fa-table-list text-sm"></i><span>Directory</span></button>
+    <button type="button" onclick="openWhatsAppModal()" class="flex flex-col items-center gap-0.5 text-emerald-400"><i class="fa-brands fa-whatsapp text-sm"></i><span>WA</span></button>
+    <button type="button" onclick="openEmailModal()" class="flex flex-col items-center gap-0.5 text-indigo-300"><i class="fa-solid fa-envelope text-sm"></i><span>Email</span></button>
+    <button type="button" onclick="makePdfToShare(this)" class="flex flex-col items-center gap-0.5 text-rose-400"><i class="fa-solid fa-file-pdf text-sm"></i><span>PDF</span></button>
+    <button type="button" onclick="downloadUltraHdPng(this)" class="flex flex-col items-center gap-0.5 text-purple-300"><i class="fa-solid fa-image text-sm"></i><span>PNG</span></button>
     <button type="button" onclick="createNewPO()" class="flex flex-col items-center gap-0.5 text-orange-400"><i class="fa-solid fa-circle-plus text-sm"></i><span>New PO</span></button>
-    <button type="button" onclick="switchDirTab('items');showView('dashboard')" class="flex flex-col items-center gap-0.5"><i class="fa-solid fa-boxes-stacked text-sm"></i><span>Stock</span></button>
-    <button type="button" onclick="openShareModal()" class="flex flex-col items-center gap-0.5"><i class="fa-solid fa-share-nodes text-sm"></i><span>Share</span></button>
   </nav>
 
   <!-- ===================================================================== -->
@@ -1875,8 +1927,10 @@ Contact: +91-8898517528</div>
 
       const today = new Date(); today.setHours(0, 0, 0, 0);
       listEl.innerHTML = filtered.map(po => {
-        const lockedForStaff = !isOwner() && isStatusLocked(po.status);
+        const isLockedByOwner = !!po.ownerLocked || isStatusLocked(po.status);
+        const lockedForStaff = !isOwner() && isLockedByOwner;
         const revTag = po.revision ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-orange-100 text-orange-700 border border-orange-200">R${po.revision}</span>` : '';
+        const lockTag = po.ownerLocked ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300"><i class="fa-solid fa-lock mr-0.5"></i>Locked</span>` : '';
         let dueBadge = '';
         if (po.delDate && !['received', 'closed'].includes(String(po.status || '').toLowerCase())) {
           const diff = Math.round((new Date(po.delDate) - today) / 86400000);
@@ -1890,6 +1944,7 @@ Contact: +91-8898517528</div>
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="font-extrabold text-sm text-[#132F5C]">${escapeHtml(po.poNo || 'Draft')}</span>
                   ${revTag}
+                  ${lockTag}
                   <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full border ${getStatusBadgeClass(po.status)}">${escapeHtml(po.status || 'Draft')}</span>
                   ${dueBadge}
                 </div>
@@ -1907,23 +1962,46 @@ Contact: +91-8898517528</div>
             </div>
           </div>
           <div class="flex items-center justify-between gap-1.5 pt-2 border-t border-slate-100 flex-wrap">
-            <div class="flex gap-1.5">
-              <button type="button" onclick="loadPOForEdit('${po.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${lockedForStaff ? 'bg-amber-50 text-amber-800 border border-amber-300' : 'bg-blue-50 text-blue-800 border border-blue-200'}">
+            <div class="flex gap-1 flex-wrap items-center">
+              <button type="button" onclick="previewPOFromDashboard('${po.id}')" class="px-2 py-1 rounded-md text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200" title="View / Preview A4 PO">
+                <i class="fa-solid fa-eye"></i>
+              </button>
+              <button type="button" onclick="loadPOForEdit('${po.id}')" class="px-2.5 py-1 rounded-md text-[11px] font-bold ${lockedForStaff ? 'bg-amber-50 text-amber-800 border border-amber-300' : 'bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200'}" title="${lockedForStaff ? 'Locked by Owner' : 'Edit PO'}">
                 <i class="fa-solid ${lockedForStaff ? 'fa-lock' : 'fa-pen'} mr-1"></i>${lockedForStaff ? 'Locked' : 'Edit'}
               </button>
-              <button type="button" onclick="duplicatePORevision('${po.id}')" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200" title="Duplicate / Revise">
+              <button type="button" onclick="printPOFromDashboard('${po.id}')" class="px-2 py-1 rounded-md text-[11px] font-bold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200" title="Print / Save PDF">
+                <i class="fa-solid fa-print"></i>
+              </button>
+              <button type="button" onclick="whatsappPOFromDashboard('${po.id}')" class="px-2 py-1 rounded-md text-[11px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200" title="Share via WhatsApp">
+                <i class="fa-brands fa-whatsapp"></i>
+              </button>
+              <button type="button" onclick="emailPOFromDashboard('${po.id}')" class="px-2 py-1 rounded-md text-[11px] font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200" title="Send via Email">
+                <i class="fa-solid fa-envelope"></i>
+              </button>
+              <button type="button" onclick="pngPOFromDashboard('${po.id}', this)" class="px-2 py-1 rounded-md text-[11px] font-bold bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200" title="Download Ultra-HD PNG">
+                <i class="fa-solid fa-image"></i>
+              </button>
+              <button type="button" onclick="pdfPOFromDashboard('${po.id}', this)" class="px-2 py-1 rounded-md text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200" title="Make PDF to Share">
+                <i class="fa-solid fa-file-pdf"></i>
+              </button>
+              <button type="button" onclick="duplicatePORevision('${po.id}')" class="px-2 py-1 rounded-md text-[11px] font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200" title="Revise PO (R1, R2...)">
+                <i class="fa-solid fa-code-branch"></i>
+              </button>
+              <button type="button" onclick="duplicatePOAsNew('${po.id}')" class="px-2 py-1 rounded-md text-[11px] font-bold bg-slate-50 hover:bg-orange-50 text-slate-600 hover:text-orange-700 border border-slate-200" title="Duplicate as New PO">
                 <i class="fa-solid fa-copy"></i>
               </button>
-              <button type="button" onclick="quickSharePO('${po.id}')" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200" title="Share WA/PDF/Email">
-                <i class="fa-solid fa-share-nodes"></i>
-              </button>
-              <button type="button" onclick="sendPOToReconById('${po.id}')" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-teal-50 text-teal-800 border border-teal-200" title="Send to Purchase Recon">
+              <button type="button" onclick="sendPOToReconById('${po.id}')" class="px-2 py-1 rounded-md text-[11px] font-bold bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200" title="Send to Purchase Recon">
                 <i class="fa-solid fa-scale-balanced"></i>
               </button>
             </div>
-            <button type="button" onclick="deletePO('${po.id}')" class="px-2 py-1 rounded-lg text-[11px] font-bold ${isOwner() ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-slate-50 text-slate-400 border border-slate-200'}" title="${isOwner() ? 'Delete PO' : 'Owner Control Only'}">
-              <i class="fa-solid fa-trash"></i>
-            </button>
+            <div class="flex gap-1 items-center">
+              ${isOwner() ? `<button type="button" onclick="togglePOLockById('${po.id}')" class="px-2 py-1 rounded-md text-[11px] font-bold ${po.ownerLocked ? 'bg-amber-500 text-white border border-amber-600' : 'bg-slate-100 hover:bg-amber-50 text-slate-600 hover:text-amber-800 border border-slate-200'}" title="${po.ownerLocked ? 'Unlock PO for Engineers' : 'Lock PO for Engineers'}">
+                <i class="fa-solid ${po.ownerLocked ? 'fa-lock' : 'fa-lock-open'}"></i>
+              </button>` : ''}
+              <button type="button" onclick="deletePO('${po.id}')" class="px-2 py-1 rounded-md text-[11px] font-bold ${isOwner() ? 'bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200' : 'bg-slate-50 text-slate-400 border border-slate-200'}" title="${isOwner() ? 'Delete PO' : 'Owner Control Only'}">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
           </div>
         </div>`;
       }).join('');
@@ -2053,8 +2131,9 @@ Contact: +91-8898517528</div>
     function loadPOForEdit(id) {
       const found = allPOs.find(p => p.id === id);
       if (!found) { showToast('PO record not found.', 'error'); return; }
-      if (!isOwner() && isStatusLocked(found.status)) {
-        openOwnerLockModal(`PO ${found.poNo} is marked "${found.status}". Staff cannot edit locked POs — you can still Preview, Share, Duplicate/Revise, or mark Approved POs as Sent from the directory.`);
+      if (!isOwner() && (found.ownerLocked || isStatusLocked(found.status))) {
+        const reason = found.ownerLocked ? 'locked by Owner (Mukund) for Engineers' : `marked "${found.status}"`;
+        openOwnerLockModal(`PO ${found.poNo} is ${reason}. Staff cannot edit locked POs — you can still View/Preview, Print, Share, Duplicate, or Revise from the directory.`);
         return;
       }
       currentPO = JSON.parse(JSON.stringify(found));
@@ -2083,7 +2162,12 @@ Contact: +91-8898517528</div>
       document.getElementById('po-vendor-name').value = po.vendorName || '';
       document.getElementById('po-vendor-addr').innerText = po.vendorAddr || '';
       document.getElementById('po-vendor-gstin').value = po.vendorGstin || '';
-      document.getElementById('po-vendor-contact').value = po.vendorContact || '';
+      document.getElementById('po-vendor-contact-name').value = po.vendorContactName || '';
+      document.getElementById('po-vendor-contact-phone').value = po.vendorContactPhone || po.vendorContact || '';
+      document.getElementById('po-vendor-contact-email').value = po.vendorContactEmail || '';
+      const revBtnLbl = document.getElementById('revise-po-btn-label');
+      if (revBtnLbl) revBtnLbl.textContent = 'R' + ((Number(po.revision) || 0) + 1);
+      updateEditorLockBtnUI();
       document.getElementById('po-ship-to').innerText = po.shipTo || '';
       document.getElementById('po-sow').innerHTML = po.sowHtml || '';
       document.getElementById('po-terms').innerHTML = po.termsHtml || '';
@@ -2109,6 +2193,9 @@ Contact: +91-8898517528</div>
       document.getElementById('m-vendor-name').value = po.vendorName || '';
       document.getElementById('m-vendor-addr').value = po.vendorAddr || '';
       document.getElementById('m-vendor-gstin').value = po.vendorGstin || '';
+      document.getElementById('m-vendor-contact-name').value = po.vendorContactName || '';
+      document.getElementById('m-vendor-contact-phone').value = po.vendorContactPhone || po.vendorContact || '';
+      document.getElementById('m-vendor-contact-email').value = po.vendorContactEmail || '';
 
       renderLineItems();
       updateTaxMode(po.taxMode || 'intra', true);
@@ -2168,10 +2255,16 @@ Contact: +91-8898517528</div>
       currentPO.vendorName = document.getElementById('po-vendor-name').value;
       currentPO.vendorAddr = document.getElementById('po-vendor-addr').innerText;
       currentPO.vendorGstin = document.getElementById('po-vendor-gstin').value.toUpperCase();
-      currentPO.vendorContact = document.getElementById('po-vendor-contact').value;
+      currentPO.vendorContactName = document.getElementById('po-vendor-contact-name').value;
+      currentPO.vendorContactPhone = document.getElementById('po-vendor-contact-phone').value;
+      currentPO.vendorContactEmail = document.getElementById('po-vendor-contact-email').value;
+      currentPO.vendorContact = [currentPO.vendorContactName, currentPO.vendorContactPhone, currentPO.vendorContactEmail].filter(Boolean).join(' | ');
       document.getElementById('m-vendor-name').value = currentPO.vendorName;
       document.getElementById('m-vendor-addr').value = currentPO.vendorAddr;
       document.getElementById('m-vendor-gstin').value = currentPO.vendorGstin;
+      document.getElementById('m-vendor-contact-name').value = currentPO.vendorContactName;
+      document.getElementById('m-vendor-contact-phone').value = currentPO.vendorContactPhone;
+      document.getElementById('m-vendor-contact-email').value = currentPO.vendorContactEmail;
       renderQRCode();
     }
 
@@ -2184,6 +2277,9 @@ Contact: +91-8898517528</div>
       if (field === 'vendorName') document.getElementById('po-vendor-name').value = val;
       if (field === 'vendorAddr') document.getElementById('po-vendor-addr').innerText = val;
       if (field === 'vendorGstin') document.getElementById('po-vendor-gstin').value = val;
+      if (field === 'vendorContactName') document.getElementById('po-vendor-contact-name').value = val;
+      if (field === 'vendorContactPhone') document.getElementById('po-vendor-contact-phone').value = val;
+      if (field === 'vendorContactEmail') document.getElementById('po-vendor-contact-email').value = val;
       onDocMetaChange();
       onVendorFieldChange();
     }
@@ -2684,17 +2780,198 @@ Contact: +91-8898517528</div>
       openShareModal();
     }
 
-    function openShareModal() {
+    function openShareModal(focusSection = 'wa') {
       if (!currentPO) return;
       if (!isOwner() && !isStatusLocked(currentPO.status)) {
         openOwnerLockModal('Staff cannot share unapproved Draft POs. Ask Owner (Mukund) to approve first.');
         return;
       }
+      const contactGreeting = currentPO.vendorContactName ? `Dear ${currentPO.vendorContactName},` : 'Dear Team,';
       const waText = `PURCHASE ORDER: ${currentPO.poNo}\nDate: ${currentPO.docDate}\nVendor: ${currentPO.vendorName || '-'}\nTotal Value: Rs. ${formatINR(currentPO.grandTotal || 0)} (incl. GST)\nDelivery By: ${currentPO.delDate || 'As agreed'}\n\nPlease acknowledge receipt and confirm dispatch schedule.\n- MG Transformer Services & Supplies`;
       document.getElementById('wa-message-preview').value = waText;
+      const emailToEl = document.getElementById('share-email-to');
+      if (emailToEl) emailToEl.value = currentPO.vendorContactEmail || '';
       document.getElementById('share-email-subject').value = `PURCHASE ORDER ${currentPO.poNo} - MG TRANSFORMER`;
-      document.getElementById('share-email-body').value = `Dear Team,\n\nPlease find attached our Purchase Order ${currentPO.poNo} dated ${currentPO.docDate} for INR ${formatINR(currentPO.grandTotal || 0)}. Kindly acknowledge receipt and share the expected dispatch schedule.`;
+      document.getElementById('share-email-body').value = `${contactGreeting}\n\nPlease find attached our Purchase Order ${currentPO.poNo} dated ${currentPO.docDate} for INR ${formatINR(currentPO.grandTotal || 0)}. Kindly acknowledge receipt and share the expected dispatch schedule.\n\nRegards,\nMG Transformer Services & Supplies`;
       document.getElementById('share-modal').classList.remove('hidden');
+      if (focusSection === 'email' && emailToEl) setTimeout(() => emailToEl.focus(), 80);
+    }
+
+    function openWhatsAppModal() { openShareModal('wa'); }
+    function openEmailModal() { openShareModal('email'); }
+
+    function normalizeContactPhoneInput(el, isMobile = false) {
+      if (!el) return;
+      const raw = String(el.value || '').trim();
+      if (!raw) return;
+      const parts = raw.split(/[,;/]+/).map(s => {
+        const digits = s.replace(/\D/g, '');
+        if (digits.length === 12 && digits.startsWith('91')) return digits.slice(2);
+        if (digits.length === 11 && digits.startsWith('0')) return digits.slice(1);
+        return digits || s.trim();
+      }).filter(Boolean);
+      el.value = parts.join(', ');
+      if (isMobile) syncFromMobile('vendorContactPhone', el.value);
+      else onVendorFieldChange();
+    }
+
+    async function pickPhoneContact() {
+      if (!('contacts' in navigator && 'ContactsManager' in window)) {
+        showToast('Phone Contacts picker works on Android Chrome. On desktop, use + Pick from Vendor Master or type directly.', 'info');
+        return;
+      }
+      try {
+        const picked = await navigator.contacts.select(['name', 'tel', 'email'], { multiple: false });
+        if (!picked || !picked.length) return;
+        const c = picked[0];
+        const name = (c.name && c.name[0]) ? c.name[0] : '';
+        const tel = (c.tel && c.tel.length) ? c.tel.map(t => t.replace(/\D/g, '').slice(-10)).join(', ') : '';
+        const email = (c.email && c.email[0]) ? c.email[0] : '';
+        if (name) document.getElementById('po-vendor-contact-name').value = name;
+        if (tel) document.getElementById('po-vendor-contact-phone').value = tel;
+        if (email) document.getElementById('po-vendor-contact-email').value = email;
+        onVendorFieldChange();
+        showToast('Contact details filled from phone!', 'success');
+      } catch (err) {
+        if (err.name !== 'AbortError') showToast('Could not read phone contact: ' + err.message, 'warn');
+      }
+    }
+
+    function updateEditorLockBtnUI() {
+      const btn = document.getElementById('editor-lock-btn');
+      if (!btn || !currentPO) return;
+      const locked = !!currentPO.ownerLocked;
+      btn.className = locked
+        ? 'owner-only-btn px-2.5 py-1.5 rounded-md text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white border border-amber-600 transition'
+        : 'owner-only-btn px-2.5 py-1.5 rounded-md text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 transition';
+      btn.innerHTML = locked
+        ? '<i class="fa-solid fa-lock mr-1"></i><span>Locked for Engineers</span>'
+        : '<i class="fa-solid fa-lock-open mr-1"></i><span>Lock for Engineers</span>';
+    }
+
+    async function toggleCurrentPOLock() {
+      if (!isOwner()) { openOwnerLockModal('Only Owner (Mukund) can lock or unlock Purchase Orders for Engineers.'); return; }
+      if (!currentPO) return;
+      currentPO.ownerLocked = !currentPO.ownerLocked;
+      updateEditorLockBtnUI();
+      await saveCurrentPO(false);
+      showToast(currentPO.ownerLocked ? `${currentPO.poNo} locked for Engineers.` : `${currentPO.poNo} unlocked for Engineers.`, 'info');
+    }
+
+    async function togglePOLockById(id) {
+      if (!isOwner()) { openOwnerLockModal('Only Owner (Mukund) can lock or unlock Purchase Orders for Engineers.'); return; }
+      const po = allPOs.find(p => p.id === id);
+      if (!po) return;
+      po.ownerLocked = !po.ownerLocked;
+      po.updatedAt = new Date().toISOString();
+      lsSet(STORAGE_KEYS.pos, JSON.stringify(allPOs));
+      await cloudSetDoc('purchase_orders', po.id, po);
+      renderAllDashboard();
+      showToast(po.ownerLocked ? `${po.poNo} locked for Engineers.` : `${po.poNo} unlocked for Engineers.`, 'info');
+    }
+
+    function duplicatePOAsNew(id) {
+      const src = allPOs.find(p => p.id === id);
+      if (!src) return;
+      const copy = JSON.parse(JSON.stringify(src));
+      const todayStr = new Date().toISOString().split('T')[0];
+      const nextSeq = computeNextSeq(todayStr);
+      copy.id = `po_${Date.now()}`;
+      copy.docDate = todayStr;
+      copy.seqNum = nextSeq;
+      copy.revision = 0;
+      copy.poNo = `PO-${getFYCode(todayStr)}-${getMonthMM(todayStr)}/${nextSeq}`;
+      copy.status = 'Draft';
+      copy.ownerLocked = false;
+      copy.stockPosted = false;
+      copy.reconLinked = false;
+      copy.reconStatus = 'Pending Bill';
+      copy.updatedAt = new Date().toISOString();
+      currentPO = copy;
+      populateEditorFromPO(currentPO);
+      showView('editor');
+      showToast(`Duplicated as new PO ${copy.poNo}`, 'success');
+    }
+
+    function reviseCurrentPO() {
+      if (!currentPO) return;
+      const copy = JSON.parse(JSON.stringify(currentPO));
+      copy.id = `po_${Date.now()}`;
+      copy.docDate = new Date().toISOString().split('T')[0];
+      copy.revision = (Number(currentPO.revision) || 0) + 1;
+      copy.poNo = String(currentPO.poNo || '').replace(/\s+R\d+$/, '') + ` R${copy.revision}`;
+      copy.status = 'Draft';
+      copy.ownerLocked = false;
+      copy.stockPosted = false;
+      copy.reconLinked = false;
+      copy.reconStatus = 'Pending Bill';
+      copy.updatedAt = new Date().toISOString();
+      currentPO = copy;
+      populateEditorFromPO(currentPO);
+      showToast(`Created Revision R${copy.revision} (Draft) without overwriting original.`, 'info');
+    }
+
+    function hydratePOForDashboardAction(id) {
+      const po = allPOs.find(p => p.id === id);
+      if (!po) { showToast('PO record not found.', 'error'); return null; }
+      currentPO = JSON.parse(JSON.stringify(po));
+      populateEditorFromPO(currentPO);
+      return currentPO;
+    }
+
+    function previewPOFromDashboard(id) {
+      const po = hydratePOForDashboardAction(id);
+      if (!po) return;
+      document.getElementById('preview-modal-title').textContent = `${po.poNo} — ${po.vendorName || 'Purchase Order'}`;
+      const src = document.getElementById('po-a4-sheet');
+      const clone = src.cloneNode(true);
+      clone.removeAttribute('id');
+      clone.querySelectorAll('.no-print').forEach(el => el.remove());
+      clone.querySelectorAll('input, textarea, [contenteditable]').forEach(el => {
+        if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+          const span = document.createElement('span');
+          span.className = el.className;
+          span.textContent = el.value;
+          el.replaceWith(span);
+        } else {
+          el.removeAttribute('contenteditable');
+        }
+      });
+      const body = document.getElementById('po-preview-body');
+      body.innerHTML = '';
+      body.appendChild(clone);
+      document.getElementById('po-preview-modal').classList.remove('hidden');
+    }
+
+    function printPOFromDashboard(id) {
+      const po = hydratePOForDashboardAction(id);
+      if (!po) return;
+      if (!isOwner() && !isStatusLocked(po.status)) {
+        openOwnerLockModal('Staff cannot print unapproved Draft POs. Ask Owner (Mukund) to approve first.');
+        return;
+      }
+      showView('editor');
+      setTimeout(() => window.print(), 250);
+    }
+
+    function whatsappPOFromDashboard(id) {
+      if (!hydratePOForDashboardAction(id)) return;
+      openWhatsAppModal();
+    }
+
+    function emailPOFromDashboard(id) {
+      if (!hydratePOForDashboardAction(id)) return;
+      openEmailModal();
+    }
+
+    function pngPOFromDashboard(id, btnEl) {
+      if (!hydratePOForDashboardAction(id)) return;
+      downloadUltraHdPng(btnEl);
+    }
+
+    function pdfPOFromDashboard(id, btnEl) {
+      if (!hydratePOForDashboardAction(id)) return;
+      makePdfToShare(btnEl);
     }
 
     async function captureA4OffscreenCanvas() {
@@ -2722,10 +2999,15 @@ Contact: +91-8898517528</div>
       }
     }
 
-    async function downloadUltraHdPng() {
-      const btn = document.getElementById('btn-hd-png');
-      btn.disabled = true;
-      btn.textContent = 'Rendering...';
+    async function downloadUltraHdPng(triggerBtn = null) {
+      if (!currentPO) { showToast('Open a PO first.', 'warn'); return; }
+      if (!isOwner() && !isStatusLocked(currentPO.status)) {
+        openOwnerLockModal('Staff cannot export unapproved Draft POs. Ask Owner (Mukund) to approve first.');
+        return;
+      }
+      const btn = triggerBtn || document.getElementById('btn-hd-png');
+      const origHtml = btn ? btn.innerHTML : '';
+      if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>'; }
       try {
         const canvas = await captureA4OffscreenCanvas();
         const url = canvas.toDataURL('image/png');
@@ -2738,15 +3020,19 @@ Contact: +91-8898517528</div>
       } catch (err) {
         showToast('PNG Export failed: ' + err.message, 'error');
       } finally {
-        btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-image"></i> Ultra-HD PNG';
+        if (btn) { btn.disabled = false; btn.innerHTML = origHtml || '<i class="fa-solid fa-image"></i> Ultra-HD PNG'; }
       }
     }
 
-    async function makePdfToShare() {
-      const btn = document.getElementById('btn-make-pdf-share');
-      btn.disabled = true;
-      btn.textContent = 'Generating PDF...';
+    async function makePdfToShare(triggerBtn = null) {
+      if (!currentPO) { showToast('Open a PO first.', 'warn'); return; }
+      if (!isOwner() && !isStatusLocked(currentPO.status)) {
+        openOwnerLockModal('Staff cannot export unapproved Draft POs. Ask Owner (Mukund) to approve first.');
+        return;
+      }
+      const btn = triggerBtn || document.getElementById('btn-make-pdf-share');
+      const origHtml = btn ? btn.innerHTML : '';
+      if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>'; }
       try {
         const jsPDFCtor = window.jspdf?.jsPDF || window.jsPDF;
         if (!jsPDFCtor) throw new Error('jsPDF library is still loading.');
@@ -2760,18 +3046,18 @@ Contact: +91-8898517528</div>
 
         const blob = pdf.output('blob');
         const file = new File([blob], fileName, { type: 'application/pdf' });
+        const shareMsg = document.getElementById('wa-message-preview')?.value || `Purchase Order ${currentPO.poNo}`;
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({ title: currentPO.poNo, files: [file], text: document.getElementById('wa-message-preview').value });
+          await navigator.share({ title: currentPO.poNo, files: [file], text: shareMsg });
         } else {
           pdf.save(fileName);
         }
         autoMarkSentAfterShare();
         showToast('PDF ready to share!', 'success');
       } catch (err) {
-        showToast('PDF Share error: ' + err.message, 'error');
+        if (err.name !== 'AbortError') showToast('PDF Share error: ' + err.message, 'error');
       } finally {
-        btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-file-pdf"></i> Make PDF to share';
+        if (btn) { btn.disabled = false; btn.innerHTML = origHtml || '<i class="fa-solid fa-file-pdf"></i> Make PDF to share'; }
       }
     }
 
@@ -2787,7 +3073,13 @@ Contact: +91-8898517528</div>
 
     function shareViaWhatsApp() {
       const msg = document.getElementById('wa-message-preview').value;
-      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+      const rawPhone = String(currentPO?.vendorContactPhone || '').split(/[,;/]+/)[0] || '';
+      const digits = rawPhone.replace(/\D/g, '');
+      const waNum = digits.length === 10 ? ('91' + digits) : (digits.length >= 11 ? digits : '');
+      const url = waNum
+        ? `https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank', 'noopener');
       autoMarkSentAfterShare();
     }
     function shareViaZohoWeb() {
