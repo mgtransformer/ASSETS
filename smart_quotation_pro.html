@@ -21,6 +21,9 @@
     <style>
         :root { --erp-border: #334155; --erp-bg-header: #ffffff; --erp-navy: #1e40af; --erp-orange: #ea580c; --erp-charcoal: #1c1c1e; }
         body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #0f172a; overflow-x: hidden; }
+        body.mg-locked { background-color: #0f172a !important; overflow: hidden !important; }
+        body.mg-locked #app-header, body.mg-locked main, body.mg-locked .modal-backdrop { display: none !important; }
+        @keyframes mgSpin { to { transform: rotate(360deg); } }
         
         /* Editor Specific Styles */
         .document-container { background: #ffffff; max-width: 210mm; min-height: 297mm; margin: 0 auto; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); padding: 10mm; box-sizing: border-box; font-size: 11px; line-height: 1.4; color: #1c1c1e; -webkit-font-smoothing: antialiased; }
@@ -201,7 +204,7 @@
         }
     </style>
 </head>
-<body class="flex flex-col min-h-screen">
+<body class="flex flex-col min-h-screen mg-locked"><div id="mgGate" style="position:fixed;inset:0;z-index:99999;background:linear-gradient(145deg,#0f172a 0%,#1e293b 55%,#0f172a 100%);display:flex;align-items:center;justify-content:center;padding:20px;font-family:'Inter',system-ui,sans-serif"><div style="width:100%;max-width:420px;background:#ffffff;border-radius:18px;padding:30px 26px;box-shadow:0 24px 60px rgba(0,0,0,0.45);border-top:4px solid #ea580c;text-align:center"><img src="./MG_LOGO_WITH_NAME-removebg-preview.png" onerror="this.style.display='none'" alt="MG Transformer" style="height:46px;width:auto;margin:0 auto 14px;display:block;object-fit:contain"><h2 id="mgGateTitle" style="margin:0 0 6px;font-size:20px;font-weight:800;color:#0f172a;letter-spacing:-0.01em">MG Transformer Workspace</h2><p id="mgGateSub" style="margin:0 0 20px;font-size:13px;line-height:1.5;color:#475569">Sign in with your authorized Google account to access Smart Quotation PRO.</p><div id="mgGateKeyWrap" style="display:none;margin-bottom:14px;text-align:left"><label style="display:block;font-size:11px;font-weight:700;color:#334155;margin-bottom:5px;text-transform:uppercase;letter-spacing:0.04em">Firebase Web API Key (Required to connect Google Sign-In)</label><input id="mgGateKeyInput" type="password" placeholder="Paste Firebase API Key (AIzaSy...)" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:13px;outline:none;margin-bottom:10px"><button id="mgGateKeySave" type="button" style="width:100%;padding:10px 16px;border:none;border-radius:10px;background:#ea580c;color:#fff;font-size:13px;font-weight:700;cursor:pointer">Continue to Google Sign-In</button></div><button id="mgGateBtn" type="button" disabled style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 18px;border:1.5px solid #cbd5e1;border-radius:10px;background:#ffffff;color:#0f172a;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,0.06)"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Continue with Google</span></button><div id="mgGateSetupWrap" style="display:none;text-align:left"><div style="margin-bottom:10px"><label style="display:block;font-size:11px;font-weight:700;color:#334155;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.04em">1. Firebase Web API Key</label><input id="mgSetupFb" type="password" placeholder="AIzaSy..." style="width:100%;box-sizing:border-box;padding:9px 12px;border:1.5px solid #cbd5e1;border-radius:9px;font-size:13px;outline:none"></div><div style="margin-bottom:10px"><label style="display:block;font-size:11px;font-weight:700;color:#334155;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.04em">2. Gemini API Key</label><input id="mgSetupGemini" type="password" placeholder="AIzaSy..." style="width:100%;box-sizing:border-box;padding:9px 12px;border:1.5px solid #cbd5e1;border-radius:9px;font-size:13px;outline:none"></div><div style="margin-bottom:14px"><label style="display:block;font-size:11px;font-weight:700;color:#334155;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.04em">3. Device Sync PIN</label><input id="mgSetupPin" type="password" placeholder="Enter shared Sync PIN" style="width:100%;box-sizing:border-box;padding:9px 12px;border:1.5px solid #cbd5e1;border-radius:9px;font-size:13px;outline:none"></div><button id="mgSetupSaveBtn" type="button" style="width:100%;padding:11px 16px;border:none;border-radius:10px;background:#059669;color:#fff;font-size:14px;font-weight:700;cursor:pointer">Save &amp; Open Dashboard</button></div><div id="mgGateLoading" style="display:none;padding:14px 0"><div style="width:28px;height:28px;border:3px solid #e2e8f0;border-top-color:#ea580c;border-radius:50%;margin:0 auto 10px;animation:mgSpin 0.8s linear infinite"></div><div id="mgGateLoadText" style="font-size:13px;font-weight:700;color:#334155">Syncing your workspace &amp; Quotations...</div></div><p id="mgGateMsg" style="margin:12px 0 0;min-height:18px;font-size:12px;font-weight:600;color:#dc2626"></p></div></div>
 
     <script>
         var __IS_FROZEN_QUOTE__ = false; 
@@ -1415,8 +1418,57 @@
     <!-- Firebase Logic -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc as _setDoc, deleteDoc as _deleteDoc, onSnapshot, collection, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const OWNER='mukund.gawale.0@gmail.com';
+        const STAFF=['akshay.mgtransformer@gmail.com','soham.mgtransformer@gmail.com'];
+        const isOwner=()=>window.mgRole==='owner';
+        const LOCKED=['approved','sent','accepted'];
+        const isLockedStatus=s=>LOCKED.includes(String(s||'').trim().toLowerCase());
+        function deny(m){ if(typeof window.showAlert==='function') window.showAlert('Owner Control',m,'error'); else alert(m); throw new Error(m); }
+        async function setDoc(ref,data,opt){
+            if(!isOwner() && ref.path.includes('/quotations/')){
+                const old=await getDoc(ref);
+                const oldSt=old.exists()?String(old.data().status||'').trim().toLowerCase():'';
+                if(old.exists() && String(data.status||'').trim().toLowerCase()==='sent' && ['approved','sent'].includes(oldSt)) return _setDoc(ref,{status:'Sent'},{merge:true});
+                if(old.exists() && isLockedStatus(old.data().status)) deny('This quotation is approved and locked under Owner Control. Only the owner can change it.');
+                if(data.status && String(data.status).trim().toLowerCase()!=='draft') data={...data,status:'Draft'};
+            }
+            return _setDoc(ref,data,opt);
+        }
+        async function deleteDoc(ref){ if(!isOwner()) deny('Only the owner can delete.'); return _deleteDoc(ref); }
+        function mgUnlockApp(){
+            window.mgAuthComplete = true;
+            if (typeof window.initAppAfterAuth === 'function') window.initAppAfterAuth();
+            document.body.classList.remove('mg-locked');
+            document.getElementById('mgGate')?.remove();
+            if (typeof window.showToast === 'function' && window.mgUserName) {
+                window.showToast(`Welcome${window.mgRole === 'owner' ? ' back' : ''}, ${window.mgUserName}${window.mgRole === 'owner' ? ' (Owner)' : ''}`);
+            }
+        }
+        async function mgLogin(auth){
+            await auth.authStateReady();
+            const role=u=>{const e=u&&u.email&&u.email.toLowerCase(); return e===OWNER?'owner':STAFF.includes(e)?'staff':null;};
+            const today=new Date().toDateString();
+            if(localStorage.getItem('mg_login_day')!==today && auth.currentUser) await signOut(auth);
+            if(!role(auth.currentUser)){
+                const btn=document.getElementById('mgGateBtn');
+                const msg=document.getElementById('mgGateMsg');
+                if(btn){ btn.style.display='flex'; btn.disabled=false; }
+                await new Promise(done=>{ btn.onclick=async()=>{
+                    btn.disabled=true; if(msg) msg.textContent='';
+                    try{ const r=await signInWithPopup(auth,new GoogleAuthProvider());
+                        if(role(r.user)){ done(); }
+                        else { await signOut(auth); if(msg) msg.textContent='This Google account is not authorized for MG Transformer Workspace.'; btn.disabled=false; }
+                    }catch(e){ if(msg) msg.textContent=e.message; btn.disabled=false; }
+                }; });
+            }
+            window.mgRole=role(auth.currentUser);
+            const em=(auth.currentUser?.email||'').toLowerCase();
+            window.mgUserName=em===OWNER?'Mukund':(em.startsWith('akshay')?'Akshay':(em.startsWith('soham')?'Soham':(auth.currentUser?.displayName||'Team Member').split(' ')[0]));
+            localStorage.setItem('mg_login_day',today);
+        }
 
         const MY_FIREBASE_CONFIG = {
             authDomain: "mg-quotation-pro.firebaseapp.com",
@@ -1428,6 +1480,7 @@
         const appIdentifier = 'mg-quote-pro';
         let app, db, auth, userId;
         let quotesPath = '', itemMasterPath = '', custMasterPath = '', contactMasterPath = '';
+        let _firstSyncDone = null;
         
         window.quotesData = [];
         window.itemMasterData = [];
@@ -1436,13 +1489,45 @@
 
         async function initFirebase() {
             try {
-                if (window.location.protocol === 'content:') throw new Error("Opened from local Downloads (content://). Open via HTTPS for Cloud Sync.");
-                let fbKey = '', pin = '';
+                if (window.__IS_FROZEN_QUOTE__) {
+                    mgUnlockApp();
+                    return;
+                }
+                if (window.location.protocol === 'content:' || window.location.protocol === 'file:') {
+                    const msg = document.getElementById('mgGateMsg');
+                    const gBtn = document.getElementById('mgGateBtn');
+                    if (gBtn) gBtn.style.display = 'none';
+                    if (msg) msg.textContent = 'Please open via the live HTTPS web link for Google Sign-In.';
+                    return;
+                }
+                let fbKey = '', geminiKey = '', pin = '';
                 try {
-                    fbKey = localStorage.getItem('mg_quote_fb_key') || localStorage.getItem('mg_dc_fb_key') || '';
-                    pin = localStorage.getItem('mg_quote_sync_pin') || localStorage.getItem('mg_dc_sync_pin') || '';
+                    fbKey = (localStorage.getItem('mg_quote_fb_key') || localStorage.getItem('mg_dc_fb_key') || '').trim();
+                    geminiKey = (localStorage.getItem('mg_quote_gemini_key') || '').trim();
+                    pin = (localStorage.getItem('mg_quote_sync_pin') || localStorage.getItem('mg_dc_sync_pin') || '').trim();
                 } catch(err) {}
-                if(!fbKey || !pin) throw new Error("Credentials missing. Running local only.");
+                if (!fbKey) {
+                    const wrap = document.getElementById('mgGateKeyWrap');
+                    const inp = document.getElementById('mgGateKeyInput');
+                    const saveBtn = document.getElementById('mgGateKeySave');
+                    const gBtn = document.getElementById('mgGateBtn');
+                    const msg = document.getElementById('mgGateMsg');
+                    if (wrap && inp && saveBtn) {
+                        wrap.style.display = 'block';
+                        if (gBtn) gBtn.style.display = 'none';
+                        fbKey = await new Promise(resolve => {
+                            saveBtn.onclick = () => {
+                                const v = (inp.value || '').trim();
+                                if (!v) { if (msg) msg.textContent = 'Please enter your Firebase Web API Key to continue.'; return; }
+                                try { localStorage.setItem('mg_quote_fb_key', v); } catch(_) {}
+                                if (msg) msg.textContent = '';
+                                wrap.style.display = 'none';
+                                if (gBtn) gBtn.style.display = 'flex';
+                                resolve(v);
+                            };
+                        });
+                    }
+                }
 
                 document.getElementById('cloud-status').innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Connecting...';
                 if (!app) { 
@@ -1450,40 +1535,83 @@
                     auth = getAuth(app); 
                     db = getFirestore(app); 
                 }
-                
-                await Promise.race([
-                    signInAnonymously(auth),
-                    new Promise((_, rej) => setTimeout(() => rej(new Error("Cloud Sync timed out.")), 7000))
-                ]);
-                
-                onAuthStateChanged(auth, (user) => {
-                    if (user) {
-                        userId = `custom_sync_${pin}`; 
-                        quotesPath = `artifacts/${appIdentifier}/users/${userId}/quotations`;
-                        itemMasterPath = `artifacts/${appIdentifier}/users/${userId}/item_master`;
-                        custMasterPath = `artifacts/${appIdentifier}/users/${userId}/customer_master`;
-                        contactMasterPath = `artifacts/${appIdentifier}/users/${userId}/contact_master`;
-                        termsMasterPath = `artifacts/${appIdentifier}/users/${userId}/terms_master`;
-                        
-                        document.getElementById('cloud-status').innerHTML = '<i class="fa-solid fa-cloud text-emerald-400"></i> Cloud Synced';
-                        setupListeners();
-                    }
-                });
+
+                // Step 1: Google Sign-In
+                await mgLogin(auth);
+
+                // Step 2: Verify Firebase API Key, Gemini API Key & Device Sync PIN BEFORE showing dashboard
+                try {
+                    fbKey = (localStorage.getItem('mg_quote_fb_key') || fbKey || '').trim();
+                    geminiKey = (localStorage.getItem('mg_quote_gemini_key') || '').trim();
+                    pin = (localStorage.getItem('mg_quote_sync_pin') || localStorage.getItem('mg_dc_sync_pin') || '').trim();
+                } catch(_) {}
+                if (!fbKey || !geminiKey || !pin) {
+                    const gBtn = document.getElementById('mgGateBtn');
+                    const setupWrap = document.getElementById('mgGateSetupWrap');
+                    const title = document.getElementById('mgGateTitle');
+                    const sub = document.getElementById('mgGateSub');
+                    const msg = document.getElementById('mgGateMsg');
+                    const fInp = document.getElementById('mgSetupFb');
+                    const gInp = document.getElementById('mgSetupGemini');
+                    const pInp = document.getElementById('mgSetupPin');
+                    const sBtn = document.getElementById('mgSetupSaveBtn');
+                    if (gBtn) gBtn.style.display = 'none';
+                    if (title) title.textContent = `Welcome, ${window.mgUserName || 'Team'}`;
+                    if (sub) sub.textContent = 'Complete your workspace credentials below to unlock the dashboard.';
+                    if (fInp) fInp.value = fbKey;
+                    if (gInp) gInp.value = geminiKey;
+                    if (pInp) pInp.value = pin;
+                    if (setupWrap) setupWrap.style.display = 'block';
+                    await new Promise(resolve => {
+                        sBtn.onclick = () => {
+                            const nf = (fInp.value || '').trim();
+                            const ng = (gInp.value || '').trim();
+                            const np = (pInp.value || '').trim();
+                            if (!nf || !ng || !np) {
+                                if (msg) msg.textContent = 'Please enter Firebase API Key, Gemini API Key, and Device Sync PIN.';
+                                return;
+                            }
+                            fbKey = nf; geminiKey = ng; pin = np;
+                            try {
+                                localStorage.setItem('mg_quote_fb_key', fbKey);
+                                localStorage.setItem('mg_quote_gemini_key', geminiKey);
+                                localStorage.setItem('mg_quote_sync_pin', pin);
+                            } catch(_) {}
+                            if (msg) msg.textContent = '';
+                            setupWrap.style.display = 'none';
+                            resolve();
+                        };
+                    });
+                }
+
+                // Step 3: Sync cloud data while still behind the gate, then reveal dashboard cleanly
+                const gBtn = document.getElementById('mgGateBtn');
+                const loadBox = document.getElementById('mgGateLoading');
+                const sub = document.getElementById('mgGateSub');
+                if (gBtn) gBtn.style.display = 'none';
+                if (sub) sub.textContent = 'Authenticated. Preparing your live dashboard...';
+                if (loadBox) loadBox.style.display = 'block';
+
+                const firstSyncPromise = new Promise(resolve => { _firstSyncDone = resolve; });
+                userId = `custom_sync_${pin}`;
+                quotesPath = `artifacts/${appIdentifier}/users/${userId}/quotations`;
+                itemMasterPath = `artifacts/${appIdentifier}/users/${userId}/item_master`;
+                custMasterPath = `artifacts/${appIdentifier}/users/${userId}/customer_master`;
+                contactMasterPath = `artifacts/${appIdentifier}/users/${userId}/contact_master`;
+                termsMasterPath = `artifacts/${appIdentifier}/users/${userId}/terms_master`;
+                document.getElementById('cloud-status').innerHTML = '<i class="fa-solid fa-cloud text-emerald-400"></i> Cloud Synced';
+                setupListeners();
+
+                await Promise.race([firstSyncPromise, new Promise(r => setTimeout(r, 3500))]);
+                mgUnlockApp();
             } catch(e) {
                 console.warn(e.message);
-                document.getElementById('cloud-status').innerHTML = '<i class="fa-solid fa-hard-drive text-amber-500"></i> LOCAL ONLY';
-                db = null; userId = null;
-                try {
-                    window.quotesData = JSON.parse(localStorage.getItem('mg_quote_local_data')) || [];
-                    window.itemMasterData = JSON.parse(localStorage.getItem('mg_quote_local_items')) || [];
-                    window.custMasterData = JSON.parse(localStorage.getItem('mg_quote_local_custs')) || [];
-                    window.contactMasterData = JSON.parse(localStorage.getItem('mg_quote_local_contacts')) || [];
-                    const savedTerms = JSON.parse(localStorage.getItem('mg_quote_custom_terms_master') || 'null');
-                    if (savedTerms && typeof savedTerms === 'object') window.customTermsMaster = Object.assign({ payment:[], delivery:[], freight:[], warranty:[], pf:[], insurance:[], ld:[], validity:[] }, savedTerms);
-                } catch(_) {}
-                if (typeof window.backfillDirectoriesFromQuotes === 'function') window.backfillDirectoriesFromQuotes();
-                if (typeof window.updateFYDropdown === 'function') window.updateFYDropdown();
-                if (typeof window.renderDashboard === 'function') window.renderDashboard();
+                const msg = document.getElementById('mgGateMsg');
+                const loadBox = document.getElementById('mgGateLoading');
+                const gBtn = document.getElementById('mgGateBtn');
+                if (loadBox) loadBox.style.display = 'none';
+                if (gBtn) { gBtn.style.display = 'flex'; gBtn.disabled = false; }
+                if (msg) msg.textContent = e.message || 'Sign-in failed. Please try again.';
             }
         }
 
@@ -1496,6 +1624,7 @@
                 window.quotesData = [];
                 snap.forEach(doc => window.quotesData.push({ id: doc.id, ...doc.data() }));
                 try { localStorage.setItem('mg_quote_local_data', JSON.stringify(window.quotesData)); } catch(_) {}
+                if (_firstSyncDone) { const fn = _firstSyncDone; _firstSyncDone = null; fn(); }
                 const seqDate=document.getElementById('doc-date').value;
                 if(!document.getElementById('internal_quote_id').value && !window._manualQuoteSeqEdited && seqDate){document.getElementById('doc-seq-num').value=nextDirectoryQuoteSequence(seqDate);window.updateDocNumberDisplay(true);}
                 window.updateFYDropdown();
@@ -1638,12 +1767,27 @@
         }
 
         window.changeQuoteStatus = async function(id, newStatus) {
-            if(!db || !userId) { const row=(window.quotesData||[]).find(q=>q.id===id);if(row){row.status=newStatus;localStorage.setItem('mg_quote_local_data',JSON.stringify(window.quotesData));window.renderDashboard();}return; }
+            const existing = (window.quotesData || []).find(q => String(q.id) === String(id));
+            if (!isOwner()) {
+                const cur = String((existing && existing.status) || 'Draft').trim().toLowerCase();
+                const nxt = String(newStatus || '').trim().toLowerCase();
+                if (!(nxt === 'sent' && ['approved', 'sent'].includes(cur))) {
+                    const msg = isLockedStatus(cur)
+                        ? 'This quotation is approved and locked under Owner Control. Only the owner can change its status.'
+                        : 'Only the owner can approve or change quotation status.';
+                    if (typeof window.showAlert === 'function') window.showAlert('Owner Control', msg, 'error');
+                    else alert(msg);
+                    window.renderDashboard();
+                    return false;
+                }
+            }
+            if(!db || !userId) { const row=(window.quotesData||[]).find(q=>q.id===id);if(row){row.status=newStatus;localStorage.setItem('mg_quote_local_data',JSON.stringify(window.quotesData));window.renderDashboard();}return true; }
             try {
                 await setDoc(doc(db, quotesPath, id), { status: newStatus }, { merge: true });
                 const idx = window.quotesData.findIndex(q => q.id === id);
                 if(idx > -1) { window.quotesData[idx].status = newStatus; window.renderDashboard(); }
-            } catch(e) { console.error(e); }
+                return true;
+            } catch(e) { console.error(e); window.renderDashboard(); return false; }
         }
 
         window.deleteQuote = async function(id) {
@@ -1918,7 +2062,7 @@
                                 <button onclick="previewQuote(${escapeHTML(JSON.stringify(String(q.id)))})" class="text-slate-400 hover:text-indigo-600 bg-slate-50 hover:bg-indigo-50 px-2 py-1.5 rounded border border-slate-200 hover:border-indigo-200 transition" title="Preview this quotation in Chrome"><i class="fa-solid fa-eye"></i></button>
                                 <button onclick="reviseQuoteFromDirectory(${escapeHTML(JSON.stringify(String(q.id)))})" class="text-amber-600 hover:text-amber-800 bg-amber-50 hover:bg-amber-100 px-2 py-1.5 rounded border border-amber-200 transition" title="Revise Quotation (R1, R2...)"><i class="fa-solid fa-code-branch"></i></button>
                                 <button onclick="duplicateQuote(${escapeHTML(JSON.stringify(String(q.id)))})" class="text-slate-400 hover:text-orange-600 bg-slate-50 hover:bg-orange-50 px-2 py-1.5 rounded border border-slate-200 hover:border-orange-200 transition" title="Duplicate as New Quote"><i class="fa-solid fa-copy"></i></button>
-                                <button onclick="loadQuoteForEdit(${escapeHTML(JSON.stringify(String(q.id)))})" class="text-slate-400 hover:text-blue-600 bg-slate-50 hover:bg-blue-50 px-2 py-1.5 rounded border border-slate-200 hover:border-blue-200 transition" title="Edit Data"><i class="fa-solid fa-pen"></i></button>
+                                <button onclick="loadQuoteForEdit(${escapeHTML(JSON.stringify(String(q.id)))})" class="${(window.mgRole !== 'owner' && ['approved','sent','accepted'].includes(String(q.status||'').trim().toLowerCase())) ? 'text-amber-600 bg-amber-50 hover:bg-amber-100 border-amber-300' : 'text-slate-400 hover:text-blue-600 bg-slate-50 hover:bg-blue-50 border-slate-200 hover:border-blue-200'} px-2 py-1.5 rounded border transition" title="${(window.mgRole !== 'owner' && ['approved','sent','accepted'].includes(String(q.status||'').trim().toLowerCase())) ? 'Locked — Owner Control Only' : 'Edit Data'}"><i class="fa-solid ${(window.mgRole !== 'owner' && ['approved','sent','accepted'].includes(String(q.status||'').trim().toLowerCase())) ? 'fa-lock' : 'fa-pen'}"></i></button>
                                 <button onclick="deleteQuote(${escapeHTML(JSON.stringify(String(q.id)))})" class="text-slate-400 hover:text-red-600 bg-slate-50 hover:bg-red-50 px-2 py-1.5 rounded border border-slate-200 hover:border-red-200 transition" title="Delete"><i class="fa-solid fa-trash"></i></button>
                             </td>
                         </tr>
@@ -1943,7 +2087,7 @@
         window.toggleVisibleQuoteSelection=function(checked){document.querySelectorAll('.quote-row-select').forEach(box=>{box.checked=checked;if(checked)selectedQuoteIds.add(String(box.value));else selectedQuoteIds.delete(String(box.value));});const n=document.getElementById('selected-quotes-count');if(n)n.textContent=selectedQuoteIds.size+' selected';};
         window.exportSelectedQuotes=function(format){const selected=(window.quotesData||[]).filter(q=>selectedQuoteIds.has(String(q.id)));if(!selected.length)return window.showAlert('Select quotations','Choose one or more quotations from the directory first.','info');let content,type,filename;if(format==='json'){content=JSON.stringify({exportedAt:new Date().toISOString(),quotes:selected},null,2);type='application/json';filename='selected-quotations-'+new Date().toISOString().slice(0,10)+'.json';}else{const cols=['Quote No','Date','Client','City','Basic Value','Total Amount','Status'];const esc=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';content=[cols.map(esc).join(','),...selected.map(q=>[q.quoteNo,q.date,q.clientName,q.clientCity,q.basicAmount,q.amount,q.status].map(esc).join(','))].join('\r\n');type='text/csv;charset=utf-8';filename='selected-quotations-'+new Date().toISOString().slice(0,10)+'.csv';}const blob=new Blob(['\ufeff',content],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 
-        window.previewQuote=function(id){const quote=(window.quotesData||[]).find(q=>String(q.id)===String(id));if(!quote||!quote.stateData)return window.showAlert('Preview unavailable','This directory record has no saved quotation details to preview. Import or edit it to add the full quotation data.','info');const frame=document.getElementById('quote-preview-frame');document.getElementById('quote-preview-title').textContent=(quote.quoteNo||'Quotation')+' — '+(quote.clientName||'Client');let html='<!DOCTYPE html>'+document.documentElement.outerHTML;html=html.replace('var __IS_FROZEN_QUOTE__ = false;','var __IS_FROZEN_QUOTE__ = true;');const previewStyle='<style id="codex-preview-style">html,body{background:#fff!important;height:auto!important;min-height:100%!important;overflow:auto!important}#app-header,#dashboard-view,.no-print,.modal-backdrop{display:none!important}#editor-view{display:block!important;overflow:visible!important;background:#fff!important;padding:0!important}#document-area{margin:0 auto!important;box-shadow:none!important}</style>';html=html.replace('</head>',previewStyle+'</head>');frame.onload=function(){try{const w=frame.contentWindow;w.__IS_FROZEN_QUOTE__=true;w.deserializeState(JSON.parse(JSON.stringify(quote.stateData)));const idEl=w.document.getElementById('internal_quote_id');if(idEl)idEl.value=quote.id;w.calculate();}catch(e){console.warn('Could not load quotation preview',e);}};frame.srcdoc=html;const modal=document.getElementById('quote-preview-modal');modal.classList.remove('hidden');};
+        window.previewQuote=function(id){const quote=(window.quotesData||[]).find(q=>String(q.id)===String(id));if(!quote||!quote.stateData)return window.showAlert('Preview unavailable','This directory record has no saved quotation details to preview. Import or edit it to add the full quotation data.','info');const frame=document.getElementById('quote-preview-frame');document.getElementById('quote-preview-title').textContent=(quote.quoteNo||'Quotation')+' — '+(quote.clientName||'Client');let html='<!DOCTYPE html>'+document.documentElement.outerHTML;html=html.replace('var __IS_FROZEN_QUOTE__ = false;','var __IS_FROZEN_QUOTE__ = true;');const previewStyle='<style id="codex-preview-style">html,body{background:#fff!important;height:auto!important;min-height:100%!important;overflow:auto!important}#mgGate,#app-header,#dashboard-view,.no-print,.modal-backdrop{display:none!important}#editor-view{display:block!important;overflow:visible!important;background:#fff!important;padding:0!important}#document-area{margin:0 auto!important;box-shadow:none!important}</style>';html=html.replace('</head>',previewStyle+'</head>');frame.onload=function(){try{const w=frame.contentWindow;w.__IS_FROZEN_QUOTE__=true;w.document.body.classList.remove('mg-locked');w.deserializeState(JSON.parse(JSON.stringify(quote.stateData)));const idEl=w.document.getElementById('internal_quote_id');if(idEl)idEl.value=quote.id;w.calculate();}catch(e){console.warn('Could not load quotation preview',e);}};frame.srcdoc=html;const modal=document.getElementById('quote-preview-modal');modal.classList.remove('hidden');};
         window.closeQuotePreview=function(){document.getElementById('quote-preview-modal').classList.add('hidden');document.getElementById('quote-preview-frame').srcdoc='';};
         window.printQuotePreview=function(){const frame=document.getElementById('quote-preview-frame');if(frame&&frame.contentWindow)frame.contentWindow.print();};
         window.downloadQuotePreviewHTML=function(){const frame=document.getElementById('quote-preview-frame');try{if(frame&&frame.contentWindow&&typeof frame.contentWindow.saveAsHTMLOffline==='function')frame.contentWindow.saveAsHTMLOffline();}catch(e){window.showAlert('Export unavailable','The quotation preview is still loading. Please wait a moment and try again.','info');}};
@@ -1973,8 +2117,16 @@
         };
 
         window.loadQuoteForEdit = function(id) {
-            const quote = window.quotesData.find(q => q.id === id);
-            if(quote && quote.stateData) {
+            const quote = (window.quotesData || []).find(q => String(q.id) === String(id));
+            if (!quote) return;
+            const normStatus = String(quote.status || 'Draft').trim().toLowerCase();
+            if (window.mgRole !== 'owner' && ['approved', 'sent', 'accepted'].includes(normStatus)) {
+                const warnMsg = `Quotation ${quote.quoteNo || ''} is marked as "${quote.status}" and is locked under Owner Control.\n\nOnly the Owner can edit locked Quotations. You can Preview, Print, Share, Revise, or use Duplicate to create a new draft.`;
+                if (typeof window.showAlert === 'function') window.showAlert('Owner Control — Editing Locked', warnMsg, 'error');
+                else alert(warnMsg);
+                return;
+            }
+            if(quote.stateData) {
                 window._manualQuoteSeqEdited = false;
                 document.getElementById('internal_quote_id').value = quote.id;
                 document.getElementById('editor_mode_text').innerHTML = `Editing <span class="text-orange-500">${quote.quoteNo}</span>`;
@@ -4788,7 +4940,7 @@ ${JSON.stringify(pendingAIState)}`;
             sh.classList.add('opacity-0'); document.getElementById('mobile-quote-action-card').classList.add('translate-y-6');
             setTimeout(() => sh.classList.add('hidden'), 200);
         };
-        window.changeQuoteStatusFromSheet = async (st) => { if (!activeSheetQuoteId) return; await changeQuoteStatus(activeSheetQuoteId, st); closeMobileActionSheet(); showToast('Status updated to ' + st); };
+        window.changeQuoteStatusFromSheet = async (st) => { if (!activeSheetQuoteId) return; const ok = await changeQuoteStatus(activeSheetQuoteId, st); closeMobileActionSheet(); if (ok) showToast('Status updated to ' + st); };
         window.runMobileSheetAction = (act) => {
             const id = activeSheetQuoteId; closeMobileActionSheet(); if (!id) return;
             if (act === 'edit') loadQuoteForEdit(id);
@@ -5790,7 +5942,12 @@ ${JSON.stringify(pendingAIState)}`;
             });
         };
 
-        window.onload = function() {
+        window.mgQuotePng = () => generateUltraHdQuotePngBlob();
+        window.mgQuoteName = () => getQuoteBaseFilename();
+
+        window.initAppAfterAuth = function() {
+            if (window._mgAppInited) return;
+            window._mgAppInited = true;
             applyResponsiveLayout();
             if(window.__IS_FROZEN_QUOTE__) {
                 console.log("Frozen Quote Loaded. Auto-save is suppressed.");
@@ -5807,14 +5964,73 @@ ${JSON.stringify(pendingAIState)}`;
             } else { createNewQuote(); }
             
             if(!document.getElementById('internal_quote_id').value) updateDocNumberDisplay();
-            // Always open on Dashboard (Home) so all quotations & directories are immediately accessible
             switchView('dashboard');
-            if(!(safeGetLS('mg_quote_fb_key') && safeGetLS('mg_quote_sync_pin'))) {
-                setTimeout(() => window.showAlert("Welcome to Quote PRO", "Click Settings to add your Sync PIN & Firebase Key to unlock Cloud features.", "info"), 1000);
-            }
             if (typeof window.backfillDirectoriesFromQuotes === 'function') window.backfillDirectoriesFromQuotes();
             resetQuoteHistory();
         };
+
+        window.onload = function() {
+            applyResponsiveLayout();
+            if (window.__IS_FROZEN_QUOTE__ || window.mgAuthComplete) {
+                window.initAppAfterAuth();
+            }
+        };
     </script>
+<script>
+window.addEventListener('load',()=>{
+  ['exportSelectedQuotes','exportLocalBackup','handleRestoreBackup','deleteQuote'].forEach(n=>{
+    const f=window[n]; if(typeof f!=='function') return;
+    window[n]=function(...a){ if(window.mgRole!=='owner'){ if(typeof window.showAlert==='function') window.showAlert('Owner Control','Only the owner can perform this action.','error'); else alert('Only the owner can do this.'); return; } return f.apply(this,a); };
+  });
+});
+</script>
+<script>
+window.addEventListener('load',()=>{
+  const LOCKED=['approved','sent','accepted'];
+  const staff=()=>window.mgRole!=='owner';
+  const locked=id=>{const q=(window.quotesData||[]).find(x=>String(x.id)===String(id)); return !!q&&LOCKED.includes(String(q.status||'').trim().toLowerCase());};
+  const current=()=>document.getElementById('internal_quote_id')?.value||'';
+  const warn=(title,msg)=>{ if(typeof window.showAlert==='function') window.showAlert(title,msg,'error'); else alert(msg); };
+  const guard=(n,blocked,title,msg)=>{const f=window[n]; if(typeof f!=='function') return;
+    window[n]=function(...a){ if(staff()&&blocked(...a)){ warn(title,msg); return; } return f.apply(this,a); };};
+  const wait='This quotation is not approved yet. It can be printed or shared only after Owner approval.';
+  guard('shareQuoteFromDirectory',id=>!locked(id),'Approval Required',wait);
+  ['openWhatsAppModal','openEmailModal','launchEmailShare','saveNamedVectorPDF','saveNamedVectorPDFFromEmail','printQuotePreview','downloadQuotePreviewHTML','downloadUltraHdQuotePngOnly','nativeShareQuotePNG','saveAsHTMLOffline'].forEach(n=>guard(n,()=>!locked(n.includes('Preview')?window.mgPreviewId:current()),'Approval Required',wait));
+  const origPrint=window.print; if(typeof origPrint==='function') window.print=function(...a){ if(!window.__IS_FROZEN_QUOTE__&&staff()&&!locked(current())){ warn('Approval Required',wait); return; } return origPrint.apply(this,a); };
+  const pv=window.previewQuote; if(pv) window.previewQuote=function(id){window.mgPreviewId=id; return pv.apply(this,arguments);};
+});
+</script>
+<script>
+window.addEventListener('load',()=>{
+  const box=document.getElementById('wa-message-preview'); if(!box) return;
+  const btn=document.createElement('button'); btn.type='button'; let file=null, key='';
+  const label='Make PDF to share';
+  btn.textContent=label; btn.style.cssText='display:block;width:100%;margin:8px 0;padding:10px;border-radius:8px;background:#c2410c;color:#fff;font-weight:700';
+  box.after(btn);
+  const stamp=()=>JSON.stringify(window.serializeState());
+  btn.onclick=async()=>{
+    try{
+      if(file && key===stamp()){
+        if(navigator.canShare && navigator.canShare({files:[file]})) await navigator.share({files:[file],text:box.value});
+        else { const l=document.createElement('a'); l.href=URL.createObjectURL(file); l.download=file.name; l.click(); }
+        btn.textContent=label; file=null; return;
+      }
+      btn.disabled=true; btn.textContent='Preparing PDF...';
+      key=stamp();
+      const png=await window.mgQuotePng(); const img=await createImageBitmap(png);
+      const w=595, h=Math.round(img.height*w/img.width);
+      const c=document.createElement('canvas'); c.width=Math.min(img.width,2000); c.height=Math.round(img.height*c.width/img.width);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      const JsPDF=(window.jspdf&&window.jspdf.jsPDF)||window.jsPDF;
+      if(!JsPDF) throw new Error('PDF library still loading. Please try again.');
+      const doc=new JsPDF({unit:'pt',format:[w,h],orientation:h>w?'p':'l'});
+      doc.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',0,0,w,h);
+      file=new File([doc.output('blob')],window.mgQuoteName()+'.pdf',{type:'application/pdf'});
+      btn.textContent='Share PDF now';
+    }catch(e){ if(e.name!=='AbortError'){ alert('PDF failed: '+e.message); btn.textContent=label; file=null; } }
+    finally{ btn.disabled=false; }
+  };
+});
+</script>
 </body>
 </html>

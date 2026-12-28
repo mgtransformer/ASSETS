@@ -1,5 +1,5 @@
 // ALWAYS CHANGE THIS VERSION WHEN YOU UPDATE YOUR HTML OR JS (e.g., mg-store-v2, v3)
-const CACHE_NAME = 'mg-store-v1'; 
+const CACHE_NAME = 'mg-store-v2'; 
 
 const FILES_TO_CACHE = [
   '/MG_ROUTINE_TEST_SMART_APP.html',
