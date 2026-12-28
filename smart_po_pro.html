@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <title>Smart Purchase Order PRO — MG Transformer</title>
-  <meta name="theme-color" content="#0f172a">
+  <meta name="theme-color" content="#f97316">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="MG PO PRO">
   <link rel="manifest" href="./smart_po_manifest.json">
@@ -172,7 +172,7 @@
   <!-- Fonts & Tailwind -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 
@@ -184,19 +184,21 @@
 
   <style>
     :root {
-      --mg-navy: #132F5C;
+      --mg-navy: #1e40af;
+      --mg-navy-dark: #132F5C;
       --mg-navy-mid: #1e40af;
       --mg-orange: #ea580c;
       --mg-ink: #1c1c1e;
-      --mg-border: #1e293b;
-      --mg-header-bg: #f1f5f9;
+      --mg-border: #334155;
+      --mg-header-bg: #ffffff;
     }
     * { box-sizing: border-box; }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #e2e8f0;
-      color: var(--mg-ink);
+      background-color: #f8fafc;
+      color: #0f172a;
       margin: 0;
+      overflow-x: hidden;
     }
 
     /* Hide numeric input spinners */
@@ -207,18 +209,20 @@
     }
     input[type="number"] { -moz-appearance: textfield; }
 
-    /* A4 Document Canvas */
+    /* A4 Document Canvas (Exact Quotation PRO Orange & Navy Theme) */
     .a4-sheet {
       width: 210mm;
+      max-width: 210mm;
       min-height: 297mm;
       background: #ffffff;
-      color: var(--mg-ink);
+      color: #1c1c1e;
       margin: 0 auto;
-      padding: 8mm 9mm;
-      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+      padding: 10mm;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
       position: relative;
-      font-size: 10.5px;
-      line-height: 1.38;
+      font-size: 11px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
     }
     .erp-table {
       width: 100%;
@@ -230,27 +234,42 @@
       vertical-align: top;
     }
     .erp-table th {
-      background-color: #f1f5f9;
-      color: #132F5C;
+      background: #ffffff;
+      color: #1e40af;
       font-weight: 700;
       text-transform: uppercase;
-      font-size: 9.5px;
-      letter-spacing: 0.03em;
+      font-size: 10px;
+      letter-spacing: 0.02em;
+    }
+    .erp-table thead th {
+      border-bottom: 2px solid #ea580c !important;
+    }
+    .orange-stripe-th {
+      background: linear-gradient(90deg, #ea580c 0px, #ea580c 4px, #ffffff 4px, #ffffff 100%) !important;
+      padding-left: 10px !important;
+      color: #1e40af !important;
+      height: 24px !important;
+      line-height: 1.3 !important;
+      vertical-align: middle !important;
+    }
+    .navy-label {
+      color: #ea580c !important;
+      font-weight: 700;
     }
     .doc-input, .doc-editable {
       background: transparent;
       border: 1px dashed transparent;
       outline: none;
       width: 100%;
-      color: var(--mg-ink);
+      color: #1c1c1e;
       font-family: inherit;
       font-size: inherit;
       transition: border-color 0.15s, background-color 0.15s;
     }
     .doc-input:hover, .doc-input:focus,
     .doc-editable:hover, .doc-editable:focus {
-      border-color: #60a5fa;
-      background-color: #eff6ff;
+      border-color: #fdba74;
+      background-color: #fff7ed;
     }
     .doc-editable:empty::before {
       content: attr(data-placeholder);
@@ -328,15 +347,32 @@
         border: none !important;
       }
       .erp-table th {
-        background-color: #f1f5f9 !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
+        background: #ffffff !important;
+        color: #1e40af !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
-      .print-navy-row {
-        background-color: #132F5C !important;
-        color: #ffffff !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
+      .erp-table thead th {
+        border-bottom: 2px solid #ea580c !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .orange-stripe-th {
+        background: linear-gradient(90deg, #ea580c 0px, #ea580c 4px, #ffffff 4px, #ffffff 100%) !important;
+        padding-left: 10px !important;
+        color: #1e40af !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .navy-label, .text-orange-600 {
+        color: #ea580c !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .text-blue-700 { color: #1d4ed8 !important; }
+      .bg-gray-50, .bg-gray-200 {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
       .doc-input, .doc-editable {
         border: none !important;
@@ -636,28 +672,45 @@
           </div>
         </div>
 
-        <!-- Quick AI Drop Zone + GST / Tax Controls -->
-        <div id="ai-drop-zone" class="bg-slate-50 rounded-lg border-2 border-dashed border-slate-300 p-2.5 flex flex-col sm:flex-row gap-2 sm:items-center transition-colors">
-          <div class="flex items-center gap-1.5 text-xs font-bold text-purple-700 whitespace-nowrap">
-            <i class="fa-solid fa-sparkles"></i> AI Fill:
+        <!-- Multi-File AI Purchase Order Builder & Extractor (Exact Quotation PRO UX) -->
+        <div id="ai-drop-zone" class="no-print bg-white p-3 rounded-xl shadow-sm border-2 border-dashed border-indigo-200 flex flex-col gap-2.5 transition-colors duration-200 w-full">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-xs font-black text-indigo-700 flex items-center gap-1.5"><i class="fa-solid fa-robot"></i> AI Purchase Order Builder &amp; Extractor</span>
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] text-slate-400 font-semibold hidden sm:inline">Paste vendor quote / WhatsApp / Email or drop multiple files</span>
+              <select id="editor-tax-mode" onchange="updateTaxMode(this.value)" class="text-[11px] font-bold border border-slate-300 rounded-md px-2 py-1 bg-slate-50" title="GST Mode">
+                <option value="intra">CGST+SGST</option>
+                <option value="inter">IGST</option>
+              </select>
+              <select id="editor-gst-rate" onchange="updateGstRate(parseFloat(this.value))" class="text-[11px] font-bold border border-slate-300 rounded-md px-2 py-1 bg-slate-50" title="GST Slab">
+                <option value="18">18%</option>
+                <option value="12">12%</option>
+                <option value="5">5%</option>
+                <option value="0">0%</option>
+              </select>
+            </div>
           </div>
-          <input type="text" id="quick-ai-input" placeholder="Paste vendor quote text, command (e.g. 'Add 10 OTI gauges @ 1850'), or drop PDF/image..." class="flex-1 bg-white border border-slate-300 rounded-md px-2.5 py-1.5 text-xs outline-none focus:border-purple-500">
-          <div class="flex items-center gap-1.5">
-            <button type="button" onclick="runQuickAI()" id="quick-ai-btn" class="px-3 py-1.5 rounded-md text-xs font-bold bg-purple-600 hover:bg-purple-700 text-white whitespace-nowrap">Process</button>
-            <button type="button" onclick="document.getElementById('quick-ai-file').click()" class="px-2.5 py-1.5 rounded-md text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white whitespace-nowrap">
-              <i class="fa-solid fa-upload"></i>
+          <div class="w-full flex flex-col gap-1.5">
+            <textarea id="quick-ai-input" rows="3" placeholder="Click here and paste full vendor quotation, email, WhatsApp message, or type any command (e.g. 'Add 10 OTI gauges @ 1850', 'Set delivery to 2 weeks', 'Apply 5% discount')..." class="w-full min-h-[78px] border-2 border-slate-200 bg-slate-50/50 focus:bg-white px-3 py-2 text-xs sm:text-sm font-medium rounded-lg focus:border-indigo-500 outline-none placeholder-slate-400 resize-y leading-relaxed shadow-inner transition" oninput="this.style.height='auto'; this.style.height=Math.min(240, Math.max(78, this.scrollHeight))+'px'"></textarea>
+            <div id="file-queue-display" class="text-[10px] text-indigo-700 font-bold flex gap-2 flex-wrap empty:hidden"></div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <input type="file" id="quick-ai-file" accept="image/*,application/pdf,text/plain,.csv,.xls,.xlsx" multiple class="hidden" onchange="handleQuickAIFiles(event)">
+              <button type="button" onclick="document.getElementById('quick-ai-file').click()" class="bg-slate-100 text-slate-700 border border-slate-300 px-3 py-2 rounded-lg text-xs font-bold hover:bg-slate-200 transition shadow-sm whitespace-nowrap flex items-center gap-1.5">
+                <i class="fa-solid fa-paperclip text-indigo-600"></i> Upload Vendor Quote / Files
+              </button>
+              <button type="button" id="clear-ai-queue-btn" onclick="clearAIFileQueue()" class="hidden text-[11px] font-bold text-rose-600 hover:underline px-1.5 py-1">Clear files</button>
+            </div>
+            <button type="button" onclick="runQuickAI()" id="quick-ai-btn" class="bg-indigo-600 text-white px-5 py-2 rounded-lg text-xs font-black uppercase tracking-wider hover:bg-indigo-700 transition shadow-sm whitespace-nowrap flex items-center gap-1.5">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Process with AI
             </button>
-            <input type="file" id="quick-ai-file" accept="image/*,application/pdf,text/plain" multiple class="hidden" onchange="handleQuickAIFiles(event)">
-            <select id="editor-tax-mode" onchange="updateTaxMode(this.value)" class="text-xs font-bold border border-slate-300 rounded-md px-2 py-1.5 bg-white" title="GST Mode">
-              <option value="intra">CGST+SGST</option>
-              <option value="inter">IGST</option>
-            </select>
-            <select id="editor-gst-rate" onchange="updateGstRate(parseFloat(this.value))" class="text-xs font-bold border border-slate-300 rounded-md px-2 py-1.5 bg-white" title="GST Slab">
-              <option value="18">18%</option>
-              <option value="12">12%</option>
-              <option value="5">5%</option>
-              <option value="0">0%</option>
-            </select>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-100">
+            <span class="text-[9px] font-black uppercase text-slate-400 mr-1">1-Click AI:</span>
+            <button type="button" onclick="runQuickAICommand('Auto-fill accurate Indian GST 8-digit HSN/SAC codes and polish line items into crisp technical English without changing rates or quantities.')" class="text-[10px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full transition"><i class="fa-solid fa-barcode mr-1"></i>Fill HSN &amp; Polish</button>
+            <button type="button" onclick="runQuickAICommand('Polish Scope of Work and Purchase Terms into crisp bulleted Header: detail clauses tailored for MG Transformer Services & Supplies.')" class="text-[10px] font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-2 py-0.5 rounded-full transition"><i class="fa-solid fa-file-shield mr-1"></i>Polish SOW &amp; Terms</button>
+            <button type="button" onclick="runSubmissionAudit()" class="text-[10px] font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-full transition"><i class="fa-solid fa-user-shield mr-1"></i>Submission Head Audit</button>
           </div>
         </div>
       </div>
@@ -714,29 +767,37 @@
       <!-- =================== DESKTOP A4 PO SHEET ========================= -->
       <div class="desktop-only-a4">
         <div id="po-a4-sheet" class="a4-sheet">
-          <!-- Title Strip -->
-          <div class="flex items-center justify-between border-b-2 border-[#132F5C] pb-2 mb-2.5">
-            <div class="flex items-center gap-3">
-              <img src="https://mgtransformer.com/MG_LOGO_WITH_NAME-removebg-preview.png"
-                   onerror="this.onerror=null;this.src='./MG_LOGO_WITH_NAME-removebg-preview.png';"
-                   alt="MG Transformer"
-                   style="width:150px;height:auto;object-fit:contain;">
-            </div>
-            <div class="text-right">
-              <div contenteditable="true" id="doc-title-text" class="doc-editable font-black text-2xl tracking-wider uppercase text-right" style="color:#1e40af;">PURCHASE ORDER</div>
-              <div class="text-[10px] font-bold text-orange-600 uppercase tracking-wide mt-0.5" id="doc-revision-label">ORIGINAL</div>
-            </div>
+          <!-- Exact Quotation PRO Title & Letterhead Card -->
+          <div class="text-right mb-2">
+            <h2 contenteditable="true" id="doc-title-text" class="doc-editable font-bold text-3xl tracking-wider m-0 text-orange-600 outline-none leading-none inline-block uppercase" style="width:auto;">PURCHASE ORDER</h2>
+            <div class="text-[10px] font-bold text-blue-700 uppercase tracking-wider mt-0.5" id="doc-revision-label">ORIGINAL</div>
           </div>
 
-          <!-- Company Address + QR Block -->
-          <div class="flex justify-between items-start border border-slate-700 p-2.5 mb-2.5 gap-3 bg-slate-50/40">
-            <div class="text-[10px] leading-snug text-[#1c1c1e]">
-              <div class="font-bold text-[#132F5C]">6 &amp; 7, Suryadarshan Residency, Sec-20, Plot No. 42/43, Kamothe, Navi Mumbai - 410209</div>
-              <div class="mt-0.5"><span class="font-bold text-orange-600">GSTIN:</span> <strong>27BJLPG4904L1ZY</strong> &nbsp;|&nbsp; <span class="font-bold text-orange-600">STATE:</span> Maharashtra (Code: 27)</div>
-              <div class="mt-0.5"><span class="font-bold text-orange-600">Email:</span> mukund.gawale@mgtransformer.com | service@mgtransformer.in</div>
-              <div class="mt-0.5"><span class="font-bold text-orange-600">Mob:</span> +91-8898517528 | +91-8591327528 &nbsp;|&nbsp; <span class="font-bold text-orange-600">Web:</span> mgtransformer.com</div>
+          <div class="flex items-start border border-black p-4 mb-3 rounded-sm gap-4">
+            <div class="flex-shrink-0 mt-1">
+              <img src="https://mgtransformer.com/MG_LOGO_WITH_NAME-removebg-preview.png"
+                   onerror="this.onerror=null;this.src='./MG_LOGO_WITH_NAME-removebg-preview.png';"
+                   alt="MG Transformer Logo"
+                   class="h-[132px] w-[132px] object-contain drop-shadow-sm">
             </div>
-            <div id="qrcode-box" class="shrink-0 p-1 bg-white border border-slate-400 rounded-sm"></div>
+            <div class="flex-1 flex flex-col min-w-0">
+              <div contenteditable="true" class="outline-none mb-1 w-full">
+                <h1 class="font-black text-[22px] tracking-wide text-gray-900 m-0 leading-tight whitespace-nowrap overflow-hidden uppercase">MG TRANSFORMER SERVICES &amp; SUPPLIES</h1>
+              </div>
+              <div class="flex justify-between items-start mt-1 gap-2">
+                <div contenteditable="true" class="outline-none pr-2">
+                  <p class="text-[11px] leading-[1.42] text-gray-900 font-medium normal-case m-0">
+                    <span class="font-bold text-orange-600 uppercase">Address:</span> <span class="font-bold uppercase">6 &amp; 7, SURYADARSHAN RESIDENCY, SEC-20<br>PLOT NO. 42/43, KAMOTHE, NAVI MUMBAI - 410209</span><br>
+                    <span class="font-bold text-orange-600 uppercase">GSTIN:</span> <span class="font-bold uppercase">27BJLPG4904L1ZY</span> | <span class="font-bold text-orange-600 uppercase">STATE:</span> <span class="font-bold uppercase">MAHARASHTRA (CODE: 27)</span><br>
+                    <span class="font-bold text-orange-600 capitalize">Email:</span> <span class="font-bold text-blue-700">mukund.gawale@mgtransformer.com | service@mgtransformer.in</span><br>
+                    <span class="font-bold text-orange-600 capitalize">Mob:</span> <span class="font-bold text-blue-700">+91-8898517528 | +91-8591327528</span>
+                  </p>
+                </div>
+                <div class="flex-shrink-0">
+                  <div id="qrcode-box" class="p-1 border border-gray-300 rounded-sm bg-white shadow-sm" title="Purchase Order QR"></div>
+                </div>
+              </div>
+            </div>
           </div>
 
           <!-- PO Metadata Table -->
@@ -773,7 +834,7 @@
           <div class="grid grid-cols-2 gap-2.5 mb-2.5">
             <table class="erp-table" style="table-layout:fixed;">
               <tr>
-                <th style="text-align:left;" class="flex items-center justify-between">
+                <th style="text-align:left;" class="orange-stripe-th flex items-center justify-between">
                   <span>VENDOR DETAILS (TO)</span>
                   <button type="button" onclick="openVendorPicker()" class="no-print text-[9px] font-bold text-blue-700 hover:underline normal-case">+ Pick</button>
                 </th>
@@ -783,18 +844,18 @@
                   <input type="text" id="po-vendor-name" class="doc-input font-extrabold text-[11px] uppercase mb-1" placeholder="VENDOR LEGAL NAME" oninput="onVendorFieldChange()">
                   <div id="po-vendor-addr" contenteditable="true" class="doc-editable text-[10px] leading-snug min-h-[34px] whitespace-pre-wrap" data-placeholder="Street, Area, City, State - PIN" oninput="onVendorFieldChange()"></div>
                   <div class="flex items-center gap-1.5 mt-1.5 text-[10px]">
-                    <span class="font-bold text-[#132F5C] whitespace-nowrap">GSTIN:</span>
+                    <span class="navy-label whitespace-nowrap">GSTIN:</span>
                     <input type="text" id="po-vendor-gstin" class="doc-input font-bold uppercase" placeholder="27XXXXXXXXXXXXX" oninput="onVendorFieldChange()">
                   </div>
                   <div class="flex items-center gap-1.5 mt-0.5 text-[10px]">
-                    <span class="font-bold text-slate-600 whitespace-nowrap">Contact:</span>
+                    <span class="navy-label whitespace-nowrap">CONTACT:</span>
                     <input type="text" id="po-vendor-contact" class="doc-input" placeholder="Phone / Email" oninput="onVendorFieldChange()">
                   </div>
                 </td>
               </tr>
             </table>
             <table class="erp-table" style="table-layout:fixed;">
-              <tr><th style="text-align:left;">SHIPPING / DELIVERY ADDRESS</th></tr>
+              <tr><th style="text-align:left;" class="orange-stripe-th">SHIPPING / DELIVERY ADDRESS</th></tr>
               <tr>
                 <td class="p-2">
                   <div id="po-ship-to" contenteditable="true" class="doc-editable text-[10px] leading-snug font-semibold whitespace-pre-wrap" oninput="onDocMetaChange()">MG TRANSFORMER SERVICES &amp; SUPPLIES
@@ -825,7 +886,7 @@ Contact: +91-8898517528</div>
 
           <div class="no-print flex items-center justify-between mb-2">
             <div class="flex gap-1.5">
-              <button type="button" onclick="addLineItem()" class="bg-blue-50 text-blue-800 border border-blue-200 px-2.5 py-1 rounded text-[11px] font-bold hover:bg-blue-100">
+              <button type="button" onclick="addLineItem()" class="bg-orange-50 text-orange-700 border border-orange-200 px-2.5 py-1 rounded text-[11px] font-semibold hover:bg-orange-100">
                 + Add Line Item
               </button>
               <button type="button" onclick="openItemPicker()" class="bg-slate-100 text-slate-800 border border-slate-300 px-2.5 py-1 rounded text-[11px] font-bold hover:bg-slate-200">
@@ -839,8 +900,8 @@ Contact: +91-8898517528</div>
           </div>
 
           <!-- Totals & Amount in Words -->
-          <div class="flex border border-slate-700 mb-2.5">
-            <div class="w-[54%] border-r border-slate-700 p-2.5 flex flex-col justify-between bg-slate-50/60">
+          <div class="flex border border-black mb-3">
+            <div class="w-[55%] border-r border-black p-3 flex flex-col justify-between bg-gray-50">
               <div>
                 <div class="text-[9px] font-bold uppercase text-slate-500">Amount in Words (INR)</div>
                 <div id="po-amount-words" class="font-bold uppercase text-[10.5px] text-[#132F5C] mt-0.5 leading-snug">RUPEES ZERO ONLY</div>
@@ -874,9 +935,9 @@ Contact: +91-8898517528</div>
                   <td class="px-2 py-1 border-b border-slate-700 font-semibold" id="po-igst-label">IGST (18%)</td>
                   <td class="px-2 py-1 border-b border-l border-slate-700 font-bold" id="po-igst-amt">0.00</td>
                 </tr>
-                <tr class="print-navy-row bg-[#132F5C] text-white">
-                  <td class="px-2 py-1.5 font-extrabold text-[11.5px]">TOTAL AMOUNT</td>
-                  <td class="px-2 py-1.5 border-l border-slate-700 font-extrabold text-[12px]" id="po-grand-total">₹ 0.00</td>
+                <tr class="bg-gray-200" style="-webkit-print-color-adjust:exact;print-color-adjust:exact;">
+                  <td class="px-2 py-2 border-black font-bold text-sm text-gray-900">TOTAL AMOUNT:</td>
+                  <td class="px-2 py-2 border-l border-black font-bold text-sm text-gray-900" id="po-grand-total">₹ 0.00</td>
                 </tr>
               </table>
             </div>
@@ -884,7 +945,7 @@ Contact: +91-8898517528</div>
 
           <!-- Scope of Work -->
           <table class="erp-table mb-2.5" style="table-layout:fixed;">
-            <tr><th style="text-align:left;">SCOPE OF WORK / SPECIAL INSTRUCTIONS</th></tr>
+            <tr><th style="text-align:left;" class="orange-stripe-th">SCOPE OF WORK / SPECIAL INSTRUCTIONS</th></tr>
             <tr>
               <td class="p-2">
                 <div id="po-sow" contenteditable="true" class="doc-editable text-[10px] leading-snug min-h-[26px]" data-placeholder="Add bulleted specifications or packing instructions..." oninput="onDocMetaChange()"><ul class="list-disc pl-4 m-0 space-y-0.5"><li><strong>Supply &amp; Spec Compliance:</strong> Supply strictly as per approved rating, make, and technical specification.</li><li><strong>Packing &amp; Transit:</strong> Secure industrial packing to prevent damage during transport.</li></ul></div>
@@ -894,7 +955,7 @@ Contact: +91-8898517528</div>
 
           <!-- Terms & Conditions -->
           <table class="erp-table mb-2.5" style="table-layout:fixed;">
-            <tr><th style="text-align:left;">PURCHASE TERMS &amp; CONDITIONS</th></tr>
+            <tr><th style="text-align:left;" class="orange-stripe-th">PURCHASE TERMS &amp; CONDITIONS</th></tr>
             <tr>
               <td class="p-2.5">
                 <div id="po-terms" contenteditable="true" class="doc-editable text-[9.8px] leading-snug" oninput="onDocMetaChange()"><ul class="list-disc pl-4 m-0 space-y-1"><li><strong>Acceptance &amp; Delivery:</strong> Acknowledgment implies acceptance. Time is of the essence; delayed supplies may attract 0.5% per week penalty.</li><li><strong>Quality &amp; Inspection:</strong> Materials are subject to inspection and approval at our site. Rejected items will be returned at vendor's risk and cost.</li><li><strong>Payment Terms:</strong> 30 days from receipt of accepted materials and original GST Tax Invoice.</li><li><strong>Dispatch Documents:</strong> Tax Invoice, Delivery Challan, E-Way Bill (if applicable), and Test/Warranty Certificates must accompany dispatch.</li><li><strong>PO Reference:</strong> Strictly quote this PO Number on all invoices, challans, and correspondence.</li></ul></div>
@@ -907,14 +968,14 @@ Contact: +91-8898517528</div>
             <tr>
               <td style="width:52%;padding:8px 10px;vertical-align:top;height:96px;">
                 <div class="text-[9.5px] leading-relaxed text-[#1c1c1e]">
-                  <strong class="text-[#132F5C]">Vendor Acknowledgment:</strong><br>
+                  <strong class="navy-label uppercase text-[10.5px]">Vendor Acknowledgment:</strong><br>
                   Please sign and return a scanned copy or confirm acceptance via email to <strong>mukund.gawale@mgtransformer.com</strong>.<br>
                   <div class="mt-6 text-[9px] text-slate-500">Vendor Authorized Signature &amp; Stamp</div>
                 </div>
               </td>
               <td style="width:48%;padding:6px 10px;vertical-align:bottom;text-align:center;">
                 <img src="https://i.postimg.cc/zBFs8GNd/Picsart-25-01-28-19-36-38-914.jpg" alt="Authorized Signatory" style="height:52px;object-fit:contain;margin:0 auto 2px auto;display:block;">
-                <div class="font-extrabold text-[10px] tracking-wide text-[#132F5C]">AUTHORIZED SIGNATORY</div>
+                <div class="font-extrabold text-[10px] tracking-wide text-gray-900">AUTHORIZED SIGNATORY</div>
                 <div class="text-[9px] font-bold text-slate-700">FOR MG TRANSFORMER SERVICES &amp; SUPPLIES</div>
               </td>
             </tr>
@@ -2841,31 +2902,100 @@ Contact: +91-8898517528</div>
       setTimeout(() => document.getElementById('quick-ai-input').focus(), 100);
     }
 
-    async function runQuickAI(files = []) {
-      const txt = document.getElementById('quick-ai-input').value.trim();
-      if (!txt && !files.length) { showToast('Paste quote text or attach a file first.', 'warn'); return; }
+    window.pendingAIFiles = window.pendingAIFiles || [];
+
+    function renderAIFileQueue() {
+      const wrap = document.getElementById('file-queue-display');
+      const clearBtn = document.getElementById('clear-ai-queue-btn');
+      if (!wrap) return;
+      if (!window.pendingAIFiles.length) {
+        wrap.innerHTML = '';
+        if (clearBtn) clearBtn.classList.add('hidden');
+        return;
+      }
+      if (clearBtn) clearBtn.classList.remove('hidden');
+      wrap.innerHTML = window.pendingAIFiles.map((f, idx) => {
+        const kb = Math.max(1, Math.round(f.size / 1024));
+        const icon = f.type.startsWith('image/') ? 'fa-file-image text-orange-500'
+          : (f.type === 'application/pdf' ? 'fa-file-pdf text-rose-500' : 'fa-file-lines text-indigo-600');
+        return `<span class="inline-flex items-center gap-1.5 bg-indigo-50 border border-indigo-200 text-indigo-800 px-2 py-0.5 rounded-full text-[10px] font-bold">
+          <i class="fa-solid ${icon}"></i>
+          <span class="max-w-[180px] truncate">${escapeHtml(f.name)}</span>
+          <span class="text-slate-400 font-normal">${kb}KB</span>
+          <button type="button" onclick="removeQueuedAIFile(${idx})" class="text-rose-500 hover:text-rose-700 font-black ml-0.5" title="Remove file">&times;</button>
+        </span>`;
+      }).join('');
+    }
+
+    function queueAIFiles(fileList) {
+      const incoming = Array.from(fileList || []);
+      if (!incoming.length) return;
+      incoming.forEach(f => window.pendingAIFiles.push(f));
+      renderAIFileQueue();
+      showToast(`${incoming.length} file(s) queued — total ${window.pendingAIFiles.length}. Click Process with AI when ready.`, 'info');
+    }
+
+    function removeQueuedAIFile(idx) {
+      window.pendingAIFiles.splice(idx, 1);
+      renderAIFileQueue();
+    }
+
+    function clearAIFileQueue() {
+      window.pendingAIFiles = [];
+      renderAIFileQueue();
+    }
+
+    function runQuickAICommand(cmd) {
+      document.getElementById('quick-ai-input').value = cmd;
+      runQuickAI();
+    }
+
+    async function readSpreadsheetOrText(file) {
+      const ext = (file.name || '').toLowerCase();
+      if (ext.endsWith('.xlsx') || ext.endsWith('.xls')) {
+        if (window.XLSX) {
+          const buf = await file.arrayBuffer();
+          const wb = XLSX.read(buf, { type: 'array' });
+          return wb.SheetNames.map(n => `--- Sheet: ${n} ---\n` + XLSX.utils.sheet_to_csv(wb.Sheets[n])).join('\n\n');
+        }
+      }
+      return await file.text();
+    }
+
+    async function runQuickAI(extraFiles = []) {
+      const txtEl = document.getElementById('quick-ai-input');
+      const txt = txtEl ? txtEl.value.trim() : '';
+      const files = [...(window.pendingAIFiles || []), ...(extraFiles || [])];
+      if (!txt && !files.length) { showToast('Paste vendor quote text or upload one or more files first.', 'warn'); return; }
       const btn = document.getElementById('quick-ai-btn');
-      btn.disabled = true; btn.textContent = 'Analyzing...';
+      const origHtml = btn.innerHTML;
+      btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Analyzing...';
       try {
         const parts = [{ text: PO_AI_PROMPT + '\n\nCURRENT PO:\n' + JSON.stringify({ vendorName: currentPO.vendorName, items: currentPO.items }) }];
-        if (txt) parts.push({ text: '\n\nINPUT:\n' + txt });
+        if (txt) parts.push({ text: '\n\nINPUT / COMMAND:\n' + txt });
         for (const f of files) {
-          const b = await resizeImageToBase64(f);
-          parts.push({ inlineData: b });
+          const lname = (f.name || '').toLowerCase();
+          if (f.type.startsWith('text/') || lname.endsWith('.csv') || lname.endsWith('.txt') || lname.endsWith('.xls') || lname.endsWith('.xlsx')) {
+            const content = await readSpreadsheetOrText(f);
+            parts.push({ text: `\n\nFILE (${f.name}):\n` + content.slice(0, 60000) });
+          } else {
+            const b = await resizeImageToBase64(f);
+            parts.push({ inlineData: b });
+          }
         }
         const parsed = await callGeminiSafe(parts);
         pendingAIDraft = parsed;
+        clearAIFileQueue();
         showAIReviewModal('Approve AI Purchase Order Update', parsed);
       } catch (err) {
         showToast(err.message, 'error');
       } finally {
-        btn.disabled = false; btn.textContent = 'Process';
+        btn.disabled = false; btn.innerHTML = origHtml;
       }
     }
 
     function handleQuickAIFiles(e) {
-      const files = Array.from(e.target.files || []);
-      if (files.length) runQuickAI(files);
+      queueAIFiles(e.target.files);
       e.target.value = '';
     }
 
@@ -2999,7 +3129,7 @@ Contact: +91-8898517528</div>
       ['dragleave', 'drop'].forEach(ev => aiDz.addEventListener(ev, e => { e.preventDefault(); aiDz.classList.remove('drag-active'); }));
       aiDz.addEventListener('drop', e => {
         const files = Array.from(e.dataTransfer?.files || []);
-        if (files.length) runQuickAI(files);
+        if (files.length) queueAIFiles(files);
       });
     }
 
