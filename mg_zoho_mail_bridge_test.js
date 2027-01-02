@@ -1553,6 +1553,7 @@
         bccAddress: bcc,
         subject,
         content: finalContent,
+        isHtml: useSysSig,
         mailFormat: useSysSig ? 'html' : 'plaintext',
         appendSignature: !useSysSig,
         attachment
