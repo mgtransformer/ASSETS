@@ -1292,9 +1292,10 @@
                                 <div id="wa-png-status" class="text-[10px] text-emerald-900 font-semibold leading-tight">Preparing Crisp PDF &amp; Ultra-HD PNG for WhatsApp sharing...</div>
                             </div>
                         </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <button type="button" onclick="downloadCrispQuotePdfOnly()" class="bg-rose-600 hover:bg-rose-700 text-white px-2.5 py-1.5 rounded-md text-[10px] font-black transition whitespace-nowrap shadow-sm" title="Download auto-generated crisp PDF"><i class="fa-solid fa-file-pdf mr-1"></i>Save PDF</button>
-                            <button type="button" onclick="downloadUltraHdQuotePngOnly()" class="bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-400 px-2.5 py-1.5 rounded-md text-[10px] font-black transition whitespace-nowrap shadow-sm"><i class="fa-solid fa-image mr-1"></i>Save PNG</button>
+                        <div class="flex items-center gap-1 shrink-0 flex-wrap justify-end">
+                            <button type="button" onclick="previewWhatsAppPdf()" class="bg-blue-600 hover:bg-blue-700 text-white px-2 py-1.5 rounded-md text-[10px] font-black transition whitespace-nowrap shadow-sm" title="Preview auto-generated Crisp PDF before sharing"><i class="fa-solid fa-eye mr-1"></i>Preview PDF</button>
+                            <button type="button" onclick="downloadCrispQuotePdfOnly()" class="bg-rose-600 hover:bg-rose-700 text-white px-2 py-1.5 rounded-md text-[10px] font-black transition whitespace-nowrap shadow-sm" title="Download auto-generated crisp PDF"><i class="fa-solid fa-file-pdf mr-1"></i>Save PDF</button>
+                            <button type="button" onclick="downloadUltraHdQuotePngOnly()" class="bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-400 px-2 py-1.5 rounded-md text-[10px] font-black transition whitespace-nowrap shadow-sm"><i class="fa-solid fa-image mr-1"></i>Save PNG</button>
                         </div>
                     </div>
                     <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-emerald-200/80">
@@ -1335,6 +1336,32 @@
                         <button onclick="copyWhatsAppMessageOnly()" class="text-[10px] font-bold text-indigo-600 hover:underline"><i class="fa-regular fa-copy mr-0.5"></i>Copy Text Only</button>
                     </div>
                     <textarea id="wa-message-preview" rows="5" class="w-full border border-slate-300 rounded-lg p-2 text-[11px] font-medium text-slate-700 focus:border-emerald-500 outline-none leading-snug"></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== WHATSAPP CRISP PDF PREVIEW MODAL ==================== -->
+    <div id="wa-pdf-preview-modal" class="fixed inset-0 bg-slate-950/85 hidden z-[170] flex items-center justify-center p-2 sm:p-4">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-4xl h-[90vh] flex flex-col overflow-hidden border border-slate-300">
+            <div class="px-4 py-3 bg-slate-900 text-white border-b-4 border-orange-500 flex items-center justify-between gap-3 shrink-0">
+                <div class="min-w-0">
+                    <div class="text-sm font-black flex items-center gap-2"><i class="fa-solid fa-file-pdf text-rose-400"></i> WhatsApp Crisp PDF Preview</div>
+                    <div id="wa-preview-meta" class="text-[10px] text-slate-300 font-semibold truncate">Checking alignment &amp; QR sharpness...</div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <a id="wa-preview-open-tab" href="#" target="_blank" rel="noopener" class="bg-slate-700 hover:bg-slate-600 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition"><i class="fa-solid fa-up-right-from-square mr-1"></i>Full Tab</a>
+                    <button type="button" onclick="closeWhatsAppPdfPreview()" class="text-slate-300 hover:text-white px-2 py-1 text-lg"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            </div>
+            <div class="flex-1 bg-slate-200 overflow-hidden">
+                <iframe id="wa-preview-iframe" class="w-full h-full border-0 bg-white" title="WhatsApp PDF Preview"></iframe>
+            </div>
+            <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <button type="button" onclick="closeWhatsAppPdfPreview()" class="bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 px-3 py-2 rounded-lg text-xs font-bold transition"><i class="fa-solid fa-arrow-left mr-1"></i>Back to WhatsApp</button>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="downloadCrispQuotePdfOnly()" class="bg-slate-800 hover:bg-slate-900 text-white px-3 py-2 rounded-lg text-xs font-black transition"><i class="fa-solid fa-download mr-1"></i>Save PDF</button>
+                    <button type="button" onclick="closeWhatsAppPdfPreview(); nativeShareQuotePDF();" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-xs font-black transition shadow-sm"><i class="fa-brands fa-whatsapp mr-1"></i>Looks Good — Share PDF Now</button>
                 </div>
             </div>
         </div>
@@ -4345,12 +4372,44 @@ ${JSON.stringify(pendingAIState)}`;
         window._preparedQuotePdfPromise = null;
 
         async function generateCrispQuotePdfBlob() {
-            const root = document.getElementById('quote-container');
+            if (window.MGZohoMailBridge && typeof window.MGZohoMailBridge.generatePdf === 'function') {
+                return await window.MGZohoMailBridge.generatePdf();
+            }
+            const root = document.getElementById('document-area') || document.getElementById('po-a4-sheet');
             if (window.MGZohoMailBridge && typeof window.MGZohoMailBridge.buildPdfBlob === 'function' && root) {
                 return await window.MGZohoMailBridge.buildPdfBlob(root);
             }
-            throw new Error('Crisp PDF engine not loaded yet.');
+            throw new Error('Crisp PDF engine is still loading — please wait a second and try again.');
         }
+
+        window._waPreviewObjUrl = null;
+        window.closeWhatsAppPdfPreview = function() {
+            document.getElementById('wa-pdf-preview-modal')?.classList.add('hidden');
+            const ifr = document.getElementById('wa-preview-iframe');
+            if (ifr) ifr.src = 'about:blank';
+            if (window._waPreviewObjUrl) { try { URL.revokeObjectURL(window._waPreviewObjUrl); } catch (_) {} window._waPreviewObjUrl = null; }
+        };
+
+        window.previewWhatsAppPdf = async function() {
+            const pdfName = getQuoteBaseFilename() + '.pdf';
+            try {
+                showToast('Generating Crisp PDF preview...', 'info');
+                const blob = await getOrBuildQuotePdfBlob(pdfName);
+                if (window._waPreviewObjUrl) { try { URL.revokeObjectURL(window._waPreviewObjUrl); } catch (_) {} }
+                const url = URL.createObjectURL(blob);
+                window._waPreviewObjUrl = url;
+                const kb = Math.round((blob.size || 0) / 1024);
+                const meta = document.getElementById('wa-preview-meta');
+                if (meta) meta.textContent = `${pdfName} (${kb} KB) — Verify alignment & QR code before sharing`;
+                const openTab = document.getElementById('wa-preview-open-tab');
+                if (openTab) openTab.href = url;
+                const ifr = document.getElementById('wa-preview-iframe');
+                if (ifr) ifr.src = url;
+                document.getElementById('wa-pdf-preview-modal')?.classList.remove('hidden');
+            } catch (err) {
+                showToast('PDF preview failed: ' + err.message, 'error');
+            }
+        };
 
         async function getOrBuildQuotePdfBlob(pdfName) {
             if (window._preparedQuotePdf && window._preparedQuotePdf.name === pdfName && window._preparedQuotePdf.blob) {
@@ -6571,7 +6630,7 @@ window.addEventListener('load',()=>{
 
 <!-- === MG ZOHO MAIL DIRECT-SEND MODULE (STANDARD v2.0 TEST) === -->
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script defer src="./mg_zoho_mail_bridge_test.js"></script>
+<script defer src="./mg_zoho_mail_bridge_test.js?v=20270102e"></script>
 <script>
 window.addEventListener('load', () => {
   if (!window.MGZohoMailBridge) return;
