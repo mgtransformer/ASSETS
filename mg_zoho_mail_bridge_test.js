@@ -703,24 +703,24 @@
     const senderTitle = esc(meta.title || 'Founder');
     const docLabel = esc((activeAdapter && activeAdapter.docLabel) || 'Quotation');
     const erpMono = "'Consolas','SFMono-Regular','Menlo','Liberation Mono','Courier New',monospace";
-    // Transparent-background ERP-style system signature with monospace notes on separate lines
+    // High-contrast transparent-background ERP signature with Thanks & Best Regards + separate-line ERP notes & CAUTION
     return (
-      '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:18px;border-collapse:collapse;width:100%;max-width:600px;background:transparent;font-family:\'Segoe UI\',Tahoma,Geneva,Verdana,sans-serif;color:#111827;">' +
+      '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:18px;border-collapse:collapse;width:100%;max-width:620px;background:transparent;font-family:\'Segoe UI\',Tahoma,Geneva,Verdana,sans-serif;color:#09090b;">' +
         '<tr>' +
           '<td style="border-left:3px solid #ea580c;background:transparent;padding:2px 0 2px 12px;">' +
-            '<div style="font-family:' + erpMono + ';font-size:10.5px;font-weight:700;letter-spacing:0.7px;text-transform:uppercase;color:#ea580c;margin-bottom:5px;">[SYSTEM-GENERATED ' + docLabel.toUpperCase() + ' SUBMISSION | MG TRANSFORMER ERP]</div>' +
-            '<div style="font-size:14px;font-weight:700;color:#0f172a;line-height:1.3;">' + senderName + '</div>' +
-            '<div style="font-size:12px;font-weight:600;color:#1e40af;margin-top:1px;line-height:1.3;">' + senderTitle + ' &mdash; MG Transformer Services &amp; Supplies</div>' +
-            '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:7px;border-collapse:collapse;background:transparent;font-size:12px;line-height:1.5;color:#111827;">' +
-              '<tr><td style="padding:1px 8px 1px 0;font-family:' + erpMono + ';font-size:11px;font-weight:700;color:#334155;white-space:nowrap;">MOBILE:</td><td style="padding:1px 0;color:#0f172a;font-weight:600;"><a href="tel:+918898517528" style="color:#0f172a;text-decoration:none;">+91-8898517528</a> &nbsp;|&nbsp; <a href="tel:+918591327528" style="color:#0f172a;text-decoration:none;">+91-8591327528</a></td></tr>' +
-              '<tr><td style="padding:1px 8px 1px 0;font-family:' + erpMono + ';font-size:11px;font-weight:700;color:#334155;white-space:nowrap;">EMAIL :</td><td style="padding:1px 0;"><a href="mailto:mukund.gawale@mgtransformer.com" style="color:#1e40af;text-decoration:none;font-weight:600;">mukund.gawale@mgtransformer.com</a> &nbsp;|&nbsp; <a href="mailto:service@mgtransformer.in" style="color:#1e40af;text-decoration:none;font-weight:600;">service@mgtransformer.in</a></td></tr>' +
-              '<tr><td style="padding:1px 8px 1px 0;font-family:' + erpMono + ';font-size:11px;font-weight:700;color:#334155;white-space:nowrap;">WEB   :</td><td style="padding:1px 0;"><a href="https://mgtransformer.com" style="color:#1e40af;text-decoration:none;font-weight:600;">https://mgtransformer.com</a></td></tr>' +
-              '<tr><td style="padding:1px 8px 1px 0;font-family:' + erpMono + ';font-size:11px;font-weight:700;color:#334155;white-space:nowrap;vertical-align:top;">OFFICE:</td><td style="padding:1px 0;color:#1f2937;">6 &amp; 7, Suryadarshan Residency, Sec-20, Plot 42/43, Kamothe, Navi Mumbai - 410209</td></tr>' +
+            '<div style="font-size:13px;font-weight:700;color:#09090b;margin-bottom:6px;">Thanks &amp; Best Regards,</div>' +
+            '<div style="font-size:14.5px;font-weight:800;color:#020617;line-height:1.3;">' + senderName + '</div>' +
+            '<div style="font-size:12.5px;font-weight:700;color:#1e3a8a;margin-top:1px;line-height:1.3;">' + senderTitle + ' &mdash; MG Transformer Services &amp; Supplies</div>' +
+            '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:7px;border-collapse:collapse;background:transparent;font-size:12px;line-height:1.5;color:#09090b;">' +
+              '<tr><td style="padding:1px 8px 1px 0;font-family:' + erpMono + ';font-size:11px;font-weight:700;color:#111827;white-space:nowrap;">MOBILE:</td><td style="padding:1px 0;color:#020617;font-weight:700;"><a href="tel:+918898517528" style="color:#020617;text-decoration:none;">+91-8898517528</a> &nbsp;|&nbsp; <a href="tel:+918591327528" style="color:#020617;text-decoration:none;">+91-8591327528</a></td></tr>' +
+              '<tr><td style="padding:1px 8px 1px 0;font-family:' + erpMono + ';font-size:11px;font-weight:700;color:#111827;white-space:nowrap;">EMAIL :</td><td style="padding:1px 0;"><a href="mailto:mukund.gawale@mgtransformer.com" style="color:#1e3a8a;text-decoration:none;font-weight:700;">mukund.gawale@mgtransformer.com</a> &nbsp;|&nbsp; <a href="mailto:service@mgtransformer.in" style="color:#1e3a8a;text-decoration:none;font-weight:700;">service@mgtransformer.in</a></td></tr>' +
+              '<tr><td style="padding:1px 8px 1px 0;font-family:' + erpMono + ';font-size:11px;font-weight:700;color:#111827;white-space:nowrap;">WEB   :</td><td style="padding:1px 0;"><a href="https://mgtransformer.com" style="color:#1e3a8a;text-decoration:none;font-weight:700;">https://mgtransformer.com</a></td></tr>' +
+              '<tr><td style="padding:1px 8px 1px 0;font-family:' + erpMono + ';font-size:11px;font-weight:700;color:#111827;white-space:nowrap;vertical-align:top;">OFFICE:</td><td style="padding:1px 0;color:#09090b;font-weight:600;">6 &amp; 7, Suryadarshan Residency, Sec-20, Plot 42/43, Kamothe, Navi Mumbai - 410209</td></tr>' +
             '</table>' +
-            '<div style="margin-top:9px;padding-top:7px;border-top:1px dashed #cbd5e1;font-family:' + erpMono + ';font-size:10.5px;line-height:1.55;color:#334155;background:transparent;">' +
-              '<div style="margin:0 0 2px 0;">&bull; This ' + docLabel.toLowerCase() + ' was generated &amp; submitted via <strong>MG Transformer ERP</strong>.</div>' +
-              '<div style="margin:0 0 2px 0;">&bull; Please reply directly to this email for any technical or commercial clarifications.</div>' +
-              '<div style="margin:0;">&bull; <span style="color:#b45309;font-weight:700;">NOTICE:</span> In case of any technical glitch, or if any attachment, link, or text detail appears missing, please report it by replying directly to this email so we can promptly resend or clarify.</div>' +
+            '<div style="margin-top:9px;padding-top:7px;border-top:1px dashed #94a3b8;font-family:' + erpMono + ';font-size:10.8px;line-height:1.6;color:#09090b;background:transparent;">' +
+              '<div style="margin:0 0 3px 0;">&bull; <strong>Powered by MG Transformer ERP</strong> &mdash; This ' + docLabel.toLowerCase() + ' was generated &amp; submitted electronically.</div>' +
+              '<div style="margin:0 0 3px 0;">&bull; Please reply directly to this email for any technical or commercial clarifications.</div>' +
+              '<div style="margin:0;">&bull; <span style="color:#b91c1c;font-weight:800;">CAUTION:</span> As this is an automated ERP submission, please verify all attached files, links, and text details. In the event of any technical error, display glitch, or missing attachment or information, kindly report it immediately by replying to this email so we can promptly rectify and resend.</div>' +
             '</div>' +
           '</td>' +
         '</tr>' +
@@ -1774,6 +1774,7 @@
     saveConfig,
     testHealth,
     syncContacts,
-    buildSystemSignatureHtml
+    buildSystemSignatureHtml,
+    buildPdfBlob: buildSmartDomPdfBlob
   };
 })(window);

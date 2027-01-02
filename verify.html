@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Document Verification — MG Transformer ERP</title>
+  <meta name="theme-color" content="#0f172a" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 65%, #020617 100%);
+      color: #09090b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .popup-card {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .hdr {
+      background: #0f172a;
+      border-bottom: 4px solid #ea580c;
+      padding: 18px 20px 16px;
+      text-align: center;
+      color: #ffffff;
+    }
+    .hdr img {
+      height: 44px;
+      width: auto;
+      background: #ffffff;
+      padding: 4px 10px;
+      border-radius: 8px;
+      margin: 0 auto 10px;
+      display: block;
+      object-fit: contain;
+    }
+    .hdr h1 {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      color: #ffffff;
+    }
+    .hdr p {
+      font-size: 11px;
+      color: #cbd5e1;
+      margin-top: 2px;
+      font-weight: 600;
+    }
+    .verified-bar {
+      background: #ecfdf5;
+      border-bottom: 1px solid #a7f3d0;
+      padding: 11px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #065f46;
+      font-weight: 800;
+      font-size: 12.5px;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+    }
+    .verified-bar.warn {
+      background: #fef2f2;
+      border-bottom-color: #fecaca;
+      color: #991b1b;
+    }
+    .badge-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: #059669;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .verified-bar.warn .badge-dot { background: #dc2626; }
+    .body {
+      padding: 16px 18px 14px;
+    }
+    .doc-pill {
+      display: inline-block;
+      background: #eff6ff;
+      color: #1e3a8a;
+      border: 1px solid #bfdbfe;
+      font-family: 'Consolas', 'SFMono-Regular', Menlo, 'Courier New', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .grid {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .grid tr {
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .grid tr:last-child {
+      border-bottom: none;
+    }
+    .grid th {
+      text-align: left;
+      padding: 8px 10px 8px 0;
+      font-family: 'Consolas', 'SFMono-Regular', Menlo, 'Courier New', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: #334155;
+      text-transform: uppercase;
+      white-space: nowrap;
+      vertical-align: top;
+      width: 36%;
+    }
+    .grid td {
+      padding: 8px 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: #09090b;
+      word-break: break-word;
+    }
+    .val-highlight {
+      color: #1e3a8a !important;
+      font-size: 15px !important;
+      font-weight: 900 !important;
+    }
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed #cbd5e1;
+    }
+    .act-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 9px 6px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-decoration: none;
+      text-align: center;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+      background: #f8fafc;
+    }
+    .act-btn.primary {
+      background: #ea580c;
+      border-color: #c2410c;
+      color: #ffffff;
+    }
+    .footer {
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      padding: 11px 16px;
+      text-align: center;
+      font-family: 'Consolas', 'SFMono-Regular', Menlo, 'Courier New', monospace;
+    }
+    .powered {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: 0.4px;
+    }
+    .powered span { color: #ea580c; }
+    .sub-note {
+      font-size: 10px;
+      color: #334155;
+      margin-top: 3px;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <main class="popup-card" role="dialog" aria-label="MG Transformer ERP Document Verification">
+    <header class="hdr">
+      <img src="https://mgtransformer.com/MG_LOGO_WITH_NAME-removebg-preview.png" alt="MG Transformer Services &amp; Supplies" onerror="this.style.display='none'" />
+      <h1>MG Transformer Services &amp; Supplies</h1>
+      <p>Official Document Verification Portal</p>
+    </header>
+
+    <div id="status-bar" class="verified-bar">
+      <span class="badge-dot">&#10003;</span>
+      <span id="status-text">Verified Authentic ERP Document</span>
+    </div>
+
+    <section class="body">
+      <div id="doc-type-pill" class="doc-pill">QUOTATION</div>
+      <table class="grid" id="details-table">
+        <tbody id="details-body"></tbody>
+      </table>
+
+      <div class="actions">
+        <a class="act-btn primary" href="tel:+918898517528">&#9742; Call</a>
+        <a class="act-btn" href="mailto:mukund.gawale@mgtransformer.com?cc=service@mgtransformer.in">&#9993; Email</a>
+        <a class="act-btn" href="https://mgtransformer.com" target="_blank" rel="noopener">&#127760; Website</a>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="powered">&#9889; Powered by <span>MG Transformer ERP</span></div>
+      <div class="sub-note">6 &amp; 7, Suryadarshan Residency, Sec-20, Kamothe, Navi Mumbai - 410209</div>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const p = new URLSearchParams(window.location.search);
+      const typeMap = {
+        Q: 'OFFICIAL QUOTATION',
+        PI: 'PROFORMA INVOICE',
+        PO: 'PURCHASE ORDER',
+        DC: 'DELIVERY CHALLAN',
+        INV: 'TAX INVOICE'
+      };
+      const rawType = (p.get('t') || 'Q').toUpperCase();
+      const docType = typeMap[rawType] || rawType;
+      const docNo = (p.get('n') || '').trim();
+      const docDate = (p.get('d') || '').trim();
+      const validUpto = (p.get('u') || '').trim();
+      const client = (p.get('c') || '').trim();
+      const gstin = (p.get('g') || '').trim();
+      const val = (p.get('v') || '').trim();
+
+      document.getElementById('doc-type-pill').textContent = docType;
+
+      const tbody = document.getElementById('details-body');
+      const addRow = (label, value, isHighlight) => {
+        if (!value) return;
+        const tr = document.createElement('tr');
+        const th = document.createElement('th');
+        th.textContent = label;
+        const td = document.createElement('td');
+        td.textContent = value;
+        if (isHighlight) td.className = 'val-highlight';
+        tr.appendChild(th);
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+      };
+
+      if (!docNo && !client && !val) {
+        const bar = document.getElementById('status-bar');
+        bar.classList.add('warn');
+        bar.querySelector('.badge-dot').textContent = '!';
+        document.getElementById('status-text').textContent = 'No Document Data Provided';
+        addRow('Status', 'Please scan the QR code printed on an official MG Transformer document.');
+      } else {
+        addRow('Document No.', docNo);
+        addRow('Issue Date', docDate);
+        if (validUpto) addRow('Valid Upto', validUpto);
+        addRow('Client', client);
+        if (gstin && gstin !== 'N/A') addRow('Client GSTIN', gstin);
+        if (val) addRow('Total Value', val, true);
+        addRow('Issued By', 'MG Transformer Services & Supplies');
+      }
+    })();
+  </script>
+</body>
+</html>

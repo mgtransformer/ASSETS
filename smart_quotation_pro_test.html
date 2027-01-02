@@ -205,16 +205,38 @@
     </style>
 
 <style id="mg-high-contrast-dashboard">
-  /* === HIGH-CONTRAST DARKER FONTS (DASHBOARD & APP READABILITY UPGRADE) === */
-  #dashboard-view { color: #09090b; }
+  /* === HIGH-CONTRAST DARKER FONTS (DASHBOARD + QUOTATION EDITING UI) === */
+  #dashboard-view, #editor-view { color: #09090b; }
   #dashboard-view .text-slate-400,
-  #dashboard-view .text-gray-400 { color: #334155 !important; }
+  #dashboard-view .text-gray-400,
+  #editor-view .text-slate-400,
+  #editor-view .text-gray-400 { color: #334155 !important; }
   #dashboard-view .text-slate-500,
-  #dashboard-view .text-gray-500 { color: #1e293b !important; }
+  #dashboard-view .text-gray-500,
+  #editor-view .text-slate-500,
+  #editor-view .text-gray-500 { color: #1e293b !important; }
   #dashboard-view .text-slate-600,
-  #dashboard-view .text-gray-600 { color: #0f172a !important; }
+  #dashboard-view .text-gray-600,
+  #editor-view .text-slate-600,
+  #editor-view .text-gray-600 { color: #0f172a !important; }
   #dashboard-view .text-slate-700,
-  #dashboard-view .text-slate-800 { color: #09090b !important; }
+  #dashboard-view .text-slate-800,
+  #editor-view .text-slate-700,
+  #editor-view .text-gray-700,
+  #editor-view .text-slate-800 { color: #09090b !important; }
+
+  /* Darker Editing UI Inputs, Textareas, Selects & Sheet Text */
+  #editor-view input:not([type="button"]):not([type="submit"]),
+  #editor-view textarea,
+  #editor-view select,
+  #editor-view [contenteditable="true"],
+  #editor-view .mobile-input {
+    color: #09090b !important;
+  }
+  #editor-view label,
+  #editor-view .mobile-card-title {
+    color: #0f172a !important;
+  }
 
   /* Darker KPI Cards */
   #dashboard-view #count-All { color: #020617 !important; }
@@ -242,10 +264,10 @@
   #dashboard-view input::placeholder,
   #editor-view input::placeholder,
   #editor-view textarea::placeholder {
-    color: #475569 !important;
+    color: #334155 !important;
     opacity: 1 !important;
   }
-  .mobile-label { color: #1e293b !important; }
+  .mobile-label { color: #0f172a !important; font-weight: 700 !important; }
   #mobile-status-tabs button { color: #1e293b !important; }
   #mobile-status-tabs button.mobile-tab-active { color: #c2410c !important; }
 </style>
@@ -1263,33 +1285,44 @@
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2.5 min-w-0">
                             <div class="w-10 h-10 rounded-lg bg-emerald-100 border border-emerald-300 flex items-center justify-center shrink-0">
-                                <i class="fa-solid fa-image text-emerald-700 text-lg"></i>
+                                <i class="fa-solid fa-file-pdf text-rose-600 text-lg"></i>
                             </div>
                             <div class="min-w-0">
-                                <div class="text-xs font-black text-emerald-950">Ultra-HD PNG Preview (Auto-Copied)</div>
-                                <div id="wa-png-status" class="text-[10px] text-emerald-800 font-semibold leading-tight">Preparing Ultra-HD screenshot for instant Ctrl+V paste in WhatsApp...</div>
+                                <div class="text-xs font-black text-emerald-950">Auto Crisp PDF &amp; Ultra-HD PNG Ready</div>
+                                <div id="wa-png-status" class="text-[10px] text-emerald-900 font-semibold leading-tight">Preparing Crisp PDF &amp; Ultra-HD PNG for WhatsApp sharing...</div>
                             </div>
                         </div>
-                        <button type="button" onclick="downloadUltraHdQuotePngOnly()" class="bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 px-2.5 py-1.5 rounded-md text-[10px] font-black transition whitespace-nowrap shrink-0 shadow-sm"><i class="fa-solid fa-download mr-1"></i>Save PNG</button>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="downloadCrispQuotePdfOnly()" class="bg-rose-600 hover:bg-rose-700 text-white px-2.5 py-1.5 rounded-md text-[10px] font-black transition whitespace-nowrap shadow-sm" title="Download auto-generated crisp PDF"><i class="fa-solid fa-file-pdf mr-1"></i>Save PDF</button>
+                            <button type="button" onclick="downloadUltraHdQuotePngOnly()" class="bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-400 px-2.5 py-1.5 rounded-md text-[10px] font-black transition whitespace-nowrap shadow-sm"><i class="fa-solid fa-image mr-1"></i>Save PNG</button>
+                        </div>
                     </div>
-                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-emerald-200/70">
-                        <span class="text-[10px] font-bold text-emerald-900"><i class="fa-regular fa-clipboard mr-1 text-emerald-700"></i>Auto-copies <span id="wa-pdf-chip" class="font-mono">Quote.png</span> to clipboard when opening WhatsApp</span>
-                        <button type="button" onclick="saveNamedVectorPDF()" class="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 rounded text-[10px] font-black transition whitespace-nowrap" title="Save formal Vector PDF via Print dialog to attach in Email"><i class="fa-solid fa-print mr-1"></i>Print / Email PDF</button>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-emerald-200/80">
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] font-black text-slate-900 uppercase">On WhatsApp Click:</span>
+                            <select id="wa-attach-pref" onchange="saveWaAttachPref()" class="text-[10px] font-bold bg-white border border-emerald-400 text-slate-900 rounded px-2 py-1 outline-none">
+                                <option value="pdf">Auto-Download Crisp PDF</option>
+                                <option value="png">Auto-Copy Ultra-HD PNG</option>
+                                <option value="both">Both (Copy PNG + Save PDF)</option>
+                            </select>
+                        </div>
+                        <span id="wa-pdf-chip" class="text-[10px] font-mono font-bold text-emerald-950 truncate max-w-[180px]">Quote.pdf</span>
                     </div>
                 </div>
                 <div class="space-y-2">
-                    <div class="text-[10px] font-black uppercase tracking-wider text-slate-500">Choose Who to Send To:</div>
+                    <div class="text-[10px] font-black uppercase tracking-wider text-slate-800">Choose Who to Send To:</div>
                     <div id="wa-client-targets" class="space-y-1.5"></div>
                     <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg p-2">
                         <div class="flex-1 min-w-0">
-                            <div class="text-[10px] font-black uppercase text-slate-500">My Own WhatsApp Number (Send to Self)</div>
-                            <input type="text" id="wa-self-number" class="w-full text-xs font-mono font-bold text-slate-800 bg-white border border-slate-300 rounded px-2 py-1 mt-0.5 outline-none focus:border-emerald-500" placeholder="918898517528" oninput="saveSelfWhatsAppNumber()">
+                            <div class="text-[10px] font-black uppercase text-slate-800">My Own WhatsApp Number (Send to Self)</div>
+                            <input type="text" id="wa-self-number" class="w-full text-xs font-mono font-bold text-slate-950 bg-white border border-slate-300 rounded px-2 py-1 mt-0.5 outline-none focus:border-emerald-500" placeholder="918898517528" oninput="saveSelfWhatsAppNumber()">
                         </div>
                         <button onclick="launchWhatsAppShare('self')" class="bg-slate-800 hover:bg-slate-900 text-white px-3 py-2 rounded-lg text-xs font-black transition whitespace-nowrap flex items-center gap-1.5 shrink-0"><i class="fa-brands fa-whatsapp text-emerald-400"></i> Send to Me</button>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <button onclick="launchWhatsAppShare('picker')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2.5 rounded-lg text-xs font-black transition flex items-center justify-center gap-1.5 shadow-sm"><i class="fa-brands fa-whatsapp text-sm"></i> Pick Contact in WhatsApp</button>
-                        <button onclick="nativeShareQuotePNG()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2.5 rounded-lg text-xs font-black transition flex items-center justify-center gap-1.5 shadow-sm"><i class="fa-solid fa-share-nodes"></i> Direct Share HD PNG</button>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <button onclick="launchWhatsAppShare('picker')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-2.5 rounded-lg text-[11px] font-black transition flex items-center justify-center gap-1.5 shadow-sm"><i class="fa-brands fa-whatsapp text-sm"></i> Pick Contact</button>
+                        <button onclick="nativeShareQuotePDF()" class="bg-rose-600 hover:bg-rose-700 text-white px-2.5 py-2.5 rounded-lg text-[11px] font-black transition flex items-center justify-center gap-1.5 shadow-sm"><i class="fa-solid fa-file-pdf"></i> Share Crisp PDF</button>
+                        <button onclick="nativeShareQuotePNG()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-2.5 rounded-lg text-[11px] font-black transition flex items-center justify-center gap-1.5 shadow-sm"><i class="fa-solid fa-share-nodes"></i> Share HD PNG</button>
                     </div>
                     <div class="flex items-center gap-2 pt-1">
                         <input type="text" id="wa-custom-number" class="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold focus:border-emerald-500 outline-none" placeholder="Or type any 10-digit WhatsApp number...">
@@ -2926,26 +2959,42 @@
         }
 
         window.generateQRCode = function(totalAmount) {
-            const docNum = document.getElementById('full-doc-num').innerText;
-            const docDate = document.getElementById('doc-date').value;
-            const formattedDate = docDate ? new Date(docDate).toLocaleDateString('en-IN') : 'N/A';
-            
-            let clientName = "N/A";
-            const billToNode = document.getElementById('bill-to-address');
-            if (billToNode && billToNode.innerText.trim() !== "") { clientName = billToNode.innerText.split('\n')[0].trim(); }
-            
-            const custGstin = document.getElementById('bill-to-gstin').value.trim() || 'N/A';
-            const valueStr = totalAmount || document.getElementById('grand-total').innerText;
+            const docNum = (document.getElementById('full-doc-num')?.innerText || '').trim();
+            const docDate = document.getElementById('doc-date')?.value || '';
+            const formattedDate = docDate ? new Date(docDate).toLocaleDateString('en-IN') : '';
+            const validDate = document.getElementById('doc-valid')?.value || '';
+            const formattedValid = validDate ? new Date(validDate).toLocaleDateString('en-IN') : '';
 
-            const qrText = `Doc: ${docNum}\nDate: ${formattedDate}\nClient: ${clientName}\nGSTIN: ${custGstin}\nValue: ${valueStr}\nIssuer: MG TRANSFORMER`;
+            let clientName = '';
+            const billToNode = document.getElementById('bill-to-address');
+            if (billToNode && billToNode.innerText.trim() !== '') {
+                clientName = billToNode.innerText.split('\n')[0].trim().slice(0, 42);
+            }
+
+            const custGstin = (document.getElementById('bill-to-gstin')?.value || '').trim();
+            const valueStr = String(totalAmount || document.getElementById('grand-total')?.innerText || '').trim();
+
+            // Instant Mobile/Tablet ERP Verification Popup URL (Powered by MG Transformer ERP)
+            const qp = new URLSearchParams();
+            qp.set('t', 'Q');
+            if (docNum) qp.set('n', docNum);
+            if (formattedDate) qp.set('d', formattedDate);
+            if (formattedValid) qp.set('u', formattedValid);
+            if (clientName) qp.set('c', clientName);
+            if (custGstin && custGstin !== 'N/A') qp.set('g', custGstin);
+            if (valueStr) qp.set('v', valueStr);
+            const verifyBase = new URL('verify.html', window.location.origin + '/').href;
+            const qrUrl = verifyBase + '?' + qp.toString();
+
             const qrContainer = document.getElementById('qrcode');
-            if(qrContainer) {
-                qrContainer.innerHTML = "";
-                qrContainer.style.padding = "5px";
-                qrContainer.style.backgroundColor = "#ffffff";
+            if (qrContainer) {
+                qrContainer.innerHTML = '';
+                qrContainer.style.padding = '5px';
+                qrContainer.style.backgroundColor = '#ffffff';
+                qrContainer.title = 'Scan to Verify Document — Powered by MG Transformer ERP';
                 if (typeof QRCode !== 'undefined') {
                     try {
-                        new QRCode(qrContainer, { text: qrText, width: 312, height: 312, colorDark: "#000000", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
+                        new QRCode(qrContainer, { text: qrUrl, width: 312, height: 312, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
                         qrContainer.querySelectorAll('canvas, img').forEach(el => {
                             el.style.width = '78px';
                             el.style.height = '78px';
@@ -4288,15 +4337,43 @@ ${JSON.stringify(pendingAIState)}`;
         };
 
         window.saveSelfWhatsAppNumber = () => safeSetLS('mg_quote_self_whatsapp', document.getElementById('wa-self-number')?.value.trim() || '');
+        window.saveWaAttachPref = () => safeSetLS('mg_quote_wa_attach_pref', document.getElementById('wa-attach-pref')?.value || 'pdf');
 
         window._preparedQuotePng = null;
         window._preparedQuotePngPromise = null;
+        window._preparedQuotePdf = null;
+        window._preparedQuotePdfPromise = null;
+
+        async function generateCrispQuotePdfBlob() {
+            const root = document.getElementById('quote-container');
+            if (window.MGZohoMailBridge && typeof window.MGZohoMailBridge.buildPdfBlob === 'function' && root) {
+                return await window.MGZohoMailBridge.buildPdfBlob(root);
+            }
+            throw new Error('Crisp PDF engine not loaded yet.');
+        }
+
+        async function getOrBuildQuotePdfBlob(pdfName) {
+            if (window._preparedQuotePdf && window._preparedQuotePdf.name === pdfName && window._preparedQuotePdf.blob) {
+                return window._preparedQuotePdf.blob;
+            }
+            if (window._preparedQuotePdfPromise) {
+                const b = await window._preparedQuotePdfPromise;
+                if (b) return b;
+            }
+            const blob = await generateCrispQuotePdfBlob();
+            window._preparedQuotePdf = { blob, name: pdfName };
+            return blob;
+        }
 
         window.openWhatsAppModal = function() {
-            const pngName = getQuoteBaseFilename() + '_HD.png';
-            document.getElementById('wa-pdf-filename-preview').textContent = 'Preparing Ultra-HD PNG: ' + pngName + '...';
-            const chip = document.getElementById('wa-pdf-chip'); if (chip) chip.textContent = pngName;
-            const stLbl = document.getElementById('wa-png-status'); if (stLbl) stLbl.textContent = 'Rendering Ultra-HD PNG preview for instant Ctrl+V paste...';
+            const baseName = getQuoteBaseFilename();
+            const pngName = baseName + '_HD.png';
+            const pdfName = baseName + '.pdf';
+            const prefSel = document.getElementById('wa-attach-pref');
+            if (prefSel) prefSel.value = safeGetLS('mg_quote_wa_attach_pref') || 'pdf';
+            document.getElementById('wa-pdf-filename-preview').textContent = 'Preparing Crisp PDF & HD PNG: ' + pdfName;
+            const chip = document.getElementById('wa-pdf-chip'); if (chip) chip.textContent = pdfName;
+            const stLbl = document.getElementById('wa-png-status'); if (stLbl) stLbl.textContent = 'Rendering Crisp PDF & Ultra-HD PNG for instant WhatsApp sharing...';
             document.getElementById('wa-message-preview').value = buildWhatsAppQuoteText();
             document.getElementById('wa-self-number').value = safeGetLS('mg_quote_self_whatsapp') || safeGetLS('mg_dc_self_whatsapp') || '918898517528';
             document.getElementById('wa-custom-number').value = '';
@@ -4305,27 +4382,33 @@ ${JSON.stringify(pendingAIState)}`;
             const phones = extractPhoneNumbers((document.getElementById('bill-contact-phone')?.innerText || '').trim());
             const box = document.getElementById('wa-client-targets');
             if (phones.length) {
-                box.innerHTML = phones.map(p => `<button onclick="launchWhatsAppShare('client', '${escapeHTML(p.wa)}')" class="w-full bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-300 rounded-lg px-3 py-2 flex items-center justify-between transition text-left"><div><div class="text-xs font-black text-emerald-900"><i class="fa-solid fa-user-check mr-1 text-emerald-600"></i>Send Directly to Client${cName ? ' — ' + escapeHTML(cName) : ''}</div><div class="text-[11px] font-mono font-bold text-emerald-700">+${escapeHTML(p.wa)}</div></div><span class="bg-emerald-600 text-white px-2.5 py-1 rounded text-[10px] font-black uppercase flex items-center gap-1"><i class="fa-brands fa-whatsapp"></i> Copy PNG &amp; Chat</span></button>`).join('');
+                box.innerHTML = phones.map(p => `<button onclick="launchWhatsAppShare('client', '${escapeHTML(p.wa)}')" class="w-full bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-300 rounded-lg px-3 py-2 flex items-center justify-between transition text-left"><div><div class="text-xs font-black text-emerald-950"><i class="fa-solid fa-user-check mr-1 text-emerald-700"></i>Send Directly to Client${cName ? ' — ' + escapeHTML(cName) : ''}</div><div class="text-[11px] font-mono font-bold text-emerald-900">+${escapeHTML(p.wa)}</div></div><span class="bg-emerald-600 text-white px-2.5 py-1 rounded text-[10px] font-black uppercase flex items-center gap-1"><i class="fa-brands fa-whatsapp"></i> Send on WhatsApp</span></button>`).join('');
             } else {
-                box.innerHTML = `<div class="bg-amber-50 border border-amber-200 rounded-lg p-2.5 text-[11px] text-amber-800 font-bold"><i class="fa-solid fa-circle-info mr-1"></i>No client number in <b>CONTACT NO.</b> yet. Add one on the quotation or use the buttons below.</div>`;
+                box.innerHTML = `<div class="bg-amber-50 border border-amber-200 rounded-lg p-2.5 text-[11px] text-amber-900 font-bold"><i class="fa-solid fa-circle-info mr-1"></i>No client number in <b>CONTACT NO.</b> yet. Add one on the quotation or use the buttons below.</div>`;
             }
 
             const m = document.getElementById('whatsapp-modal');
             m.classList.remove('hidden');
             setTimeout(() => { m.classList.remove('opacity-0'); document.getElementById('whatsapp-modal-card').classList.remove('scale-95'); }, 10);
 
-            // Silently pre-render Ultra-HD PNG so clicking any WhatsApp button copies to clipboard instantly while tab is focused!
+            // Pre-render both Crisp PDF and Ultra-HD PNG silently
             window._preparedQuotePng = null;
+            window._preparedQuotePdf = null;
             window._preparedQuotePngPromise = generateUltraHdQuotePngBlob().then(blob => {
                 window._preparedQuotePng = { blob, name: pngName };
+                return blob;
+            }).catch(() => null);
+            window._preparedQuotePdfPromise = generateCrispQuotePdfBlob().then(blob => {
+                window._preparedQuotePdf = { blob, name: pdfName };
+                const kb = Math.round((blob.size || 0) / 1024);
                 const hdr = document.getElementById('wa-pdf-filename-preview');
-                if (hdr) hdr.textContent = 'Ready: ' + pngName + ' (Ultra-HD Auto-Copy)';
+                if (hdr) hdr.textContent = `Ready: ${pdfName} (${kb} KB) & Ultra-HD PNG`;
                 const sl = document.getElementById('wa-png-status');
-                if (sl) sl.textContent = 'Ultra-HD PNG ready! Click any WhatsApp button below — image auto-copies for instant Ctrl+V paste.';
+                if (sl) sl.textContent = `Crisp PDF (${kb} KB) & Ultra-HD PNG ready! Share directly or click any WhatsApp button below.`;
                 return blob;
             }).catch(() => {
                 const sl = document.getElementById('wa-png-status');
-                if (sl) sl.textContent = 'Ultra-HD PNG will render when you click Share or Save PNG.';
+                if (sl) sl.textContent = 'Ready to generate Crisp PDF & Ultra-HD PNG when you click Share or Save.';
                 return null;
             });
         };
@@ -4364,6 +4447,18 @@ ${JSON.stringify(pendingAIState)}`;
             }
         };
 
+        window.downloadCrispQuotePdfOnly = async function() {
+            const pdfName = getQuoteBaseFilename() + '.pdf';
+            try {
+                showToast('Preparing Crisp PDF...', 'info');
+                const blob = await getOrBuildQuotePdfBlob(pdfName);
+                downloadBlobFile(blob, pdfName);
+                showToast(`Saved Crisp PDF: ${pdfName} (${Math.round(blob.size / 1024)} KB)`);
+            } catch (err) {
+                showToast('PDF error: ' + err.message, 'error');
+            }
+        };
+
         window.launchWhatsAppShare = async function(targetType, explicitWa = '') {
             const msg = document.getElementById('wa-message-preview').value.trim();
             let waNum = '';
@@ -4372,20 +4467,29 @@ ${JSON.stringify(pendingAIState)}`;
             else if (targetType === 'custom') { waNum = normalizeWhatsAppPhone(document.getElementById('wa-custom-number').value); if (!waNum) return showToast('Enter a valid 10-digit number.', 'error'); }
 
             const waUrl = waNum ? `https://wa.me/${waNum}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
-            const pngName = getQuoteBaseFilename() + '_HD.png';
+            const baseName = getQuoteBaseFilename();
+            const pngName = baseName + '_HD.png';
+            const pdfName = baseName + '.pdf';
+            const attachPref = document.getElementById('wa-attach-pref')?.value || 'pdf';
 
-            // Auto-copy Ultra-HD PNG to clipboard BEFORE opening WhatsApp (while tab has focus!)
             let copiedImage = false;
-            try {
-                const readyBlob = (window._preparedQuotePng && window._preparedQuotePng.name === pngName && window._preparedQuotePng.blob)
-                    ? window._preparedQuotePng.blob
-                    : null;
-                if (readyBlob && navigator.clipboard && typeof ClipboardItem !== 'undefined') {
-                    await navigator.clipboard.write([new ClipboardItem({ 'image/png': readyBlob })]);
-                    copiedImage = true;
-                }
-            } catch (e) {
-                console.warn('Clipboard PNG copy skipped:', e);
+            let savedPdf = false;
+            if (attachPref === 'png' || attachPref === 'both') {
+                try {
+                    const readyBlob = (window._preparedQuotePng && window._preparedQuotePng.name === pngName && window._preparedQuotePng.blob)
+                        ? window._preparedQuotePng.blob : null;
+                    if (readyBlob && navigator.clipboard && typeof ClipboardItem !== 'undefined') {
+                        await navigator.clipboard.write([new ClipboardItem({ 'image/png': readyBlob })]);
+                        copiedImage = true;
+                    }
+                } catch (e) { console.warn('Clipboard PNG copy skipped:', e); }
+            }
+            if (attachPref === 'pdf' || attachPref === 'both') {
+                try {
+                    const pdfBlob = await getOrBuildQuotePdfBlob(pdfName);
+                    downloadBlobFile(pdfBlob, pdfName);
+                    savedPdf = true;
+                } catch (e) { console.warn('Auto-PDF download skipped:', e); }
             }
 
             // Auto-update quotation status to Sent
@@ -4396,10 +4500,13 @@ ${JSON.stringify(pendingAIState)}`;
             if (!win) { const l = document.createElement('a'); l.href = waUrl; l.target = '_blank'; l.rel = 'noopener noreferrer'; document.body.appendChild(l); l.click(); l.remove(); }
             closeWhatsAppModal();
 
-            if (copiedImage) {
+            if (savedPdf && copiedImage) {
+                showToast(`Crisp PDF saved (${pdfName}) + HD PNG copied! Attach PDF or press Ctrl+V in WhatsApp.`);
+            } else if (savedPdf) {
+                showToast(`Crisp PDF saved (${pdfName}) & WhatsApp opened! Drag/attach PDF into chat.`);
+            } else if (copiedImage) {
                 showToast('Ultra-HD PNG copied to clipboard & WhatsApp opened! Press Ctrl+V in chat to paste.');
             } else {
-                // Fallback if user clicked before pre-render finished: finish building & copy or save
                 try {
                     const blob = await getOrBuildQuotePngBlob(pngName);
                     if (navigator.clipboard && typeof ClipboardItem !== 'undefined') {
@@ -4410,9 +4517,31 @@ ${JSON.stringify(pendingAIState)}`;
                         showToast('WhatsApp opened & Ultra-HD PNG saved (' + pngName + ')!');
                     }
                 } catch (err) {
-                    showToast('WhatsApp opened with formal alert! Use Save PNG if image copy was blocked.', 'info');
+                    showToast('WhatsApp opened with formal alert!', 'info');
                 }
             }
+        };
+
+        window.nativeShareQuotePDF = async () => {
+            const msg = document.getElementById('wa-message-preview').value.trim();
+            const fn = getQuoteBaseFilename() + '.pdf';
+            try {
+                showToast('Preparing Crisp PDF for direct share...', 'info');
+                const blob = await getOrBuildQuotePdfBlob(fn);
+                const file = new File([blob], fn, { type: 'application/pdf' });
+                if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({ title: fn, text: msg, files: [file] });
+                    markCurrentQuoteAsSent('WhatsApp');
+                    closeWhatsAppModal();
+                    showToast('Shared Crisp PDF & marked quotation as Sent!');
+                } else {
+                    downloadBlobFile(blob, fn);
+                    markCurrentQuoteAsSent('WhatsApp');
+                    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+                    closeWhatsAppModal();
+                    showToast(`Crisp PDF saved (${fn}) & WhatsApp opened — attach it in chat!`, 'info');
+                }
+            } catch (e) { if (e.name !== 'AbortError') showToast('PDF Share failed: ' + e.message, 'error'); }
         };
 
         window.nativeShareQuotePNG = async () => {
