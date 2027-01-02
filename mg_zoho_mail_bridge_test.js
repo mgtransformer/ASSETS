@@ -680,7 +680,7 @@
   function buildSystemSignatureHtml(senderMeta) {
     const meta = senderMeta || {};
     const senderName = esc(meta.name || 'Mukund M. Gawale');
-    const senderTitle = esc(meta.title || 'Founder & Proprietor');
+    const senderTitle = esc(meta.title || 'Founder');
     const docLabel = esc((activeAdapter && activeAdapter.docLabel) || 'Quotation');
     // Single-line compact table HTML with 100% inline CSS & system fonts (zero Google Fonts)
     return (
@@ -696,7 +696,7 @@
               '<tr><td style="padding:1px 8px 1px 0;font-weight:700;color:#334155;white-space:nowrap;">Web:</td><td style="padding:1px 0;"><a href="https://mgtransformer.com" style="color:#1e40af;text-decoration:none;font-weight:600;">https://mgtransformer.com</a></td></tr>' +
               '<tr><td style="padding:1px 8px 1px 0;font-weight:700;color:#334155;white-space:nowrap;vertical-align:top;">Office:</td><td style="padding:1px 0;color:#334155;">6 &amp; 7, Suryadarshan Residency, Sec-20, Plot 42/43, Kamothe, Navi Mumbai - 410209</td></tr>' +
             '</table>' +
-            '<div style="margin-top:8px;padding-top:6px;border-top:1px solid #e2e8f0;font-size:10.5px;color:#475569;">This ' + docLabel.toLowerCase() + ' was generated and dispatched via MG Transformer Smart ' + docLabel + ' PRO. Please reply directly to this email for any technical or commercial clarifications.</div>' +
+            '<div style="margin-top:8px;padding-top:6px;border-top:1px solid #e2e8f0;font-size:10.5px;line-height:1.45;color:#334155;">This ' + docLabel.toLowerCase() + ' was generated &amp; submitted via <strong>MG Transformer ERP</strong>. Please reply directly to this email for any technical or commercial clarifications.<br><span style="color:#b45309;font-weight:600;">Notice:</span> In case of any technical glitch, or if any attachment, link, or text detail appears missing, please report it by replying directly to this email so we can promptly resend or clarify.</div>' +
           '</td>' +
         '</tr>' +
       '</table>'
