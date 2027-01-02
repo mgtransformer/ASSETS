@@ -748,7 +748,7 @@
       ? meta.emails
       : ['mukund.gawale@mgtransformer.com', 'service@mgtransformer.in'];
     const docLabel = esc((activeAdapter && activeAdapter.docLabel) || 'Quotation');
-    const personalFont = "'Trebuchet MS','Gill Sans','Segoe UI',Verdana,Arial,sans-serif";
+    const personalFont = "'Inter','Segoe UI',Roboto,Helvetica,Arial,sans-serif";
     const erpMono = "'Consolas','SFMono-Regular','Menlo','Liberation Mono','Courier New',monospace";
     const navy = '#0a2472';
     const phonesHtml = phones.map(p => {

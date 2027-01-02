@@ -6848,19 +6848,35 @@ window.addEventListener('load',()=>{
     } catch (_) {}
   }
 
+  function shouldUseViewOnlyForNotif(n) {
+    if (window.mgRole === 'owner') return false;
+    if (n && (n.type === 'approved' || n.type === 'emailed')) return true;
+    const q = (window.quotesData || []).find(x => String(x.id) === String(n && n.quoteId));
+    const st = String((q && q.status) || '').trim().toLowerCase();
+    return ['approved', 'sent', 'accepted'].includes(st);
+  }
+
   async function triggerOSNotification(n, copy) {
     if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    const iconUrl = new URL('./MG_LOGO_WITH_NAME-removebg-preview.png', location.href).href;
     const opts = {
       body: copy.body,
-      icon: './MG_LOGO_WITH_NAME-removebg-preview.png',
-      badge: './MG_LOGO_WITH_NAME-removebg-preview.png',
-      tag: n.id,
+      icon: iconUrl,
+      badge: iconUrl,
+      tag: n.id || ('mg_notif_' + Date.now()),
       renotify: true,
-      data: { quoteId: n.quoteId }
+      requireInteraction: true,
+      silent: false,
+      vibrate: [250, 100, 250, 100, 250],
+      timestamp: Number(n.timestamp) || Date.now(),
+      data: { quoteId: n.quoteId || '', notifType: n.type || '', notifId: n.id || '', url: location.href }
     };
     try {
       if ('serviceWorker' in navigator) {
-        const reg = await navigator.serviceWorker.getRegistration();
+        const reg = await Promise.race([
+          navigator.serviceWorker.ready,
+          new Promise(res => setTimeout(() => res(null), 1200))
+        ]);
         if (reg && typeof reg.showNotification === 'function') {
           await reg.showNotification(copy.title, opts);
           return;
@@ -6871,10 +6887,32 @@ window.addEventListener('load',()=>{
       const osNotif = new Notification(copy.title, opts);
       osNotif.onclick = () => {
         window.focus();
-        if (n.quoteId && typeof window.loadQuoteForEdit === 'function') window.loadQuoteForEdit(n.quoteId);
+        if (n.quoteId) {
+          if (shouldUseViewOnlyForNotif(n)) window.viewQuoteFromNotif(n.quoteId, n.id);
+          else window.openQuoteFromNotif(n.quoteId, n.id);
+        }
         osNotif.close();
       };
     } catch (_) {}
+  }
+
+  function buildNotifActionButtonsHtml(n, closeCardOnClick) {
+    const qIdArg = escapeHTML(JSON.stringify(String(n.quoteId || '')));
+    const nIdArg = escapeHTML(JSON.stringify(String(n.id || '')));
+    const closeTail = closeCardOnClick ? " this.closest('.pointer-events-auto').remove();" : '';
+    const q = (window.quotesData || []).find(x => String(x.id) === String(n.quoteId));
+    const stillDraft = q && String(q.status || 'Draft').toLowerCase() === 'draft';
+    const viewOnly = shouldUseViewOnlyForNotif(n);
+    const primaryBtn = viewOnly
+      ? `<button type="button" onclick="viewQuoteFromNotif(${qIdArg}, ${nIdArg});${closeTail}" class="bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-black px-2.5 py-1 rounded-lg"><i class="fa-solid fa-eye mr-1"></i>View Quote</button>`
+      : `<button type="button" onclick="openQuoteFromNotif(${qIdArg}, ${nIdArg});${closeTail}" class="bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-black px-2.5 py-1 rounded-lg">Open Quote</button>`;
+    const emailBtn = (window.mgRole !== 'owner' && n.type === 'approved')
+      ? `<button type="button" onclick="emailQuoteFromNotif(${qIdArg}, ${nIdArg});${closeTail}" class="bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-black px-2.5 py-1 rounded-lg"><i class="fa-solid fa-envelope mr-1"></i>Email Now</button>`
+      : '';
+    const approveBtn = (n.type === 'approval_requested' && window.mgRole === 'owner' && (closeCardOnClick || stillDraft))
+      ? `<button type="button" onclick="approveQuoteNow(${qIdArg});${closeTail}" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black px-2.5 py-1 rounded-lg"><i class="fa-solid fa-check mr-1"></i>Approve Now</button>`
+      : '';
+    return primaryBtn + emailBtn + approveBtn;
   }
 
   function showFloatingLiveCard(n) {
@@ -6892,9 +6930,8 @@ window.addEventListener('load',()=>{
       </div>
       <div class="mt-1.5 text-xs font-black text-slate-950">${escapeHTML(copy.title)}</div>
       <div class="mt-0.5 text-[11px] font-semibold text-slate-800 leading-snug">${escapeHTML(copy.body)}</div>
-      <div class="mt-2 flex items-center gap-1.5">
-        <button type="button" onclick="openQuoteFromNotif(${escapeHTML(JSON.stringify(String(n.quoteId)))}, ${escapeHTML(JSON.stringify(String(n.id)))}); this.closest('.pointer-events-auto').remove();" class="bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-black px-2.5 py-1 rounded-lg">Open Quote</button>
-        ${(n.type === 'approval_requested' && window.mgRole === 'owner') ? `<button type="button" onclick="approveQuoteNow(${escapeHTML(JSON.stringify(String(n.quoteId)))}); this.closest('.pointer-events-auto').remove();" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black px-2.5 py-1 rounded-lg"><i class="fa-solid fa-check mr-1"></i>Approve Now</button>` : ''}
+      <div class="mt-2 flex flex-wrap items-center gap-1.5">
+        ${buildNotifActionButtonsHtml(n, true)}
       </div>
     `;
     stack.prepend(card);
@@ -6915,15 +6952,21 @@ window.addEventListener('load',()=>{
     }
     if (Notification.permission === 'granted') {
       bar.className = 'px-3.5 py-2 bg-emerald-50 border-b border-emerald-200 flex items-center justify-between gap-2';
-      txt.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i>PC &amp; Phone Live Alerts are ACTIVE';
-      btn.classList.add('hidden');
+      txt.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i>Chrome &amp; Screen Alerts ACTIVE';
+      btn.textContent = 'Test Popup';
+      btn.className = 'shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black px-2.5 py-1 rounded-lg shadow-sm';
+      btn.onclick = () => window.testLiveDeviceNotification();
+      btn.classList.remove('hidden');
     } else if (Notification.permission === 'denied') {
       bar.className = 'px-3.5 py-2 bg-red-50 border-b border-red-200 flex items-center justify-between gap-2';
-      txt.innerHTML = '<i class="fa-solid fa-bell-slash text-red-600 mr-1"></i>Browser notifications blocked — enable in Site Settings';
+      txt.innerHTML = '<i class="fa-solid fa-bell-slash text-red-600 mr-1"></i>Notifications blocked — allow in Chrome Site Settings';
       btn.classList.add('hidden');
     } else {
       bar.className = 'px-3.5 py-2.5 bg-amber-50 border-b border-amber-200 flex items-center justify-between gap-2';
       txt.innerHTML = '<i class="fa-solid fa-mobile-screen-button text-amber-600 mr-1"></i>Enable instant PC &amp; Phone pop-up alerts';
+      btn.textContent = 'Enable Now';
+      btn.className = 'shrink-0 bg-orange-600 hover:bg-orange-700 text-white text-[10px] font-black px-2.5 py-1.5 rounded-lg shadow-sm';
+      btn.onclick = () => window.enableLiveDeviceNotifications();
       btn.classList.remove('hidden');
     }
   }
@@ -6946,8 +6989,6 @@ window.addEventListener('load',()=>{
     list.innerHTML = relevant.map(n => {
       const copy = formatNotifCopy(n);
       const isRead = readSet.has(n.id);
-      const q = (window.quotesData || []).find(x => String(x.id) === String(n.quoteId));
-      const stillDraft = q && String(q.status || 'Draft').toLowerCase() === 'draft';
       const pillCls = copy.tone === 'amber' ? 'bg-amber-100 text-amber-900 border-amber-300' : (copy.tone === 'emerald' ? 'bg-emerald-100 text-emerald-900 border-emerald-300' : 'bg-indigo-100 text-indigo-900 border-indigo-300');
       return `
         <div class="p-3 ${isRead ? 'bg-white' : 'bg-orange-50/70'} hover:bg-slate-50 transition">
@@ -6957,9 +6998,8 @@ window.addEventListener('load',()=>{
           </div>
           <div class="mt-1 text-xs font-black text-slate-950">${escapeHTML(copy.title)}</div>
           <div class="mt-0.5 text-[11px] font-semibold text-slate-700 leading-snug">${escapeHTML(copy.body)}</div>
-          <div class="mt-2 flex items-center gap-1.5">
-            <button type="button" onclick="openQuoteFromNotif(${escapeHTML(JSON.stringify(String(n.quoteId)))}, ${escapeHTML(JSON.stringify(String(n.id)))})" class="bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-black px-2.5 py-1 rounded-lg">Open Quote</button>
-            ${(n.type === 'approval_requested' && window.mgRole === 'owner' && stillDraft) ? `<button type="button" onclick="approveQuoteNow(${escapeHTML(JSON.stringify(String(n.quoteId)))})" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black px-2.5 py-1 rounded-lg"><i class="fa-solid fa-check mr-1"></i>Approve Now</button>` : ''}
+          <div class="mt-2 flex flex-wrap items-center gap-1.5">
+            ${buildNotifActionButtonsHtml(n, false)}
           </div>
         </div>
       `;
@@ -6971,6 +7011,16 @@ window.addEventListener('load',()=>{
     renderNotifFeed();
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.addEventListener('message', (ev) => {
+        const d = ev.data || {};
+        if (d.type === 'MG_NOTIF_CLICK' && d.quoteId) {
+          if (shouldUseViewOnlyForNotif({ quoteId: d.quoteId, type: d.notifType })) {
+            window.viewQuoteFromNotif(d.quoteId, d.notifId);
+          } else {
+            window.openQuoteFromNotif(d.quoteId, d.notifId);
+          }
+        }
+      });
     }
   };
 
@@ -6989,15 +7039,38 @@ window.addEventListener('load',()=>{
     renderNotifFeed();
   };
 
+  function markNotifReadById(notifId) {
+    if (!notifId) return;
+    const readSet = loadSet(READ_KEY);
+    readSet.add(notifId);
+    saveSet(READ_KEY, readSet);
+    renderNotifFeed();
+  }
+
   window.openQuoteFromNotif = function (quoteId, notifId) {
-    if (notifId) {
-      const readSet = loadSet(READ_KEY);
-      readSet.add(notifId);
-      saveSet(READ_KEY, readSet);
-      renderNotifFeed();
-    }
+    markNotifReadById(notifId);
     window.toggleNotifDrawer(false);
     if (quoteId && typeof window.loadQuoteForEdit === 'function') window.loadQuoteForEdit(quoteId);
+  };
+
+  window.viewQuoteFromNotif = function (quoteId, notifId) {
+    markNotifReadById(notifId);
+    window.toggleNotifDrawer(false);
+    if (quoteId && typeof window.previewQuote === 'function') window.previewQuote(quoteId);
+  };
+
+  window.emailQuoteFromNotif = function (quoteId, notifId) {
+    markNotifReadById(notifId);
+    window.toggleNotifDrawer(false);
+    if (quoteId && typeof window.shareQuoteFromDirectory === 'function') window.shareQuoteFromDirectory(quoteId, 'email');
+  };
+
+  window.testLiveDeviceNotification = function () {
+    playNotifChime();
+    triggerOSNotification(
+      { id: 'test_' + Date.now(), quoteId: '', type: 'approved', timestamp: Date.now() },
+      { title: 'MG Transformer ERP — Test Alert', body: 'Screen pop-up & sound are working! Minimize this tab to see background alerts.' }
+    );
   };
 
   window.enableLiveDeviceNotifications = async function () {
@@ -7012,11 +7085,7 @@ window.addEventListener('load',()=>{
       const res = await Notification.requestPermission();
       updatePermBanner();
       if (res === 'granted') {
-        playNotifChime();
-        triggerOSNotification(
-          { id: 'test_' + Date.now(), quoteId: '' },
-          { title: 'MG Transformer ERP — Live Alerts Active', body: 'You will now receive instant PC & Phone notifications for quotation approvals and emails.' }
-        );
+        window.testLiveDeviceNotification();
         if (typeof window.showToast === 'function') window.showToast('Live PC & Phone notifications enabled!', 'success');
       }
     } catch (e) {
@@ -7169,7 +7238,7 @@ window.addEventListener('load',()=>{
 
 <!-- === MG ZOHO MAIL DIRECT-SEND MODULE (STANDARD v2.0 TEST) === -->
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script defer src="./mg_zoho_mail_bridge_test.js?v=20270102f"></script>
+<script defer src="./mg_zoho_mail_bridge_test.js?v=20270102g"></script>
 <script>
 window.addEventListener('load', () => {
   if (!window.MGZohoMailBridge) return;
