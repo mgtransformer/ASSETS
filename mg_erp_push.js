@@ -10,7 +10,10 @@
 (function () {
   'use strict';
 
-  const DEFAULT_WORKER_HOST = 'mg-erp-push.mukund-gawale-0.workers.dev';
+  const DEFAULT_WORKER_HOSTS = [
+    'mg-erp-push.mukund-gawale-0.workers.dev',
+    'dawn-unit-ca3fmg-erp-push.mukund-gawale-0.workers.dev'
+  ];
   const LS_WORKER_URL = 'mg_erp_push_url';
   const LS_BRIDGE_KEY = 'mg_zoho_bridge_key';
   const LS_PUSH_SUB_ACTIVE = 'mg_erp_push_active_v1';
@@ -23,15 +26,28 @@
     onStatusChange: null
   };
   let _cachedVapidKey = '';
+  let _resolvedWorkerUrl = '';
   let _currentEndpoint = '';
   let _cloudSubscribed = false;
 
+  function getCandidateWorkerUrls() {
+    const urls = [];
+    const add = (u) => {
+      const clean = String(u || '').trim().replace(/\/+$/, '');
+      if (clean && !urls.includes(clean)) urls.push(clean);
+    };
+    if (_resolvedWorkerUrl) add(_resolvedWorkerUrl);
+    if (_cfg.workerUrl) add(_cfg.workerUrl);
+    try {
+      const saved = localStorage.getItem(LS_WORKER_URL);
+      if (saved) add(saved);
+    } catch (_) {}
+    DEFAULT_WORKER_HOSTS.forEach((h) => add('https://' + h));
+    return urls;
+  }
+
   function getWorkerUrl() {
-    const raw =
-      (_cfg.workerUrl || '').trim() ||
-      (localStorage.getItem(LS_WORKER_URL) || '').trim() ||
-      ('https://' + DEFAULT_WORKER_HOST);
-    return raw.replace(/\/+$/, '');
+    return getCandidateWorkerUrls()[0];
   }
 
   function getBridgeKey() {
@@ -126,14 +142,27 @@
   }
 
   async function fetchVapidPublicKey() {
-    if (_cachedVapidKey) return _cachedVapidKey;
-    const res = await fetch(`${getWorkerUrl()}/vapid-public-key`, { method: 'GET', cache: 'no-store' });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || !data.ok || !data.publicKey) {
-      throw new Error(data.error || `Cloud push server unavailable (HTTP ${res.status})`);
+    if (_cachedVapidKey && _resolvedWorkerUrl) return _cachedVapidKey;
+    const candidates = getCandidateWorkerUrls();
+    let lastErr = null;
+    for (const base of candidates) {
+      try {
+        const res = await fetch(`${base}/vapid-public-key`, { method: 'GET', cache: 'no-store' });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.ok && data.publicKey) {
+          _resolvedWorkerUrl = base;
+          _cachedVapidKey = String(data.publicKey).trim();
+          try {
+            localStorage.setItem(LS_WORKER_URL, base);
+          } catch (_) {}
+          return _cachedVapidKey;
+        }
+        lastErr = new Error(data.error || `HTTP ${res.status} from ${base}`);
+      } catch (e) {
+        lastErr = e;
+      }
     }
-    _cachedVapidKey = String(data.publicKey).trim();
-    return _cachedVapidKey;
+    throw lastErr || new Error('Cloud push server unavailable.');
   }
 
   async function registerSubOnWorker(sub) {

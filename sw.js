@@ -1,8 +1,7 @@
-// ALWAYS CHANGE THIS VERSION WHEN YOU UPDATE YOUR HTML OR JS (e.g., mg-store-v2, v3, v4)
-const CACHE_NAME = 'mg-store-v4';
+// ALWAYS CHANGE THIS VERSION WHEN YOU UPDATE YOUR HTML OR JS (e.g., mg-store-v2, v3, v4, v5)
+const CACHE_NAME = 'mg-store-v5';
 
 const FILES_TO_CACHE = [
-  '/MG_ROUTINE_TEST_SMART_APP.html',
   '/MG_LOGO_WITH_NAME-removebg-preview.png',
   '/manifest.json'
 ];
@@ -11,7 +10,12 @@ self.addEventListener('install', (e) => {
   self.skipWaiting(); // Installs updates immediately
   e.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(FILES_TO_CACHE);
+      // Cache each asset individually so a single 404 can never abort SW installation
+      return Promise.allSettled(
+        FILES_TO_CACHE.map((url) =>
+          cache.add(url).catch(() => {})
+        )
+      );
     })
   );
 });
@@ -24,9 +28,8 @@ self.addEventListener('activate', (e) => {
           return caches.delete(key); // Clears out old versions
         }
       }));
-    })
+    }).then(() => self.clients.claim())
   );
-  e.waitUntil(self.clients.claim());
 });
 
 self.addEventListener('fetch', (e) => {
