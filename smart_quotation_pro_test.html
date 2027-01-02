@@ -306,6 +306,11 @@
                 <i class="fa-solid fa-file-invoice-dollar text-emerald-400"></i> <span class="hidden lg:inline">PI PRO</span>
             </a>
             <div class="w-px h-6 bg-slate-700 mx-0.5 hidden sm:block"></div>
+            <button onclick="toggleNotifDrawer()" id="btn-notif-bell" class="relative bg-slate-800 text-amber-300 hover:bg-slate-700 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-sm border border-slate-700 whitespace-nowrap" title="Live Notifications (Approvals &amp; Emails)">
+                <i class="fa-solid fa-bell"></i>
+                <span class="hidden md:inline">Alerts</span>
+                <span id="notif-unread-badge" class="hidden -top-1 -right-1 bg-red-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full leading-none shadow">0</span>
+            </button>
             <button onclick="cycleLayoutMode()" id="btn-layout-toggle" class="bg-slate-800 text-amber-300 hover:bg-slate-700 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-sm border border-slate-700 whitespace-nowrap" title="Switch View: Auto / Phone / Desktop">
                 <i id="layout-toggle-icon" class="fa-solid fa-mobile-screen-button"></i> <span id="layout-toggle-text" class="text-[10px] sm:text-xs font-black uppercase">Auto</span>
             </button>
@@ -314,6 +319,31 @@
             </button>
         </div>
     </header>
+
+    <!-- LIVE NOTIFICATIONS DRAWER & FLOATING ALERT STACK -->
+    <div id="mg-notif-drawer" class="no-print hidden fixed top-[64px] right-2 sm:right-4 z-[9995] w-[94vw] max-w-[390px] bg-white border-2 border-slate-300 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[78vh]">
+        <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between gap-2 border-b-2 border-orange-500">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-bell text-amber-400"></i>
+                <div>
+                    <div class="text-xs font-black tracking-wide uppercase">Live ERP Notifications</div>
+                    <div id="notif-role-subtitle" class="text-[10px] text-slate-300 font-semibold">Real-time PC &amp; Phone Alerts</div>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <button type="button" onclick="markAllNotifsRead()" class="text-[10px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 px-2 py-1 rounded border border-slate-700" title="Mark all read">Read All</button>
+                <button type="button" onclick="toggleNotifDrawer(false)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center"><i class="fa-solid fa-xmark text-xs"></i></button>
+            </div>
+        </div>
+        <div id="notif-perm-bar" class="px-3.5 py-2.5 bg-amber-50 border-b border-amber-200 flex items-center justify-between gap-2">
+            <div class="text-[11px] font-bold text-amber-950 leading-snug" id="notif-perm-text"><i class="fa-solid fa-mobile-screen-button text-amber-600 mr-1"></i>Enable instant PC &amp; Phone pop-up alerts</div>
+            <button type="button" id="btn-enable-os-notif" onclick="enableLiveDeviceNotifications()" class="shrink-0 bg-orange-600 hover:bg-orange-700 text-white text-[10px] font-black px-2.5 py-1.5 rounded-lg shadow-sm">Enable Now</button>
+        </div>
+        <div id="notif-feed-list" class="divide-y divide-slate-200 overflow-y-auto flex-1 bg-white">
+            <div class="p-6 text-center text-xs font-semibold text-slate-500">No live notifications yet.</div>
+        </div>
+    </div>
+    <div id="mg-live-alert-stack" class="no-print fixed top-[68px] right-3 z-[9998] flex flex-col gap-2 w-[92vw] max-w-[360px] pointer-events-none"></div>
 
     <main class="flex-1 relative overflow-hidden flex flex-col">
         
@@ -601,10 +631,16 @@
                         </div>
                     </div>
 
+                    <button id="btn-send-approval" onclick="requestQuoteApproval()" class="hidden bg-amber-500 text-slate-950 border border-amber-600 px-3 py-1.5 rounded-md text-xs font-black hover:bg-amber-400 transition flex items-center gap-1.5 shadow-sm" title="Save draft and send live approval notification to Owner (Mukund)">
+                        <i class="fa-solid fa-paper-plane"></i> Send for Approval
+                    </button>
+                    <button id="btn-owner-approve" onclick="approveQuoteNow()" class="hidden bg-emerald-600 text-white border border-emerald-700 px-3 py-1.5 rounded-md text-xs font-black hover:bg-emerald-700 transition flex items-center gap-1.5 shadow-sm" title="Approve this quotation and notify engineers live">
+                        <i class="fa-solid fa-circle-check"></i> Approve Quote
+                    </button>
                     <button onclick="convertCurrentEditorToPI()" class="bg-emerald-50 text-emerald-800 border border-emerald-300 px-3 py-1.5 rounded-md text-xs font-black hover:bg-emerald-100 transition flex items-center gap-1.5 shadow-sm" title="1-Click Convert this Quotation into a fresh editable Proforma Invoice">
                         <i class="fa-solid fa-file-invoice-dollar text-emerald-600"></i> Create PI
                     </button>
-                    <button onclick="openWhatsAppModal()" class="bg-emerald-600 text-white border border-emerald-700 px-3 py-1.5 rounded-md text-xs font-bold hover:bg-emerald-700 transition flex items-center gap-1.5 shadow-sm" title="Share Quote via WhatsApp (Client / Self + Ultra-HD PNG)">
+                    <button onclick="openWhatsAppModal()" class="bg-emerald-600 text-white border border-emerald-700 px-3 py-1.5 rounded-md text-xs font-bold hover:bg-emerald-700 transition flex items-center gap-1.5 shadow-sm" title="Share Quote via WhatsApp (Client / Self + Crisp PDF &amp; PNG)">
                         <i class="fa-brands fa-whatsapp text-sm"></i> WhatsApp
                     </button>
                     <button onclick="openEmailModal()" class="bg-indigo-600 text-white border border-indigo-700 px-3 py-1.5 rounded-md text-xs font-bold hover:bg-indigo-700 transition flex items-center gap-1.5 shadow-sm" title="Send Quote via Gmail, Zoho Mail, or Default Email App">
@@ -747,6 +783,8 @@
 
             <!-- MOBILE STICKY BOTTOM ACTION BAR -->
             <div class="no-print mobile-only-flex fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 px-2 py-2 items-center gap-1.5 shadow-[0_-4px_12px_rgba(0,0,0,0.08)]">
+                <button id="mob-btn-send-approval" onclick="requestQuoteApproval()" class="hidden flex-1 bg-amber-500 text-slate-950 py-2.5 rounded-xl text-[11px] font-black flex items-center justify-center gap-1 shadow-sm active:scale-95 transition"><i class="fa-solid fa-paper-plane text-xs"></i> Approval</button>
+                <button id="mob-btn-owner-approve" onclick="approveQuoteNow()" class="hidden flex-1 bg-emerald-600 text-white py-2.5 rounded-xl text-[11px] font-black flex items-center justify-center gap-1 shadow-sm active:scale-95 transition"><i class="fa-solid fa-circle-check text-xs"></i> Approve</button>
                 <button onclick="openWhatsAppModal()" class="flex-1 bg-emerald-600 text-white py-2.5 rounded-xl text-[11px] font-black flex items-center justify-center gap-1 shadow-sm active:scale-95 transition"><i class="fa-brands fa-whatsapp text-sm"></i> WA</button>
                 <button onclick="openEmailModal()" class="flex-1 bg-indigo-600 text-white py-2.5 rounded-xl text-[11px] font-black flex items-center justify-center gap-1 shadow-sm active:scale-95 transition"><i class="fa-solid fa-envelope text-xs"></i> Email</button>
                 <button onclick="window.print()" class="px-3 bg-blue-600 text-white py-2.5 rounded-xl text-[11px] font-black flex items-center justify-center gap-1 shadow-sm active:scale-95 transition"><i class="fa-solid fa-print"></i> Print</button>
@@ -1538,7 +1576,15 @@
             if(!isOwner() && ref.path.includes('/quotations/')){
                 const old=await getDoc(ref);
                 const oldSt=old.exists()?String(old.data().status||'').trim().toLowerCase():'';
-                if(old.exists() && String(data.status||'').trim().toLowerCase()==='sent' && ['approved','sent'].includes(oldSt)) return _setDoc(ref,{status:'Sent'},{merge:true});
+                // Allow staff to mark an Approved/Sent quote as Sent AND attach live emailed notification metadata
+                if(old.exists() && ['approved','sent'].includes(oldSt) && (String(data.status||'').trim().toLowerCase()==='sent' || (data.lastNotification && data.lastNotification.type==='emailed'))){
+                    const safeSentPatch = { status: 'Sent' };
+                    if(data.lastNotification) safeSentPatch.lastNotification = data.lastNotification;
+                    if(data.lastEmailedAt) safeSentPatch.lastEmailedAt = data.lastEmailedAt;
+                    if(data.lastEmailedBy) safeSentPatch.lastEmailedBy = data.lastEmailedBy;
+                    if(data.emailedChannel) safeSentPatch.emailedChannel = data.emailedChannel;
+                    return _setDoc(ref, safeSentPatch, { merge: true });
+                }
                 if(old.exists() && isLockedStatus(old.data().status)) deny('This quotation is approved and locked under Owner Control. Only the owner can change it.');
                 if(data.status && String(data.status).trim().toLowerCase()!=='draft') data={...data,status:'Draft'};
             }
@@ -1548,6 +1594,8 @@
         function mgUnlockApp(){
             window.mgAuthComplete = true;
             if (typeof window.initAppAfterAuth === 'function') window.initAppAfterAuth();
+            if (typeof window.syncEditorApprovalButtons === 'function') window.syncEditorApprovalButtons();
+            if (typeof window.initLiveNotifUI === 'function') window.initLiveNotifUI();
             document.body.classList.remove('mg-locked');
             document.getElementById('mgGate')?.remove();
             if (typeof window.showToast === 'function' && window.mgUserName) {
@@ -1573,6 +1621,7 @@
             }
             window.mgRole=role(auth.currentUser);
             const em=(auth.currentUser?.email||'').toLowerCase();
+            window.mgCurrentUserEmail=em;
             window.mgUserName=em===OWNER?'Mukund':(em.startsWith('akshay')?'Akshay':(em.startsWith('soham')?'Soham':(auth.currentUser?.displayName||'Team Member').split(' ')[0]));
             localStorage.setItem('mg_login_day',today);
         }
@@ -1736,6 +1785,8 @@
                 if(!document.getElementById('internal_quote_id').value && !window._manualQuoteSeqEdited && seqDate){document.getElementById('doc-seq-num').value=nextDirectoryQuoteSequence(seqDate);window.updateDocNumberDisplay(true);}
                 window.updateFYDropdown();
                 window.renderDashboard();
+                if (typeof window.syncEditorApprovalButtons === 'function') window.syncEditorApprovalButtons();
+                if (typeof window.handleQuoteLiveSnapshot === 'function') window.handleQuoteLiveSnapshot(snap);
                 if (typeof window.scheduleDirectoryRebuild === 'function') window.scheduleDirectoryRebuild();
             }, e => console.error(e));
 
@@ -1874,11 +1925,65 @@
             }
         }
 
+        window.publishQuoteNotification = async function(docId, eventType, extra = {}) {
+            const existing = (window.quotesData || []).find(q => String(q.id) === String(docId)) || {};
+            const now = Date.now();
+            const actorName = window.mgUserName || 'Team Member';
+            const actorEmail = window.mgCurrentUserEmail || '';
+            const actorRole = window.mgRole || 'staff';
+            const quoteNo = extra.quoteNo || existing.quoteNo || document.getElementById('full-doc-num')?.innerText || 'Quotation';
+            const clientName = extra.clientName || existing.clientName || 'Client';
+            const amount = Number(extra.amount != null ? extra.amount : (existing.amount || 0)) || 0;
+            const targetRole = eventType === 'approval_requested' ? 'owner' : (eventType === 'approved' ? 'staff' : 'all');
+            const notif = {
+                id: 'notif_' + now + '_' + Math.random().toString(36).slice(2, 7),
+                type: eventType,
+                quoteId: String(docId),
+                quoteNo: String(quoteNo),
+                clientName: String(clientName),
+                amount,
+                actorName,
+                actorEmail,
+                actorRole,
+                targetRole,
+                channel: extra.channel || '',
+                timestamp: now
+            };
+            const patch = { lastNotification: notif };
+            if (eventType === 'approval_requested') {
+                patch.approvalRequested = true;
+                patch.approvalRequestedAt = now;
+                patch.approvalRequestedBy = actorName;
+                patch.approvalRequestedEmail = actorEmail;
+            } else if (eventType === 'approved') {
+                patch.status = 'Approved';
+                patch.approvalRequested = false;
+                patch.approvedAt = now;
+                patch.approvedBy = actorName;
+            } else if (eventType === 'emailed') {
+                patch.status = 'Sent';
+                patch.lastEmailedAt = now;
+                patch.lastEmailedBy = actorName;
+                patch.emailedChannel = extra.channel || 'Zoho Direct Mail';
+            }
+            if (!db || !userId) {
+                const row = (window.quotesData || []).find(q => String(q.id) === String(docId));
+                if (row) Object.assign(row, patch);
+                try { localStorage.setItem('mg_quote_local_data', JSON.stringify(window.quotesData)); } catch(_) {}
+                if (typeof window.renderDashboard === 'function') window.renderDashboard();
+                return notif;
+            }
+            await setDoc(doc(db, quotesPath, String(docId)), patch, { merge: true });
+            const idx = (window.quotesData || []).findIndex(q => String(q.id) === String(docId));
+            if (idx > -1) Object.assign(window.quotesData[idx], patch);
+            return notif;
+        };
+
         window.changeQuoteStatus = async function(id, newStatus) {
             const existing = (window.quotesData || []).find(q => String(q.id) === String(id));
+            const cur = String((existing && existing.status) || 'Draft').trim().toLowerCase();
+            const nxt = String(newStatus || '').trim().toLowerCase();
             if (!isOwner()) {
-                const cur = String((existing && existing.status) || 'Draft').trim().toLowerCase();
-                const nxt = String(newStatus || '').trim().toLowerCase();
                 if (!(nxt === 'sent' && ['approved', 'sent'].includes(cur))) {
                     const msg = isLockedStatus(cur)
                         ? 'This quotation is approved and locked under Owner Control. Only the owner can change its status.'
@@ -1889,11 +1994,23 @@
                     return false;
                 }
             }
+            if (nxt === 'approved' && isOwner()) {
+                try {
+                    await window.publishQuoteNotification(id, 'approved');
+                    window.renderDashboard();
+                    if (typeof window.syncEditorApprovalButtons === 'function') window.syncEditorApprovalButtons();
+                    if (typeof window.showToast === 'function') window.showToast('Quotation Approved! Live notification sent to Akshay & Soham.', 'success');
+                    return true;
+                } catch(e) { console.error(e); window.renderDashboard(); return false; }
+            }
             if(!db || !userId) { const row=(window.quotesData||[]).find(q=>q.id===id);if(row){row.status=newStatus;localStorage.setItem('mg_quote_local_data',JSON.stringify(window.quotesData));window.renderDashboard();}return true; }
             try {
-                await setDoc(doc(db, quotesPath, id), { status: newStatus }, { merge: true });
+                const patch = { status: newStatus };
+                if (nxt !== 'draft') patch.approvalRequested = false;
+                await setDoc(doc(db, quotesPath, id), patch, { merge: true });
                 const idx = window.quotesData.findIndex(q => q.id === id);
-                if(idx > -1) { window.quotesData[idx].status = newStatus; window.renderDashboard(); }
+                if(idx > -1) { Object.assign(window.quotesData[idx], patch); window.renderDashboard(); }
+                if (typeof window.syncEditorApprovalButtons === 'function') window.syncEditorApprovalButtons();
                 return true;
             } catch(e) { console.error(e); window.renderDashboard(); return false; }
         }
@@ -2168,9 +2285,12 @@
                             <td class="text-right text-sm font-black text-emerald-600">₹${(q.amount||0).toLocaleString('en-IN', {minimumFractionDigits:2})}</td>
                             <td class="text-center">
                                 ${getStatusBadge(q.status || 'Draft', q.id)}
+                                ${(String(q.status||'Draft').toLowerCase()==='draft' && q.approvalRequested) ? `<div class="mt-1"><span class="inline-flex items-center gap-1 text-[9px] font-black uppercase bg-amber-100 text-amber-900 border border-amber-300 px-1.5 py-0.5 rounded-full"><i class="fa-solid fa-bell text-amber-600"></i> Pending Approval</span></div>` : ''}
                                 ${q.linkedPiNo ? `<div><button onclick="openLinkedPI(${escapeHTML(JSON.stringify(String(q.linkedPiId||'')))})" class="mt-1 text-[9px] font-mono font-black text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 px-1.5 py-0.5 rounded transition" title="Open linked Proforma Invoice"><i class="fa-solid fa-file-invoice-dollar mr-0.5"></i>${escapeHTML(q.linkedPiNo)}</button></div>` : ''}
                             </td>
                             <td class="text-center space-x-1 whitespace-nowrap">
+                                ${(String(q.status||'Draft').toLowerCase()==='draft' && window.mgRole !== 'owner') ? `<button onclick="requestQuoteApproval(${escapeHTML(JSON.stringify(String(q.id)))})" class="text-amber-900 bg-amber-100 hover:bg-amber-500 hover:text-slate-950 px-2 py-1.5 rounded border border-amber-400 transition text-[11px] font-black" title="Send for Owner Approval (Live Notification)"><i class="fa-solid fa-paper-plane"></i></button>` : ''}
+                                ${(String(q.status||'Draft').toLowerCase()==='draft' && window.mgRole === 'owner') ? `<button onclick="approveQuoteNow(${escapeHTML(JSON.stringify(String(q.id)))})" class="text-emerald-800 bg-emerald-100 hover:bg-emerald-600 hover:text-white px-2 py-1.5 rounded border border-emerald-400 transition text-[11px] font-black" title="1-Click Approve Quotation &amp; Notify Team Live"><i class="fa-solid fa-circle-check"></i></button>` : ''}
                                 <button onclick="shareQuoteFromDirectory(${escapeHTML(JSON.stringify(String(q.id)))}, 'whatsapp')" class="text-emerald-600 hover:text-white bg-emerald-50 hover:bg-emerald-600 px-2 py-1.5 rounded border border-emerald-200 hover:border-emerald-600 transition text-[11px] font-black" title="Share via WhatsApp directly from directory"><i class="fa-brands fa-whatsapp"></i></button>
                                 <button onclick="shareQuoteFromDirectory(${escapeHTML(JSON.stringify(String(q.id)))}, 'email')" class="text-blue-600 hover:text-white bg-blue-50 hover:bg-blue-600 px-2 py-1.5 rounded border border-blue-200 hover:border-blue-600 transition text-[11px] font-black" title="Share via Email directly from directory"><i class="fa-solid fa-envelope"></i></button>
                                 <button onclick="convertQuoteToPI(${escapeHTML(JSON.stringify(String(q.id)))})" class="${q.status==='Accepted' ? 'bg-emerald-600 text-white border-emerald-700 hover:bg-emerald-700 shadow-sm' : 'text-emerald-600 bg-emerald-50 hover:bg-emerald-100 border-emerald-200'} px-2 py-1.5 rounded border transition text-[11px] font-black" title="1-Click Convert Quotation to Proforma Invoice (PI)"><i class="fa-solid fa-file-invoice-dollar"></i></button>
@@ -4676,17 +4796,21 @@ ${JSON.stringify(pendingAIState)}`;
             ];
         };
 
-        // Auto-mark quotation status as "Sent" on WhatsApp or Email share (never downgrades Accepted/Rejected)
+        // Auto-mark quotation status as "Sent" on WhatsApp or Email share & broadcast live emailed notification
         window.markCurrentQuoteAsSent = async function(channel = 'Share') {
             try {
                 const idEl = document.getElementById('internal_quote_id');
                 let docId = idEl ? idEl.value.trim() : '';
+                const isEmailChannel = /email|mail|zoho/i.test(String(channel || ''));
                 if (docId) {
                     const existing = (window.quotesData || []).find(q => String(q.id) === String(docId));
                     const curStatus = existing ? (existing.status || 'Draft') : 'Draft';
-                    if (curStatus === 'Accepted' || curStatus === 'Rejected' || curStatus === 'Sent') return;
-                    if (typeof window.changeQuoteStatus === 'function') {
-                        await window.changeQuoteStatus(docId, 'Sent');
+                    if (isEmailChannel && typeof window.publishQuoteNotification === 'function') {
+                        await window.publishQuoteNotification(docId, 'emailed', { channel: String(channel || 'Zoho Direct Mail') });
+                    } else if (curStatus !== 'Accepted' && curStatus !== 'Rejected' && curStatus !== 'Sent') {
+                        if (typeof window.changeQuoteStatus === 'function') {
+                            await window.changeQuoteStatus(docId, 'Sent');
+                        }
                     }
                     const modeEl = document.getElementById('editor_mode_text');
                     if (modeEl && existing && existing.quoteNo) {
@@ -4716,6 +4840,14 @@ ${JSON.stringify(pendingAIState)}`;
                     };
                     if (typeof window.saveQuoteToCloud === 'function') {
                         await window.saveQuoteToCloud(newId, state, payload);
+                    }
+                    if (isEmailChannel && typeof window.publishQuoteNotification === 'function') {
+                        await window.publishQuoteNotification(newId, 'emailed', {
+                            quoteNo: payload.quoteNo,
+                            clientName: payload.clientName,
+                            amount: payload.amount,
+                            channel: String(channel || 'Zoho Direct Mail')
+                        });
                     }
                 }
             } catch (e) {
@@ -6628,9 +6760,416 @@ window.addEventListener('load',()=>{
 })();
 </script>
 
+<!-- === LIVE APPROVAL WORKFLOW & REAL-TIME NOTIFICATIONS ENGINE === -->
+<script>
+(function () {
+  const SEEN_KEY = 'mg_quote_seen_notifs_v1';
+  const READ_KEY = 'mg_quote_read_notifs_v1';
+  let _hydrated = false;
+  let _notifItems = [];
+
+  function loadSet(key) {
+    try { return new Set(JSON.parse(localStorage.getItem(key) || '[]')); } catch (_) { return new Set(); }
+  }
+  function saveSet(key, set) {
+    try { localStorage.setItem(key, JSON.stringify(Array.from(set).slice(-150))); } catch (_) {}
+  }
+
+  function fmtMoneyIN(val) {
+    const n = Number(val) || 0;
+    return '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function fmtRelTime(ts) {
+    const diff = Math.max(0, Math.floor((Date.now() - (Number(ts) || Date.now())) / 1000));
+    if (diff < 60) return 'Just now';
+    if (diff < 3600) return Math.floor(diff / 60) + 'm ago';
+    if (diff < 86400) return Math.floor(diff / 3600) + 'h ago';
+    return new Date(ts).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+  }
+
+  function isTargetedToMe(notif) {
+    if (!notif || !notif.id) return false;
+    const role = window.mgRole || 'staff';
+    if (notif.targetRole === 'all') return true;
+    if (notif.targetRole === 'owner') return role === 'owner';
+    if (notif.targetRole === 'staff') return role === 'staff';
+    return true;
+  }
+
+  function formatNotifCopy(n) {
+    const amtStr = fmtMoneyIN(n.amount);
+    if (n.type === 'approval_requested') {
+      return {
+        title: `Approval Needed: ${n.quoteNo}`,
+        body: `${n.actorName || 'Engineer'} requested approval for ${n.clientName} (${amtStr}).`,
+        badge: 'APPROVAL REQUEST',
+        tone: 'amber',
+        icon: 'fa-paper-plane'
+      };
+    }
+    if (n.type === 'approved') {
+      return {
+        title: `Quotation Approved: ${n.quoteNo}`,
+        body: `${n.actorName || 'Mukund'} approved ${n.clientName} (${amtStr}). Ready to email!`,
+        badge: 'APPROVED',
+        tone: 'emerald',
+        icon: 'fa-circle-check'
+      };
+    }
+    return {
+      title: `Quotation Emailed: ${n.quoteNo}`,
+      body: `${n.actorName || 'Team'} emailed ${n.clientName} (${amtStr}) via ${n.channel || 'Zoho Mail'}.`,
+      badge: 'EMAILED',
+      tone: 'indigo',
+      icon: 'fa-envelope-circle-check'
+    };
+  }
+
+  function playNotifChime() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const playTone = (freq, start, dur) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + start);
+        gain.gain.setValueAtTime(0.0001, ctx.currentTime + start);
+        gain.gain.exponentialRampToValueAtTime(0.11, ctx.currentTime + start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + start + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + start);
+        osc.stop(ctx.currentTime + start + dur + 0.02);
+      };
+      playTone(660, 0, 0.14);
+      playTone(880, 0.13, 0.22);
+    } catch (_) {}
+  }
+
+  async function triggerOSNotification(n, copy) {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    const opts = {
+      body: copy.body,
+      icon: './MG_LOGO_WITH_NAME-removebg-preview.png',
+      badge: './MG_LOGO_WITH_NAME-removebg-preview.png',
+      tag: n.id,
+      renotify: true,
+      data: { quoteId: n.quoteId }
+    };
+    try {
+      if ('serviceWorker' in navigator) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (reg && typeof reg.showNotification === 'function') {
+          await reg.showNotification(copy.title, opts);
+          return;
+        }
+      }
+    } catch (_) {}
+    try {
+      const osNotif = new Notification(copy.title, opts);
+      osNotif.onclick = () => {
+        window.focus();
+        if (n.quoteId && typeof window.loadQuoteForEdit === 'function') window.loadQuoteForEdit(n.quoteId);
+        osNotif.close();
+      };
+    } catch (_) {}
+  }
+
+  function showFloatingLiveCard(n) {
+    const stack = document.getElementById('mg-live-alert-stack');
+    if (!stack) return;
+    const copy = formatNotifCopy(n);
+    const borderCls = copy.tone === 'amber' ? 'border-amber-500 bg-amber-50' : (copy.tone === 'emerald' ? 'border-emerald-500 bg-emerald-50' : 'border-indigo-500 bg-indigo-50');
+    const badgeCls = copy.tone === 'amber' ? 'bg-amber-600 text-white' : (copy.tone === 'emerald' ? 'bg-emerald-600 text-white' : 'bg-indigo-600 text-white');
+    const card = document.createElement('div');
+    card.className = `pointer-events-auto rounded-xl border-2 ${borderCls} shadow-2xl p-3 text-slate-900 transition-all duration-300`;
+    card.innerHTML = `
+      <div class="flex items-start justify-between gap-2">
+        <span class="inline-flex items-center gap-1 text-[9px] font-black uppercase px-2 py-0.5 rounded-full ${badgeCls}"><i class="fa-solid ${copy.icon}"></i> ${copy.badge}</span>
+        <button type="button" class="text-slate-500 hover:text-slate-900 text-xs font-bold px-1" onclick="this.closest('.pointer-events-auto').remove()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="mt-1.5 text-xs font-black text-slate-950">${escapeHTML(copy.title)}</div>
+      <div class="mt-0.5 text-[11px] font-semibold text-slate-800 leading-snug">${escapeHTML(copy.body)}</div>
+      <div class="mt-2 flex items-center gap-1.5">
+        <button type="button" onclick="openQuoteFromNotif(${escapeHTML(JSON.stringify(String(n.quoteId)))}, ${escapeHTML(JSON.stringify(String(n.id)))}); this.closest('.pointer-events-auto').remove();" class="bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-black px-2.5 py-1 rounded-lg">Open Quote</button>
+        ${(n.type === 'approval_requested' && window.mgRole === 'owner') ? `<button type="button" onclick="approveQuoteNow(${escapeHTML(JSON.stringify(String(n.quoteId)))}); this.closest('.pointer-events-auto').remove();" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black px-2.5 py-1 rounded-lg"><i class="fa-solid fa-check mr-1"></i>Approve Now</button>` : ''}
+      </div>
+    `;
+    stack.prepend(card);
+    setTimeout(() => { card.style.opacity = '0'; setTimeout(() => card.remove(), 350); }, 11000);
+  }
+
+  function updatePermBanner() {
+    const bar = document.getElementById('notif-perm-bar');
+    const txt = document.getElementById('notif-perm-text');
+    const btn = document.getElementById('btn-enable-os-notif');
+    const sub = document.getElementById('notif-role-subtitle');
+    if (sub && window.mgUserName) { sub.textContent = `${window.mgUserName} (${window.mgRole === 'owner' ? 'Owner' : 'Engineer'}) • Live Sync`; }
+    if (!bar || !txt || !btn) return;
+    if (!('Notification' in window)) {
+      txt.innerHTML = '<i class="fa-solid fa-circle-info text-slate-500 mr-1"></i>In-app live alerts active (browser OS pop-ups unavailable)';
+      btn.classList.add('hidden');
+      return;
+    }
+    if (Notification.permission === 'granted') {
+      bar.className = 'px-3.5 py-2 bg-emerald-50 border-b border-emerald-200 flex items-center justify-between gap-2';
+      txt.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i>PC &amp; Phone Live Alerts are ACTIVE';
+      btn.classList.add('hidden');
+    } else if (Notification.permission === 'denied') {
+      bar.className = 'px-3.5 py-2 bg-red-50 border-b border-red-200 flex items-center justify-between gap-2';
+      txt.innerHTML = '<i class="fa-solid fa-bell-slash text-red-600 mr-1"></i>Browser notifications blocked — enable in Site Settings';
+      btn.classList.add('hidden');
+    } else {
+      bar.className = 'px-3.5 py-2.5 bg-amber-50 border-b border-amber-200 flex items-center justify-between gap-2';
+      txt.innerHTML = '<i class="fa-solid fa-mobile-screen-button text-amber-600 mr-1"></i>Enable instant PC &amp; Phone pop-up alerts';
+      btn.classList.remove('hidden');
+    }
+  }
+
+  function renderNotifFeed() {
+    const list = document.getElementById('notif-feed-list');
+    const badge = document.getElementById('notif-unread-badge');
+    const readSet = loadSet(READ_KEY);
+    const relevant = _notifItems.filter(isTargetedToMe).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)).slice(0, 30);
+    const unreadCount = relevant.filter(n => !readSet.has(n.id)).length;
+    if (badge) {
+      if (unreadCount > 0) { badge.textContent = unreadCount > 9 ? '9+' : String(unreadCount); badge.classList.remove('hidden'); }
+      else { badge.classList.add('hidden'); }
+    }
+    if (!list) return;
+    if (!relevant.length) {
+      list.innerHTML = '<div class="p-6 text-center text-xs font-semibold text-slate-500">No live notifications yet.</div>';
+      return;
+    }
+    list.innerHTML = relevant.map(n => {
+      const copy = formatNotifCopy(n);
+      const isRead = readSet.has(n.id);
+      const q = (window.quotesData || []).find(x => String(x.id) === String(n.quoteId));
+      const stillDraft = q && String(q.status || 'Draft').toLowerCase() === 'draft';
+      const pillCls = copy.tone === 'amber' ? 'bg-amber-100 text-amber-900 border-amber-300' : (copy.tone === 'emerald' ? 'bg-emerald-100 text-emerald-900 border-emerald-300' : 'bg-indigo-100 text-indigo-900 border-indigo-300');
+      return `
+        <div class="p-3 ${isRead ? 'bg-white' : 'bg-orange-50/70'} hover:bg-slate-50 transition">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1 text-[9px] font-black uppercase px-1.5 py-0.5 rounded border ${pillCls}"><i class="fa-solid ${copy.icon}"></i> ${copy.badge}</span>
+            <span class="text-[10px] font-bold text-slate-500">${fmtRelTime(n.timestamp)}</span>
+          </div>
+          <div class="mt-1 text-xs font-black text-slate-950">${escapeHTML(copy.title)}</div>
+          <div class="mt-0.5 text-[11px] font-semibold text-slate-700 leading-snug">${escapeHTML(copy.body)}</div>
+          <div class="mt-2 flex items-center gap-1.5">
+            <button type="button" onclick="openQuoteFromNotif(${escapeHTML(JSON.stringify(String(n.quoteId)))}, ${escapeHTML(JSON.stringify(String(n.id)))})" class="bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-black px-2.5 py-1 rounded-lg">Open Quote</button>
+            ${(n.type === 'approval_requested' && window.mgRole === 'owner' && stillDraft) ? `<button type="button" onclick="approveQuoteNow(${escapeHTML(JSON.stringify(String(n.quoteId)))})" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black px-2.5 py-1 rounded-lg"><i class="fa-solid fa-check mr-1"></i>Approve Now</button>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  window.initLiveNotifUI = function () {
+    updatePermBanner();
+    renderNotifFeed();
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  };
+
+  window.toggleNotifDrawer = function (forceState) {
+    const d = document.getElementById('mg-notif-drawer');
+    if (!d) return;
+    const show = typeof forceState === 'boolean' ? forceState : d.classList.contains('hidden');
+    d.classList.toggle('hidden', !show);
+    if (show) { updatePermBanner(); renderNotifFeed(); }
+  };
+
+  window.markAllNotifsRead = function () {
+    const readSet = loadSet(READ_KEY);
+    _notifItems.forEach(n => { if (n && n.id) readSet.add(n.id); });
+    saveSet(READ_KEY, readSet);
+    renderNotifFeed();
+  };
+
+  window.openQuoteFromNotif = function (quoteId, notifId) {
+    if (notifId) {
+      const readSet = loadSet(READ_KEY);
+      readSet.add(notifId);
+      saveSet(READ_KEY, readSet);
+      renderNotifFeed();
+    }
+    window.toggleNotifDrawer(false);
+    if (quoteId && typeof window.loadQuoteForEdit === 'function') window.loadQuoteForEdit(quoteId);
+  };
+
+  window.enableLiveDeviceNotifications = async function () {
+    if (!('Notification' in window)) {
+      if (typeof window.showToast === 'function') window.showToast('This browser does not support OS notifications; in-app live alerts are active.', 'info');
+      return;
+    }
+    try {
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        try { await navigator.serviceWorker.register('./sw.js'); } catch (_) {}
+      }
+      const res = await Notification.requestPermission();
+      updatePermBanner();
+      if (res === 'granted') {
+        playNotifChime();
+        triggerOSNotification(
+          { id: 'test_' + Date.now(), quoteId: '' },
+          { title: 'MG Transformer ERP — Live Alerts Active', body: 'You will now receive instant PC & Phone notifications for quotation approvals and emails.' }
+        );
+        if (typeof window.showToast === 'function') window.showToast('Live PC & Phone notifications enabled!', 'success');
+      }
+    } catch (e) {
+      console.warn('Notification permission error:', e);
+    }
+  };
+
+  window.handleQuoteLiveSnapshot = function (snap) {
+    const seenSet = loadSet(SEEN_KEY);
+    const allNotifs = [];
+    (window.quotesData || []).forEach(q => {
+      if (q && q.lastNotification && q.lastNotification.id) {
+        allNotifs.push(q.lastNotification);
+      }
+    });
+    _notifItems = allNotifs;
+
+    if (!_hydrated) {
+      // First cloud load: seed seen set so reload never replays old popups, while keeping unread items in drawer
+      allNotifs.forEach(n => seenSet.add(n.id));
+      saveSet(SEEN_KEY, seenSet);
+      _hydrated = true;
+      renderNotifFeed();
+      return;
+    }
+
+    const fresh = [];
+    allNotifs.forEach(n => {
+      if (!seenSet.has(n.id)) {
+        seenSet.add(n.id);
+        if (isTargetedToMe(n)) fresh.push(n);
+      }
+    });
+    saveSet(SEEN_KEY, seenSet);
+    renderNotifFeed();
+
+    fresh.forEach(n => {
+      const copy = formatNotifCopy(n);
+      playNotifChime();
+      showFloatingLiveCard(n);
+      triggerOSNotification(n, copy);
+    });
+  };
+
+  window.syncEditorApprovalButtons = function () {
+    const id = document.getElementById('internal_quote_id')?.value || '';
+    const q = (window.quotesData || []).find(x => String(x.id) === String(id));
+    const status = String((q && q.status) || 'Draft').trim().toLowerCase();
+    const isDraft = status === 'draft';
+    const isOwnerRole = window.mgRole === 'owner';
+    const btnStaff = document.getElementById('btn-send-approval');
+    const btnOwner = document.getElementById('btn-owner-approve');
+    const mobStaff = document.getElementById('mob-btn-send-approval');
+    const mobOwner = document.getElementById('mob-btn-owner-approve');
+    if (btnStaff) btnStaff.classList.toggle('hidden', !(isDraft && !isOwnerRole));
+    if (mobStaff) mobStaff.classList.toggle('hidden', !(isDraft && !isOwnerRole));
+    if (btnOwner) btnOwner.classList.toggle('hidden', !(isDraft && isOwnerRole));
+    if (mobOwner) mobOwner.classList.toggle('hidden', !(isDraft && isOwnerRole));
+  };
+
+  window.requestQuoteApproval = async function (quoteId) {
+    try {
+      let docId = quoteId ? String(quoteId) : (document.getElementById('internal_quote_id')?.value || '').trim();
+      let quoteNo = '';
+      let clientName = '';
+      let amount = 0;
+      if (!quoteId) {
+        // Called from Editor: silently save draft to cloud first so Owner sees latest edits immediately
+        if (!docId) {
+          if (typeof window.ensureUniqueNewQuoteSeq === 'function') window.ensureUniqueNewQuoteSeq();
+          if (typeof window.updateDocNumberDisplay === 'function') window.updateDocNumberDisplay(true);
+          docId = 'quote_' + Date.now();
+          const idEl = document.getElementById('internal_quote_id');
+          if (idEl) idEl.value = docId;
+        }
+        const state = window.serializeState();
+        const lines = (typeof htmlToCleanLines === 'function') ? htmlToCleanLines(state.bill_to_address || '') : [];
+        clientName = lines[0] || 'Client';
+        const clientCity = lines.length > 1 ? (lines[lines.length - 1].split(',')[0] || '').trim() : '';
+        const parseMoney = elId => parseFloat((document.getElementById(elId)?.innerText || '0').replace(/[^\d.-]/g, '')) || 0;
+        quoteNo = document.getElementById('full-doc-num')?.innerText || 'Draft';
+        amount = parseMoney('grand-total');
+        const existing = (window.quotesData || []).find(q => String(q.id) === String(docId));
+        const payload = {
+          date: state.doc_date || '',
+          quoteNo,
+          clientName,
+          clientCity,
+          basicAmount: parseMoney('basic-amount'),
+          amount,
+          status: (existing && existing.status) || 'Draft',
+          timestamp: (existing && existing.timestamp) || Date.now(),
+          stateData: state
+        };
+        if (typeof window.saveQuoteToCloud === 'function') {
+          await window.saveQuoteToCloud(docId, state, payload, true);
+        }
+        if (typeof window.markEditorClean === 'function') window.markEditorClean();
+      } else {
+        const existing = (window.quotesData || []).find(q => String(q.id) === String(docId));
+        if (existing) { quoteNo = existing.quoteNo || ''; clientName = existing.clientName || ''; amount = existing.amount || 0; }
+      }
+      if (typeof window.publishQuoteNotification === 'function') {
+        await window.publishQuoteNotification(docId, 'approval_requested', { quoteNo, clientName, amount });
+      }
+      if (typeof window.showToast === 'function') window.showToast(`Approval request sent live to Mukund for ${quoteNo || 'this quotation'}!`, 'success');
+    } catch (e) {
+      if (typeof window.showAlert === 'function') window.showAlert('Approval Request Failed', e.message || String(e), 'error');
+    }
+  };
+
+  window.approveQuoteNow = async function (quoteId) {
+    if (window.mgRole !== 'owner') {
+      if (typeof window.showAlert === 'function') window.showAlert('Owner Control', 'Only the Owner (Mukund) can approve quotations.', 'error');
+      return;
+    }
+    try {
+      let docId = quoteId ? String(quoteId) : (document.getElementById('internal_quote_id')?.value || '').trim();
+      if (!docId) {
+        if (typeof window.showAlert === 'function') window.showAlert('Save First', 'Please save this quotation once before approving.', 'info');
+        return;
+      }
+      if (typeof window.changeQuoteStatus === 'function') {
+        await window.changeQuoteStatus(docId, 'Approved');
+      }
+    } catch (e) {
+      if (typeof window.showAlert === 'function') window.showAlert('Approval Failed', e.message || String(e), 'error');
+    }
+  };
+
+  // Keep editor approval buttons synced whenever loadQuoteForEdit or createNewQuote runs
+  const _origLoadQuote = window.loadQuoteForEdit;
+  if (typeof _origLoadQuote === 'function') {
+    window.loadQuoteForEdit = function () {
+      const r = _origLoadQuote.apply(this, arguments);
+      setTimeout(window.syncEditorApprovalButtons, 50);
+      return r;
+    };
+  }
+  const _origCreateQuote = window.createNewQuote;
+  if (typeof _origCreateQuote === 'function') {
+    window.createNewQuote = function () {
+      const r = _origCreateQuote.apply(this, arguments);
+      setTimeout(window.syncEditorApprovalButtons, 50);
+      return r;
+    };
+  }
+})();
+</script>
+
 <!-- === MG ZOHO MAIL DIRECT-SEND MODULE (STANDARD v2.0 TEST) === -->
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script defer src="./mg_zoho_mail_bridge_test.js?v=20270102e"></script>
+<script defer src="./mg_zoho_mail_bridge_test.js?v=20270102f"></script>
 <script>
 window.addEventListener('load', () => {
   if (!window.MGZohoMailBridge) return;
@@ -6640,7 +7179,7 @@ window.addEventListener('load', () => {
     const id = document.getElementById('internal_quote_id')?.value || '';
     const q = (window.quotesData || []).find(x => String(x.id) === String(id));
     if (q && LOCKED.includes(String(q.status || '').trim().toLowerCase())) return true;
-    const msg = 'This quotation is not approved yet. It can be emailed only after Owner approval.';
+    const msg = 'This quotation is not approved yet. It can be emailed only after Owner approval. Click "Send for Approval" to notify Mukund live.';
     if (typeof window.showAlert === 'function') window.showAlert('Approval Required', msg, 'error');
     else alert(msg);
     return false;
@@ -6663,9 +7202,28 @@ window.addEventListener('load', () => {
     getSubjectVariants: () => (typeof window.buildEmailSubjectVariants === 'function') ? window.buildEmailSubjectVariants() : [],
     getSenderMeta: () => {
       const em = String(window.mgCurrentUserEmail || '').toLowerCase();
-      if (em.includes('akshay')) return { name: 'Akshay', title: 'Sales & Operations' };
-      if (em.includes('soham')) return { name: 'Soham', title: 'Technical & Operations' };
-      return { name: 'Mukund M. Gawale', title: 'Founder' };
+      if (em.includes('akshay')) {
+        return {
+          name: 'Akshay Laxman Surwase',
+          title: 'Sr. Engineer',
+          phones: ['+91-8779871967'],
+          emails: ['service@mgtransformer.in']
+        };
+      }
+      if (em.includes('soham')) {
+        return {
+          name: 'Soham Mohan Hatankar',
+          title: 'Sr. Engineer',
+          phones: ['+91-9930582006'],
+          emails: ['service@mgtransformer.in']
+        };
+      }
+      return {
+        name: 'Mukund M. Gawale',
+        title: 'Founder',
+        phones: ['+91-8898517528', '+91-8591327528'],
+        emails: ['mukund.gawale@mgtransformer.com', 'service@mgtransformer.in']
+      };
     },
     getLocalContacts: () => {
       const out = [];

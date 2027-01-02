@@ -270,15 +270,53 @@
       ci.replaceWith(sp);
     });
 
-    const origCanvases = origRoot.querySelectorAll('canvas');
-    const cloneCanvases = clone.querySelectorAll('canvas');
+    // Explicitly serialize #qrcode from live canvas (or loaded img) so QR never renders as a broken icon in PDFs
+    try {
+      const origQr = origRoot.querySelector('#qrcode');
+      const cloneQr = clone.querySelector('#qrcode');
+      if (origQr && cloneQr) {
+        let qrDataUrl = '';
+        const qrCanvas = origQr.querySelector('canvas');
+        if (qrCanvas && qrCanvas.width > 0 && qrCanvas.height > 0) {
+          try { qrDataUrl = qrCanvas.toDataURL('image/png'); } catch (_) {}
+        }
+        if (!qrDataUrl || qrDataUrl.length < 100) {
+          const qrImg = origQr.querySelector('img');
+          if (qrImg && qrImg.src && qrImg.src.startsWith('data:image/') && qrImg.src.length > 100) {
+            qrDataUrl = qrImg.src;
+          } else if (qrImg && qrImg.complete && qrImg.naturalWidth > 0) {
+            try {
+              const tmp = document.createElement('canvas');
+              tmp.width = qrImg.naturalWidth;
+              tmp.height = qrImg.naturalHeight;
+              tmp.getContext('2d').drawImage(qrImg, 0, 0);
+              qrDataUrl = tmp.toDataURL('image/png');
+            } catch (_) {}
+          }
+        }
+        if (qrDataUrl && qrDataUrl.startsWith('data:image/')) {
+          cloneQr.innerHTML = '';
+          const im = document.createElement('img');
+          im.src = qrDataUrl;
+          im.alt = 'Verification QR';
+          im.width = 78;
+          im.height = 78;
+          im.style.cssText = 'display:block;width:78px;height:78px;max-width:78px;max-height:78px;object-fit:contain;image-rendering:pixelated;';
+          cloneQr.appendChild(im);
+        }
+      }
+    } catch (_) {}
+
+    const origCanvases = Array.from(origRoot.querySelectorAll('canvas')).filter(c => !c.closest('#qrcode'));
+    const cloneCanvases = Array.from(clone.querySelectorAll('canvas')).filter(c => !c.closest('#qrcode'));
     origCanvases.forEach((oc, idx) => {
       const cc = cloneCanvases[idx];
       if (!cc) return;
       try {
         const cs = global.getComputedStyle(oc);
-        const hasSiblingImg = cc.parentElement && cc.parentElement.querySelector('img');
-        if (cs.display === 'none' || oc.style.display === 'none' || hasSiblingImg) {
+        const sibImg = cc.parentElement && cc.parentElement.querySelector('img');
+        const hasValidSibImg = !!(sibImg && sibImg.src && sibImg.complete && sibImg.naturalWidth > 0);
+        if ((cs.display === 'none' || oc.style.display === 'none') && hasValidSibImg) {
           cc.remove();
           return;
         }
@@ -288,6 +326,7 @@
         im.style.height = (oc.style.height || cs.height || '78px');
         im.style.display = 'block';
         im.style.imageRendering = 'pixelated';
+        if (sibImg && !hasValidSibImg) sibImg.remove();
         cc.replaceWith(im);
       } catch (_) {}
     });
@@ -326,6 +365,7 @@
       if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (_) {} }
       const imgs = Array.from(clone.querySelectorAll('img'));
       await Promise.all(imgs.map(im => inlineImageAsDataUrl(im)));
+      await Promise.all(imgs.map(im => (im.decode ? im.decode().catch(() => {}) : Promise.resolve())));
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 
       const children = Array.from(clone.children).filter(ch => {
@@ -701,23 +741,38 @@
     const meta = senderMeta || {};
     const senderName = esc(meta.name || 'Mukund M. Gawale');
     const senderTitle = esc(meta.title || 'Founder');
+    const phones = (Array.isArray(meta.phones) && meta.phones.length)
+      ? meta.phones
+      : ['+91-8898517528', '+91-8591327528'];
+    const emails = (Array.isArray(meta.emails) && meta.emails.length)
+      ? meta.emails
+      : ['mukund.gawale@mgtransformer.com', 'service@mgtransformer.in'];
     const docLabel = esc((activeAdapter && activeAdapter.docLabel) || 'Quotation');
+    const personalFont = "'Trebuchet MS','Gill Sans','Segoe UI',Verdana,Arial,sans-serif";
     const erpMono = "'Consolas','SFMono-Regular','Menlo','Liberation Mono','Courier New',monospace";
-    // High-contrast transparent-background ERP signature with MG Orange universal text icons + separate-line ERP notes & CAUTION
+    const navy = '#0a2472';
+    const phonesHtml = phones.map(p => {
+      const cleanTel = String(p).replace(/[^+\d]/g, '');
+      return '<a href="tel:' + esc(cleanTel) + '" style="color:#020617;text-decoration:none;font-weight:700;">' + esc(p) + '</a>';
+    }).join(' &nbsp;<span style="color:#94a3b8;">|</span>&nbsp; ');
+    const emailsHtml = emails.map(em => {
+      return '<a href="mailto:' + esc(em) + '" style="color:' + navy + ';text-decoration:none;font-weight:700;">' + esc(em) + '</a>';
+    }).join(' &nbsp;<span style="color:#94a3b8;">|</span>&nbsp; ');
+    // High-contrast transparent-background ERP signature: distinct personal font, icon-only MG Orange glyphs, vibrant dark navy, separate-line ERP monospace notes
     return (
-      '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:18px;border-collapse:collapse;width:100%;max-width:620px;background:transparent;font-family:\'Segoe UI\',Tahoma,Geneva,Verdana,sans-serif;color:#09090b;">' +
+      '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:18px;border-collapse:collapse;width:100%;max-width:620px;background:transparent;font-family:' + personalFont + ';color:#09090b;">' +
         '<tr>' +
           '<td style="border-left:3px solid #ea580c;background:transparent;padding:2px 0 2px 12px;">' +
-            '<div style="font-size:13px;font-weight:700;color:#09090b;margin-bottom:6px;">Thanks &amp; Best Regards,</div>' +
-            '<div style="font-size:14.5px;font-weight:800;color:#020617;line-height:1.3;">' + senderName + '</div>' +
-            '<div style="font-size:12.5px;font-weight:700;color:#1e3a8a;margin-top:1px;line-height:1.3;">' + senderTitle + ' &mdash; <span style="color:#ea580c;">MG Transformer Services &amp; Supplies</span></div>' +
-            '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:7px;border-collapse:collapse;background:transparent;font-size:12px;line-height:1.55;color:#09090b;">' +
-              '<tr><td style="padding:1px 10px 1px 0;font-family:' + erpMono + ';font-size:11px;font-weight:800;color:#ea580c;white-space:nowrap;">&#9742;&nbsp;MOBILE:</td><td style="padding:1px 0;color:#020617;font-weight:700;"><a href="tel:+918898517528" style="color:#020617;text-decoration:none;">+91-8898517528</a> &nbsp;|&nbsp; <a href="tel:+918591327528" style="color:#020617;text-decoration:none;">+91-8591327528</a></td></tr>' +
-              '<tr><td style="padding:1px 10px 1px 0;font-family:' + erpMono + ';font-size:11px;font-weight:800;color:#ea580c;white-space:nowrap;">&#9993;&nbsp;EMAIL :</td><td style="padding:1px 0;"><a href="mailto:mukund.gawale@mgtransformer.com" style="color:#1e3a8a;text-decoration:none;font-weight:700;">mukund.gawale@mgtransformer.com</a> &nbsp;|&nbsp; <a href="mailto:service@mgtransformer.in" style="color:#1e3a8a;text-decoration:none;font-weight:700;">service@mgtransformer.in</a></td></tr>' +
-              '<tr><td style="padding:1px 10px 1px 0;font-family:' + erpMono + ';font-size:11px;font-weight:800;color:#ea580c;white-space:nowrap;">&#9673;&nbsp;WEB   :</td><td style="padding:1px 0;"><a href="https://mgtransformer.com" style="color:#1e3a8a;text-decoration:none;font-weight:700;">https://mgtransformer.com</a></td></tr>' +
-              '<tr><td style="padding:1px 10px 1px 0;font-family:' + erpMono + ';font-size:11px;font-weight:800;color:#ea580c;white-space:nowrap;vertical-align:top;">&#8962;&nbsp;OFFICE:</td><td style="padding:1px 0;color:#09090b;font-weight:600;">6 &amp; 7, Suryadarshan Residency, Sec-20, Plot 42/43, Kamothe, Navi Mumbai - 410209</td></tr>' +
+            '<div style="font-family:' + personalFont + ';font-size:13px;font-weight:700;color:#09090b;margin-bottom:6px;">Thanks &amp; Best Regards,</div>' +
+            '<div style="font-family:' + personalFont + ';font-size:15px;font-weight:800;color:' + navy + ';letter-spacing:0.1px;line-height:1.3;">' + senderName + '</div>' +
+            '<div style="font-family:' + personalFont + ';font-size:12.5px;font-weight:700;color:' + navy + ';margin-top:1px;line-height:1.3;">' + senderTitle + ' &mdash; <span style="color:#ea580c;">MG Transformer Services &amp; Supplies</span></div>' +
+            '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:7px;border-collapse:collapse;background:transparent;font-family:' + personalFont + ';font-size:12.2px;line-height:1.58;color:#09090b;">' +
+              '<tr><td style="padding:1px 8px 1px 0;width:18px;text-align:center;font-size:13px;font-weight:800;color:#ea580c;white-space:nowrap;">&#9742;</td><td style="padding:1px 0;color:#020617;font-weight:700;">' + phonesHtml + '</td></tr>' +
+              '<tr><td style="padding:1px 8px 1px 0;width:18px;text-align:center;font-size:13px;font-weight:800;color:#ea580c;white-space:nowrap;">&#9993;</td><td style="padding:1px 0;">' + emailsHtml + '</td></tr>' +
+              '<tr><td style="padding:1px 8px 1px 0;width:18px;text-align:center;font-size:13px;font-weight:800;color:#ea580c;white-space:nowrap;">&#9673;</td><td style="padding:1px 0;"><a href="https://mgtransformer.com" style="color:' + navy + ';text-decoration:none;font-weight:700;">https://mgtransformer.com</a></td></tr>' +
+              '<tr><td style="padding:1px 8px 1px 0;width:18px;text-align:center;font-size:13px;font-weight:800;color:#ea580c;white-space:nowrap;vertical-align:top;">&#8962;</td><td style="padding:1px 0;color:#09090b;font-weight:600;">6 &amp; 7, Suryadarshan Residency, Sec-20, Plot 42/43, Kamothe, Navi Mumbai - 410209</td></tr>' +
             '</table>' +
-            '<div style="margin-top:9px;padding-top:7px;border-top:1px dashed #94a3b8;font-family:' + erpMono + ';font-size:10.8px;line-height:1.6;color:#09090b;background:transparent;">' +
+            '<div style="margin-top:9px;padding-top:7px;border-top:1px dashed #94a3b8;font-family:' + erpMono + ';font-size:10.6px;line-height:1.6;color:#09090b;background:transparent;">' +
               '<div style="margin:0 0 3px 0;">&bull; <strong style="color:#ea580c;">Powered by MG Transformer ERP</strong> &mdash; This ' + docLabel.toLowerCase() + ' was generated &amp; submitted electronically.</div>' +
               '<div style="margin:0 0 3px 0;">&bull; Please reply directly to this email for any technical or commercial clarifications.</div>' +
               '<div style="margin:0;">&bull; <span style="color:#b91c1c;font-weight:800;">CAUTION:</span> As this is an automated ERP submission, please verify all attached files, links, and text details. In the event of any technical error, display glitch, or missing attachment or information, kindly report it immediately by replying to this email so we can promptly rectify and resend.</div>' +
