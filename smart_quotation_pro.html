@@ -203,6 +203,75 @@
             [contenteditable="true"]:empty:before { display: none; }
         }
     </style>
+
+<style id="mg-high-contrast-dashboard">
+  /* === HIGH-CONTRAST DARKER FONTS (DASHBOARD + QUOTATION EDITING UI) === */
+  #dashboard-view, #editor-view { color: #09090b; }
+  #dashboard-view .text-slate-400,
+  #dashboard-view .text-gray-400,
+  #editor-view .text-slate-400,
+  #editor-view .text-gray-400 { color: #334155 !important; }
+  #dashboard-view .text-slate-500,
+  #dashboard-view .text-gray-500,
+  #editor-view .text-slate-500,
+  #editor-view .text-gray-500 { color: #1e293b !important; }
+  #dashboard-view .text-slate-600,
+  #dashboard-view .text-gray-600,
+  #editor-view .text-slate-600,
+  #editor-view .text-gray-600 { color: #0f172a !important; }
+  #dashboard-view .text-slate-700,
+  #dashboard-view .text-slate-800,
+  #editor-view .text-slate-700,
+  #editor-view .text-gray-700,
+  #editor-view .text-slate-800 { color: #09090b !important; }
+
+  /* Darker Editing UI Inputs, Textareas, Selects & Sheet Text */
+  #editor-view input:not([type="button"]):not([type="submit"]),
+  #editor-view textarea,
+  #editor-view select,
+  #editor-view [contenteditable="true"],
+  #editor-view .mobile-input {
+    color: #09090b !important;
+  }
+  #editor-view label,
+  #editor-view .mobile-card-title {
+    color: #0f172a !important;
+  }
+
+  /* Darker KPI Cards */
+  #dashboard-view #count-All { color: #020617 !important; }
+  #dashboard-view #count-Draft { color: #1d4ed8 !important; }
+  #dashboard-view #count-Approved { color: #854d0e !important; }
+  #dashboard-view #count-Sent { color: #c2410c !important; }
+  #dashboard-view #count-Accepted { color: #15803d !important; }
+  #dashboard-view #count-Rejected { color: #b91c1c !important; }
+
+  /* Darker Dashboard Tables (Quotes, Customers, Contacts, Items) */
+  .dash-table th {
+    color: #020617 !important;
+    background-color: #e2e8f0 !important;
+    border-bottom: 2px solid #64748b !important;
+    font-weight: 800 !important;
+  }
+  .dash-table td {
+    color: #09090b !important;
+    font-weight: 600 !important;
+    border-bottom: 1px solid #cbd5e1 !important;
+  }
+  .dash-table tr:hover td { background-color: #f1f5f9 !important; }
+
+  /* Darker Inputs, Placeholders & Mobile Labels */
+  #dashboard-view input::placeholder,
+  #editor-view input::placeholder,
+  #editor-view textarea::placeholder {
+    color: #334155 !important;
+    opacity: 1 !important;
+  }
+  .mobile-label { color: #0f172a !important; font-weight: 700 !important; }
+  #mobile-status-tabs button { color: #1e293b !important; }
+  #mobile-status-tabs button.mobile-tab-active { color: #c2410c !important; }
+</style>
+
 </head>
 <body class="flex flex-col min-h-screen mg-locked"><div id="mgGate" style="position:fixed;inset:0;z-index:99999;background:linear-gradient(145deg,#0f172a 0%,#1e293b 55%,#0f172a 100%);display:flex;align-items:center;justify-content:center;padding:20px;font-family:'Inter',system-ui,sans-serif"><div style="width:100%;max-width:420px;background:#ffffff;border-radius:18px;padding:30px 26px;box-shadow:0 24px 60px rgba(0,0,0,0.45);border-top:4px solid #ea580c;text-align:center"><img src="./MG_LOGO_WITH_NAME-removebg-preview.png" onerror="this.style.display='none'" alt="MG Transformer" style="height:46px;width:auto;margin:0 auto 14px;display:block;object-fit:contain"><h2 id="mgGateTitle" style="margin:0 0 6px;font-size:20px;font-weight:800;color:#0f172a;letter-spacing:-0.01em">MG Transformer Workspace</h2><p id="mgGateSub" style="margin:0 0 20px;font-size:13px;line-height:1.5;color:#475569">Sign in with your authorized Google account to access Smart Quotation PRO.</p><div id="mgGateKeyWrap" style="display:none;margin-bottom:14px;text-align:left"><label style="display:block;font-size:11px;font-weight:700;color:#334155;margin-bottom:5px;text-transform:uppercase;letter-spacing:0.04em">Firebase Web API Key (Required to connect Google Sign-In)</label><input id="mgGateKeyInput" type="password" placeholder="Paste Firebase API Key (AIzaSy...)" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:13px;outline:none;margin-bottom:10px"><button id="mgGateKeySave" type="button" style="width:100%;padding:10px 16px;border:none;border-radius:10px;background:#ea580c;color:#fff;font-size:13px;font-weight:700;cursor:pointer">Continue to Google Sign-In</button></div><button id="mgGateBtn" type="button" disabled style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 18px;border:1.5px solid #cbd5e1;border-radius:10px;background:#ffffff;color:#0f172a;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,0.06)"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Continue with Google</span></button><div id="mgGateSetupWrap" style="display:none;text-align:left"><div style="margin-bottom:10px"><label style="display:block;font-size:11px;font-weight:700;color:#334155;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.04em">1. Firebase Web API Key</label><input id="mgSetupFb" type="password" placeholder="AIzaSy..." style="width:100%;box-sizing:border-box;padding:9px 12px;border:1.5px solid #cbd5e1;border-radius:9px;font-size:13px;outline:none"></div><div style="margin-bottom:10px"><label style="display:block;font-size:11px;font-weight:700;color:#334155;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.04em">2. Gemini API Key</label><input id="mgSetupGemini" type="password" placeholder="AIzaSy..." style="width:100%;box-sizing:border-box;padding:9px 12px;border:1.5px solid #cbd5e1;border-radius:9px;font-size:13px;outline:none"></div><div style="margin-bottom:14px"><label style="display:block;font-size:11px;font-weight:700;color:#334155;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.04em">3. Device Sync PIN</label><input id="mgSetupPin" type="password" placeholder="Enter shared Sync PIN" style="width:100%;box-sizing:border-box;padding:9px 12px;border:1.5px solid #cbd5e1;border-radius:9px;font-size:13px;outline:none"></div><button id="mgSetupSaveBtn" type="button" style="width:100%;padding:11px 16px;border:none;border-radius:10px;background:#059669;color:#fff;font-size:14px;font-weight:700;cursor:pointer">Save &amp; Open Dashboard</button></div><div id="mgGateLoading" style="display:none;padding:14px 0"><div style="width:28px;height:28px;border:3px solid #e2e8f0;border-top-color:#ea580c;border-radius:50%;margin:0 auto 10px;animation:mgSpin 0.8s linear infinite"></div><div id="mgGateLoadText" style="font-size:13px;font-weight:700;color:#334155">Syncing your workspace &amp; Quotations...</div></div><p id="mgGateMsg" style="margin:12px 0 0;min-height:18px;font-size:12px;font-weight:600;color:#dc2626"></p></div></div>
 
@@ -230,13 +299,18 @@
             <button onclick="switchView('dashboard')" id="btn-nav-dash" class="bg-slate-800 text-slate-300 hover:bg-slate-700 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-sm border border-slate-700 whitespace-nowrap" title="Directory">
                 <i class="fa-solid fa-folder-open"></i> <span class="hidden sm:inline">Directory</span>
             </button>
-            <button onclick="switchView('editor'); createNewQuote();" id="btn-nav-new" class="bg-orange-600 text-white hover:bg-orange-700 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-sm border border-orange-700 whitespace-nowrap" title="New Quote">
+            <button onclick="handleNewOfferClick()" id="btn-nav-new" class="bg-orange-600 text-white hover:bg-orange-700 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-sm border border-orange-700 whitespace-nowrap" title="New Quote">
                 <i class="fa-solid fa-plus"></i> <span class="hidden sm:inline">New Quote</span>
             </button>
             <a href="./smart_proforma_invoice_pro.html" class="bg-slate-800 text-emerald-300 hover:bg-slate-700 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-sm border border-slate-700 whitespace-nowrap" title="Open Proforma Invoice PRO">
                 <i class="fa-solid fa-file-invoice-dollar text-emerald-400"></i> <span class="hidden lg:inline">PI PRO</span>
             </a>
             <div class="w-px h-6 bg-slate-700 mx-0.5 hidden sm:block"></div>
+            <button onclick="toggleNotifDrawer()" id="btn-notif-bell" class="relative bg-slate-800 text-amber-300 hover:bg-slate-700 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-sm border border-slate-700 whitespace-nowrap" title="Live Notifications (Approvals &amp; Emails)">
+                <i class="fa-solid fa-bell"></i>
+                <span class="hidden md:inline">Alerts</span>
+                <span id="notif-unread-badge" class="hidden -top-1 -right-1 bg-red-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full leading-none shadow">0</span>
+            </button>
             <button onclick="cycleLayoutMode()" id="btn-layout-toggle" class="bg-slate-800 text-amber-300 hover:bg-slate-700 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-sm border border-slate-700 whitespace-nowrap" title="Switch View: Auto / Phone / Desktop">
                 <i id="layout-toggle-icon" class="fa-solid fa-mobile-screen-button"></i> <span id="layout-toggle-text" class="text-[10px] sm:text-xs font-black uppercase">Auto</span>
             </button>
@@ -245,6 +319,31 @@
             </button>
         </div>
     </header>
+
+    <!-- LIVE NOTIFICATIONS DRAWER & FLOATING ALERT STACK -->
+    <div id="mg-notif-drawer" class="no-print hidden fixed top-[64px] right-2 sm:right-4 z-[9995] w-[94vw] max-w-[390px] bg-white border-2 border-slate-300 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[78vh]">
+        <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between gap-2 border-b-2 border-orange-500">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-bell text-amber-400"></i>
+                <div>
+                    <div class="text-xs font-black tracking-wide uppercase">Live ERP Notifications</div>
+                    <div id="notif-role-subtitle" class="text-[10px] text-slate-300 font-semibold">Real-time PC &amp; Phone Alerts</div>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <button type="button" onclick="markAllNotifsRead()" class="text-[10px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 px-2 py-1 rounded border border-slate-700" title="Mark all read">Read All</button>
+                <button type="button" onclick="toggleNotifDrawer(false)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center"><i class="fa-solid fa-xmark text-xs"></i></button>
+            </div>
+        </div>
+        <div id="notif-perm-bar" class="px-3.5 py-2.5 bg-amber-50 border-b border-amber-200 flex items-center justify-between gap-2">
+            <div class="text-[11px] font-bold text-amber-950 leading-snug" id="notif-perm-text"><i class="fa-solid fa-mobile-screen-button text-amber-600 mr-1"></i>Enable instant PC &amp; Phone pop-up alerts</div>
+            <button type="button" id="btn-enable-os-notif" onclick="enableLiveDeviceNotifications()" class="shrink-0 bg-orange-600 hover:bg-orange-700 text-white text-[10px] font-black px-2.5 py-1.5 rounded-lg shadow-sm">Enable Now</button>
+        </div>
+        <div id="notif-feed-list" class="divide-y divide-slate-200 overflow-y-auto flex-1 bg-white">
+            <div class="p-6 text-center text-xs font-semibold text-slate-500">No live notifications yet.</div>
+        </div>
+    </div>
+    <div id="mg-live-alert-stack" class="no-print fixed top-[68px] right-3 z-[9998] flex flex-col gap-2 w-[92vw] max-w-[360px] pointer-events-none"></div>
 
     <main class="flex-1 relative overflow-hidden flex flex-col">
         
@@ -290,7 +389,7 @@
                 </div>
             </div>
             <div id="mobile_dash_list" class="mobile-only-block divide-y divide-slate-200 bg-white pb-24 flex-1"></div>
-            <button onclick="switchView('editor'); createNewQuote();" class="mobile-only-flex fixed bottom-5 right-5 z-30 w-14 h-14 rounded-full bg-slate-900 hover:bg-orange-600 text-white shadow-2xl items-center justify-center text-2xl transition active:scale-95 border-2 border-orange-500" title="New Quotation">
+            <button onclick="handleNewOfferClick()" class="mobile-only-flex fixed bottom-5 right-5 z-30 w-14 h-14 rounded-full bg-slate-900 hover:bg-orange-600 text-white shadow-2xl items-center justify-center text-2xl transition active:scale-95 border-2 border-orange-500" title="New Quotation">
                 <i class="fa-solid fa-plus"></i>
             </button>
 
@@ -532,10 +631,16 @@
                         </div>
                     </div>
 
+                    <button id="btn-send-approval" onclick="requestQuoteApproval()" class="hidden bg-amber-500 text-slate-950 border border-amber-600 px-3 py-1.5 rounded-md text-xs font-black hover:bg-amber-400 transition flex items-center gap-1.5 shadow-sm" title="Save draft and send live approval notification to Owner (Mukund)">
+                        <i class="fa-solid fa-paper-plane"></i> Send for Approval
+                    </button>
+                    <button id="btn-owner-approve" onclick="approveQuoteNow()" class="hidden bg-emerald-600 text-white border border-emerald-700 px-3 py-1.5 rounded-md text-xs font-black hover:bg-emerald-700 transition flex items-center gap-1.5 shadow-sm" title="Approve this quotation and notify engineers live">
+                        <i class="fa-solid fa-circle-check"></i> Approve Quote
+                    </button>
                     <button onclick="convertCurrentEditorToPI()" class="bg-emerald-50 text-emerald-800 border border-emerald-300 px-3 py-1.5 rounded-md text-xs font-black hover:bg-emerald-100 transition flex items-center gap-1.5 shadow-sm" title="1-Click Convert this Quotation into a fresh editable Proforma Invoice">
                         <i class="fa-solid fa-file-invoice-dollar text-emerald-600"></i> Create PI
                     </button>
-                    <button onclick="openWhatsAppModal()" class="bg-emerald-600 text-white border border-emerald-700 px-3 py-1.5 rounded-md text-xs font-bold hover:bg-emerald-700 transition flex items-center gap-1.5 shadow-sm" title="Share Quote via WhatsApp (Client / Self + Ultra-HD PNG)">
+                    <button onclick="openWhatsAppModal()" class="bg-emerald-600 text-white border border-emerald-700 px-3 py-1.5 rounded-md text-xs font-bold hover:bg-emerald-700 transition flex items-center gap-1.5 shadow-sm" title="Share Quote via WhatsApp (Client / Self + Crisp PDF &amp; PNG)">
                         <i class="fa-brands fa-whatsapp text-sm"></i> WhatsApp
                     </button>
                     <button onclick="openEmailModal()" class="bg-indigo-600 text-white border border-indigo-700 px-3 py-1.5 rounded-md text-xs font-bold hover:bg-indigo-700 transition flex items-center gap-1.5 shadow-sm" title="Send Quote via Gmail, Zoho Mail, or Default Email App">
@@ -678,6 +783,8 @@
 
             <!-- MOBILE STICKY BOTTOM ACTION BAR -->
             <div class="no-print mobile-only-flex fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 px-2 py-2 items-center gap-1.5 shadow-[0_-4px_12px_rgba(0,0,0,0.08)]">
+                <button id="mob-btn-send-approval" onclick="requestQuoteApproval()" class="hidden flex-1 bg-amber-500 text-slate-950 py-2.5 rounded-xl text-[11px] font-black flex items-center justify-center gap-1 shadow-sm active:scale-95 transition"><i class="fa-solid fa-paper-plane text-xs"></i> Approval</button>
+                <button id="mob-btn-owner-approve" onclick="approveQuoteNow()" class="hidden flex-1 bg-emerald-600 text-white py-2.5 rounded-xl text-[11px] font-black flex items-center justify-center gap-1 shadow-sm active:scale-95 transition"><i class="fa-solid fa-circle-check text-xs"></i> Approve</button>
                 <button onclick="openWhatsAppModal()" class="flex-1 bg-emerald-600 text-white py-2.5 rounded-xl text-[11px] font-black flex items-center justify-center gap-1 shadow-sm active:scale-95 transition"><i class="fa-brands fa-whatsapp text-sm"></i> WA</button>
                 <button onclick="openEmailModal()" class="flex-1 bg-indigo-600 text-white py-2.5 rounded-xl text-[11px] font-black flex items-center justify-center gap-1 shadow-sm active:scale-95 transition"><i class="fa-solid fa-envelope text-xs"></i> Email</button>
                 <button onclick="window.print()" class="px-3 bg-blue-600 text-white py-2.5 rounded-xl text-[11px] font-black flex items-center justify-center gap-1 shadow-sm active:scale-95 transition"><i class="fa-solid fa-print"></i> Print</button>
@@ -1216,33 +1323,45 @@
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2.5 min-w-0">
                             <div class="w-10 h-10 rounded-lg bg-emerald-100 border border-emerald-300 flex items-center justify-center shrink-0">
-                                <i class="fa-solid fa-image text-emerald-700 text-lg"></i>
+                                <i class="fa-solid fa-file-pdf text-rose-600 text-lg"></i>
                             </div>
                             <div class="min-w-0">
-                                <div class="text-xs font-black text-emerald-950">Ultra-HD PNG Preview (Auto-Copied)</div>
-                                <div id="wa-png-status" class="text-[10px] text-emerald-800 font-semibold leading-tight">Preparing Ultra-HD screenshot for instant Ctrl+V paste in WhatsApp...</div>
+                                <div class="text-xs font-black text-emerald-950">Auto Crisp PDF &amp; Ultra-HD PNG Ready</div>
+                                <div id="wa-png-status" class="text-[10px] text-emerald-900 font-semibold leading-tight">Preparing Crisp PDF &amp; Ultra-HD PNG for WhatsApp sharing...</div>
                             </div>
                         </div>
-                        <button type="button" onclick="downloadUltraHdQuotePngOnly()" class="bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 px-2.5 py-1.5 rounded-md text-[10px] font-black transition whitespace-nowrap shrink-0 shadow-sm"><i class="fa-solid fa-download mr-1"></i>Save PNG</button>
+                        <div class="flex items-center gap-1 shrink-0 flex-wrap justify-end">
+                            <button type="button" onclick="previewWhatsAppPdf()" class="bg-blue-600 hover:bg-blue-700 text-white px-2 py-1.5 rounded-md text-[10px] font-black transition whitespace-nowrap shadow-sm" title="Preview auto-generated Crisp PDF before sharing"><i class="fa-solid fa-eye mr-1"></i>Preview PDF</button>
+                            <button type="button" onclick="downloadCrispQuotePdfOnly()" class="bg-rose-600 hover:bg-rose-700 text-white px-2 py-1.5 rounded-md text-[10px] font-black transition whitespace-nowrap shadow-sm" title="Download auto-generated crisp PDF"><i class="fa-solid fa-file-pdf mr-1"></i>Save PDF</button>
+                            <button type="button" onclick="downloadUltraHdQuotePngOnly()" class="bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-400 px-2 py-1.5 rounded-md text-[10px] font-black transition whitespace-nowrap shadow-sm"><i class="fa-solid fa-image mr-1"></i>Save PNG</button>
+                        </div>
                     </div>
-                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-emerald-200/70">
-                        <span class="text-[10px] font-bold text-emerald-900"><i class="fa-regular fa-clipboard mr-1 text-emerald-700"></i>Auto-copies <span id="wa-pdf-chip" class="font-mono">Quote.png</span> to clipboard when opening WhatsApp</span>
-                        <button type="button" onclick="saveNamedVectorPDF()" class="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 rounded text-[10px] font-black transition whitespace-nowrap" title="Save formal Vector PDF via Print dialog to attach in Email"><i class="fa-solid fa-print mr-1"></i>Print / Email PDF</button>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-emerald-200/80">
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] font-black text-slate-900 uppercase">On WhatsApp Click:</span>
+                            <select id="wa-attach-pref" onchange="saveWaAttachPref()" class="text-[10px] font-bold bg-white border border-emerald-400 text-slate-900 rounded px-2 py-1 outline-none">
+                                <option value="pdf">Auto-Download Crisp PDF</option>
+                                <option value="png">Auto-Copy Ultra-HD PNG</option>
+                                <option value="both">Both (Copy PNG + Save PDF)</option>
+                            </select>
+                        </div>
+                        <span id="wa-pdf-chip" class="text-[10px] font-mono font-bold text-emerald-950 truncate max-w-[180px]">Quote.pdf</span>
                     </div>
                 </div>
                 <div class="space-y-2">
-                    <div class="text-[10px] font-black uppercase tracking-wider text-slate-500">Choose Who to Send To:</div>
+                    <div class="text-[10px] font-black uppercase tracking-wider text-slate-800">Choose Who to Send To:</div>
                     <div id="wa-client-targets" class="space-y-1.5"></div>
                     <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg p-2">
                         <div class="flex-1 min-w-0">
-                            <div class="text-[10px] font-black uppercase text-slate-500">My Own WhatsApp Number (Send to Self)</div>
-                            <input type="text" id="wa-self-number" class="w-full text-xs font-mono font-bold text-slate-800 bg-white border border-slate-300 rounded px-2 py-1 mt-0.5 outline-none focus:border-emerald-500" placeholder="918898517528" oninput="saveSelfWhatsAppNumber()">
+                            <div class="text-[10px] font-black uppercase text-slate-800">My Own WhatsApp Number (Send to Self)</div>
+                            <input type="text" id="wa-self-number" class="w-full text-xs font-mono font-bold text-slate-950 bg-white border border-slate-300 rounded px-2 py-1 mt-0.5 outline-none focus:border-emerald-500" placeholder="918898517528" oninput="saveSelfWhatsAppNumber()">
                         </div>
                         <button onclick="launchWhatsAppShare('self')" class="bg-slate-800 hover:bg-slate-900 text-white px-3 py-2 rounded-lg text-xs font-black transition whitespace-nowrap flex items-center gap-1.5 shrink-0"><i class="fa-brands fa-whatsapp text-emerald-400"></i> Send to Me</button>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <button onclick="launchWhatsAppShare('picker')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2.5 rounded-lg text-xs font-black transition flex items-center justify-center gap-1.5 shadow-sm"><i class="fa-brands fa-whatsapp text-sm"></i> Pick Contact in WhatsApp</button>
-                        <button onclick="nativeShareQuotePNG()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2.5 rounded-lg text-xs font-black transition flex items-center justify-center gap-1.5 shadow-sm"><i class="fa-solid fa-share-nodes"></i> Direct Share HD PNG</button>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <button onclick="launchWhatsAppShare('picker')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-2.5 rounded-lg text-[11px] font-black transition flex items-center justify-center gap-1.5 shadow-sm"><i class="fa-brands fa-whatsapp text-sm"></i> Pick Contact</button>
+                        <button onclick="nativeShareQuotePDF()" class="bg-rose-600 hover:bg-rose-700 text-white px-2.5 py-2.5 rounded-lg text-[11px] font-black transition flex items-center justify-center gap-1.5 shadow-sm"><i class="fa-solid fa-file-pdf"></i> Share Crisp PDF</button>
+                        <button onclick="nativeShareQuotePNG()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-2.5 rounded-lg text-[11px] font-black transition flex items-center justify-center gap-1.5 shadow-sm"><i class="fa-solid fa-share-nodes"></i> Share HD PNG</button>
                     </div>
                     <div class="flex items-center gap-2 pt-1">
                         <input type="text" id="wa-custom-number" class="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold focus:border-emerald-500 outline-none" placeholder="Or type any 10-digit WhatsApp number...">
@@ -1255,6 +1374,32 @@
                         <button onclick="copyWhatsAppMessageOnly()" class="text-[10px] font-bold text-indigo-600 hover:underline"><i class="fa-regular fa-copy mr-0.5"></i>Copy Text Only</button>
                     </div>
                     <textarea id="wa-message-preview" rows="5" class="w-full border border-slate-300 rounded-lg p-2 text-[11px] font-medium text-slate-700 focus:border-emerald-500 outline-none leading-snug"></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== WHATSAPP CRISP PDF PREVIEW MODAL ==================== -->
+    <div id="wa-pdf-preview-modal" class="fixed inset-0 bg-slate-950/85 hidden z-[170] flex items-center justify-center p-2 sm:p-4">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-4xl h-[90vh] flex flex-col overflow-hidden border border-slate-300">
+            <div class="px-4 py-3 bg-slate-900 text-white border-b-4 border-orange-500 flex items-center justify-between gap-3 shrink-0">
+                <div class="min-w-0">
+                    <div class="text-sm font-black flex items-center gap-2"><i class="fa-solid fa-file-pdf text-rose-400"></i> WhatsApp Crisp PDF Preview</div>
+                    <div id="wa-preview-meta" class="text-[10px] text-slate-300 font-semibold truncate">Checking alignment &amp; QR sharpness...</div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <a id="wa-preview-open-tab" href="#" target="_blank" rel="noopener" class="bg-slate-700 hover:bg-slate-600 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition"><i class="fa-solid fa-up-right-from-square mr-1"></i>Full Tab</a>
+                    <button type="button" onclick="closeWhatsAppPdfPreview()" class="text-slate-300 hover:text-white px-2 py-1 text-lg"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            </div>
+            <div class="flex-1 bg-slate-200 overflow-hidden">
+                <iframe id="wa-preview-iframe" class="w-full h-full border-0 bg-white" title="WhatsApp PDF Preview"></iframe>
+            </div>
+            <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <button type="button" onclick="closeWhatsAppPdfPreview()" class="bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 px-3 py-2 rounded-lg text-xs font-bold transition"><i class="fa-solid fa-arrow-left mr-1"></i>Back to WhatsApp</button>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="downloadCrispQuotePdfOnly()" class="bg-slate-800 hover:bg-slate-900 text-white px-3 py-2 rounded-lg text-xs font-black transition"><i class="fa-solid fa-download mr-1"></i>Save PDF</button>
+                    <button type="button" onclick="closeWhatsAppPdfPreview(); nativeShareQuotePDF();" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-xs font-black transition shadow-sm"><i class="fa-brands fa-whatsapp mr-1"></i>Looks Good — Share PDF Now</button>
                 </div>
             </div>
         </div>
@@ -1431,7 +1576,15 @@
             if(!isOwner() && ref.path.includes('/quotations/')){
                 const old=await getDoc(ref);
                 const oldSt=old.exists()?String(old.data().status||'').trim().toLowerCase():'';
-                if(old.exists() && String(data.status||'').trim().toLowerCase()==='sent' && ['approved','sent'].includes(oldSt)) return _setDoc(ref,{status:'Sent'},{merge:true});
+                // Allow staff to mark an Approved/Sent quote as Sent AND attach live emailed notification metadata
+                if(old.exists() && ['approved','sent'].includes(oldSt) && (String(data.status||'').trim().toLowerCase()==='sent' || (data.lastNotification && data.lastNotification.type==='emailed'))){
+                    const safeSentPatch = { status: 'Sent' };
+                    if(data.lastNotification) safeSentPatch.lastNotification = data.lastNotification;
+                    if(data.lastEmailedAt) safeSentPatch.lastEmailedAt = data.lastEmailedAt;
+                    if(data.lastEmailedBy) safeSentPatch.lastEmailedBy = data.lastEmailedBy;
+                    if(data.emailedChannel) safeSentPatch.emailedChannel = data.emailedChannel;
+                    return _setDoc(ref, safeSentPatch, { merge: true });
+                }
                 if(old.exists() && isLockedStatus(old.data().status)) deny('This quotation is approved and locked under Owner Control. Only the owner can change it.');
                 if(data.status && String(data.status).trim().toLowerCase()!=='draft') data={...data,status:'Draft'};
             }
@@ -1441,6 +1594,8 @@
         function mgUnlockApp(){
             window.mgAuthComplete = true;
             if (typeof window.initAppAfterAuth === 'function') window.initAppAfterAuth();
+            if (typeof window.syncEditorApprovalButtons === 'function') window.syncEditorApprovalButtons();
+            if (typeof window.initLiveNotifUI === 'function') window.initLiveNotifUI();
             document.body.classList.remove('mg-locked');
             document.getElementById('mgGate')?.remove();
             if (typeof window.showToast === 'function' && window.mgUserName) {
@@ -1466,6 +1621,7 @@
             }
             window.mgRole=role(auth.currentUser);
             const em=(auth.currentUser?.email||'').toLowerCase();
+            window.mgCurrentUserEmail=em;
             window.mgUserName=em===OWNER?'Mukund':(em.startsWith('akshay')?'Akshay':(em.startsWith('soham')?'Soham':(auth.currentUser?.displayName||'Team Member').split(' ')[0]));
             localStorage.setItem('mg_login_day',today);
         }
@@ -1629,6 +1785,8 @@
                 if(!document.getElementById('internal_quote_id').value && !window._manualQuoteSeqEdited && seqDate){document.getElementById('doc-seq-num').value=nextDirectoryQuoteSequence(seqDate);window.updateDocNumberDisplay(true);}
                 window.updateFYDropdown();
                 window.renderDashboard();
+                if (typeof window.syncEditorApprovalButtons === 'function') window.syncEditorApprovalButtons();
+                if (typeof window.handleQuoteLiveSnapshot === 'function') window.handleQuoteLiveSnapshot(snap);
                 if (typeof window.scheduleDirectoryRebuild === 'function') window.scheduleDirectoryRebuild();
             }, e => console.error(e));
 
@@ -1704,7 +1862,7 @@
                 payload.id=id;const rows=(window.quotesData||[]).filter(q=>q.id!==id);rows.push(payload);window.quotesData=rows;localStorage.setItem('mg_quote_local_data',JSON.stringify(rows));
                 if (typeof window.upsertMasterRecordsFromState === 'function') window.upsertMasterRecordsFromState(state, clientName, clientCity, false);
                 if(!customId)document.getElementById('internal_quote_id').value=id;window.updateFYDropdown();window.renderDashboard();
-                if(!customId){window.showAlert('Saved on this device','This quotation and its customer/contact details are saved locally. Configure Firebase sync to share across devices.','success');window.switchView('dashboard');}
+                if(!customId){if(typeof window.markEditorClean==='function')window.markEditorClean();window.showAlert('Saved on this device','This quotation and its customer/contact details are saved locally. Configure Firebase sync to share across devices.','success');window.switchView('dashboard', true);}
                 return;
             }
             
@@ -1754,8 +1912,9 @@
                 await setDoc(doc(db, quotesPath, docId), quotePayload);
 
                 if(!customId) {
+                    if(typeof window.markEditorClean==='function') window.markEditorClean();
                     window.showAlert("Success", "Quotation saved and synced to cloud successfully!", "success");
-                    window.switchView('dashboard');
+                    window.switchView('dashboard', true);
                 }
                 
             } catch(e) {
@@ -1766,11 +1925,91 @@
             }
         }
 
+        window.publishQuoteNotification = async function(docId, eventType, extra = {}) {
+            const existing = (window.quotesData || []).find(q => String(q.id) === String(docId)) || {};
+            const now = Date.now();
+            const actorName = window.mgUserName || 'Team Member';
+            const actorEmail = window.mgCurrentUserEmail || '';
+            const actorRole = window.mgRole || 'staff';
+            const quoteNo = extra.quoteNo || existing.quoteNo || document.getElementById('full-doc-num')?.innerText || 'Quotation';
+            const clientName = extra.clientName || existing.clientName || 'Client';
+            const amount = Number(extra.amount != null ? extra.amount : (existing.amount || 0)) || 0;
+            const targetRole = eventType === 'approval_requested' ? 'owner' : (eventType === 'approved' ? 'staff' : 'all');
+            const notif = {
+                id: 'notif_' + now + '_' + Math.random().toString(36).slice(2, 7),
+                type: eventType,
+                quoteId: String(docId),
+                quoteNo: String(quoteNo),
+                clientName: String(clientName),
+                amount,
+                actorName,
+                actorEmail,
+                actorRole,
+                targetRole,
+                channel: extra.channel || '',
+                timestamp: now
+            };
+            const patch = { lastNotification: notif };
+            if (eventType === 'approval_requested') {
+                patch.approvalRequested = true;
+                patch.approvalRequestedAt = now;
+                patch.approvalRequestedBy = actorName;
+                patch.approvalRequestedEmail = actorEmail;
+            } else if (eventType === 'approved') {
+                patch.status = 'Approved';
+                patch.approvalRequested = false;
+                patch.approvedAt = now;
+                patch.approvedBy = actorName;
+            } else if (eventType === 'emailed') {
+                patch.status = 'Sent';
+                patch.lastEmailedAt = now;
+                patch.lastEmailedBy = actorName;
+                patch.emailedChannel = extra.channel || 'Zoho Direct Mail';
+            }
+            if (!db || !userId) {
+                const row = (window.quotesData || []).find(q => String(q.id) === String(docId));
+                if (row) Object.assign(row, patch);
+                try { localStorage.setItem('mg_quote_local_data', JSON.stringify(window.quotesData)); } catch(_) {}
+                if (typeof window.renderDashboard === 'function') window.renderDashboard();
+                return notif;
+            }
+            await setDoc(doc(db, quotesPath, String(docId)), patch, { merge: true });
+            const idx = (window.quotesData || []).findIndex(q => String(q.id) === String(docId));
+            if (idx > -1) Object.assign(window.quotesData[idx], patch);
+            if (window.MGErpPush && typeof window.MGErpPush.send === 'function') {
+                const amtStr = amount > 0 ? ('\u20B9' + Math.round(amount).toLocaleString('en-IN')) : '';
+                let pushTitle = 'MG Transformer ERP Update';
+                let pushBody = `${quoteNo} — ${clientName}`;
+                if (eventType === 'approval_requested') {
+                    pushTitle = `Approval Required: ${quoteNo}`;
+                    pushBody = `${actorName} sent ${clientName}${amtStr ? ' (' + amtStr + ')' : ''} for your approval.`;
+                } else if (eventType === 'approved') {
+                    pushTitle = `Quotation Approved: ${quoteNo}`;
+                    pushBody = `${actorName} approved ${clientName}${amtStr ? ' (' + amtStr + ')' : ''}. Ready to email client.`;
+                } else if (eventType === 'emailed') {
+                    pushTitle = `Quotation Emailed: ${quoteNo}`;
+                    pushBody = `${actorName} emailed ${clientName} via ${extra.channel || 'Zoho Direct Mail'}.`;
+                }
+                window.MGErpPush.send({
+                    targetRole,
+                    excludeSelf: false,
+                    title: pushTitle,
+                    body: pushBody,
+                    url: location.pathname,
+                    tag: notif.id,
+                    appName: 'Smart Quotation PRO',
+                    eventType,
+                    data: { quoteId: String(docId), notifType: eventType, notifId: notif.id }
+                }).catch(() => {});
+            }
+            return notif;
+        };
+
         window.changeQuoteStatus = async function(id, newStatus) {
             const existing = (window.quotesData || []).find(q => String(q.id) === String(id));
+            const cur = String((existing && existing.status) || 'Draft').trim().toLowerCase();
+            const nxt = String(newStatus || '').trim().toLowerCase();
             if (!isOwner()) {
-                const cur = String((existing && existing.status) || 'Draft').trim().toLowerCase();
-                const nxt = String(newStatus || '').trim().toLowerCase();
                 if (!(nxt === 'sent' && ['approved', 'sent'].includes(cur))) {
                     const msg = isLockedStatus(cur)
                         ? 'This quotation is approved and locked under Owner Control. Only the owner can change its status.'
@@ -1781,11 +2020,23 @@
                     return false;
                 }
             }
+            if (nxt === 'approved' && isOwner()) {
+                try {
+                    await window.publishQuoteNotification(id, 'approved');
+                    window.renderDashboard();
+                    if (typeof window.syncEditorApprovalButtons === 'function') window.syncEditorApprovalButtons();
+                    if (typeof window.showToast === 'function') window.showToast('Quotation Approved! Live notification sent to Akshay & Soham.', 'success');
+                    return true;
+                } catch(e) { console.error(e); window.renderDashboard(); return false; }
+            }
             if(!db || !userId) { const row=(window.quotesData||[]).find(q=>q.id===id);if(row){row.status=newStatus;localStorage.setItem('mg_quote_local_data',JSON.stringify(window.quotesData));window.renderDashboard();}return true; }
             try {
-                await setDoc(doc(db, quotesPath, id), { status: newStatus }, { merge: true });
+                const patch = { status: newStatus };
+                if (nxt !== 'draft') patch.approvalRequested = false;
+                await setDoc(doc(db, quotesPath, id), patch, { merge: true });
                 const idx = window.quotesData.findIndex(q => q.id === id);
-                if(idx > -1) { window.quotesData[idx].status = newStatus; window.renderDashboard(); }
+                if(idx > -1) { Object.assign(window.quotesData[idx], patch); window.renderDashboard(); }
+                if (typeof window.syncEditorApprovalButtons === 'function') window.syncEditorApprovalButtons();
                 return true;
             } catch(e) { console.error(e); window.renderDashboard(); return false; }
         }
@@ -2060,9 +2311,12 @@
                             <td class="text-right text-sm font-black text-emerald-600">₹${(q.amount||0).toLocaleString('en-IN', {minimumFractionDigits:2})}</td>
                             <td class="text-center">
                                 ${getStatusBadge(q.status || 'Draft', q.id)}
+                                ${(String(q.status||'Draft').toLowerCase()==='draft' && q.approvalRequested) ? `<div class="mt-1"><span class="inline-flex items-center gap-1 text-[9px] font-black uppercase bg-amber-100 text-amber-900 border border-amber-300 px-1.5 py-0.5 rounded-full"><i class="fa-solid fa-bell text-amber-600"></i> Pending Approval</span></div>` : ''}
                                 ${q.linkedPiNo ? `<div><button onclick="openLinkedPI(${escapeHTML(JSON.stringify(String(q.linkedPiId||'')))})" class="mt-1 text-[9px] font-mono font-black text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 px-1.5 py-0.5 rounded transition" title="Open linked Proforma Invoice"><i class="fa-solid fa-file-invoice-dollar mr-0.5"></i>${escapeHTML(q.linkedPiNo)}</button></div>` : ''}
                             </td>
                             <td class="text-center space-x-1 whitespace-nowrap">
+                                ${(String(q.status||'Draft').toLowerCase()==='draft' && window.mgRole !== 'owner') ? `<button onclick="requestQuoteApproval(${escapeHTML(JSON.stringify(String(q.id)))})" class="text-amber-900 bg-amber-100 hover:bg-amber-500 hover:text-slate-950 px-2 py-1.5 rounded border border-amber-400 transition text-[11px] font-black" title="Send for Owner Approval (Live Notification)"><i class="fa-solid fa-paper-plane"></i></button>` : ''}
+                                ${(String(q.status||'Draft').toLowerCase()==='draft' && window.mgRole === 'owner') ? `<button onclick="approveQuoteNow(${escapeHTML(JSON.stringify(String(q.id)))})" class="text-emerald-800 bg-emerald-100 hover:bg-emerald-600 hover:text-white px-2 py-1.5 rounded border border-emerald-400 transition text-[11px] font-black" title="1-Click Approve Quotation &amp; Notify Team Live"><i class="fa-solid fa-circle-check"></i></button>` : ''}
                                 <button onclick="shareQuoteFromDirectory(${escapeHTML(JSON.stringify(String(q.id)))}, 'whatsapp')" class="text-emerald-600 hover:text-white bg-emerald-50 hover:bg-emerald-600 px-2 py-1.5 rounded border border-emerald-200 hover:border-emerald-600 transition text-[11px] font-black" title="Share via WhatsApp directly from directory"><i class="fa-brands fa-whatsapp"></i></button>
                                 <button onclick="shareQuoteFromDirectory(${escapeHTML(JSON.stringify(String(q.id)))}, 'email')" class="text-blue-600 hover:text-white bg-blue-50 hover:bg-blue-600 px-2 py-1.5 rounded border border-blue-200 hover:border-blue-600 transition text-[11px] font-black" title="Share via Email directly from directory"><i class="fa-solid fa-envelope"></i></button>
                                 <button onclick="convertQuoteToPI(${escapeHTML(JSON.stringify(String(q.id)))})" class="${q.status==='Accepted' ? 'bg-emerald-600 text-white border-emerald-700 hover:bg-emerald-700 shadow-sm' : 'text-emerald-600 bg-emerald-50 hover:bg-emerald-100 border-emerald-200'} px-2 py-1.5 rounded border transition text-[11px] font-black" title="1-Click Convert Quotation to Proforma Invoice (PI)"><i class="fa-solid fa-file-invoice-dollar"></i></button>
@@ -2139,7 +2393,8 @@
                 document.getElementById('editor_mode_text').innerHTML = `Editing <span class="text-orange-500">${quote.quoteNo}</span>`;
                 deserializeState(quote.stateData);
                 resetQuoteHistory();
-                switchView('editor');
+                switchView('editor', true);
+                if (typeof window.markEditorClean === 'function') setTimeout(() => window.markEditorClean(), 60);
             }
         }
 
@@ -2877,22 +3132,50 @@
         }
 
         window.generateQRCode = function(totalAmount) {
-            const docNum = document.getElementById('full-doc-num').innerText;
-            const docDate = document.getElementById('doc-date').value;
-            const formattedDate = docDate ? new Date(docDate).toLocaleDateString('en-IN') : 'N/A';
-            
-            let clientName = "N/A";
-            const billToNode = document.getElementById('bill-to-address');
-            if (billToNode && billToNode.innerText.trim() !== "") { clientName = billToNode.innerText.split('\n')[0].trim(); }
-            
-            const custGstin = document.getElementById('bill-to-gstin').value.trim() || 'N/A';
-            const valueStr = totalAmount || document.getElementById('grand-total').innerText;
+            const docNum = (document.getElementById('full-doc-num')?.innerText || '').trim();
+            const docDate = document.getElementById('doc-date')?.value || '';
+            const formattedDate = docDate ? new Date(docDate).toLocaleDateString('en-IN') : '';
+            const validDate = document.getElementById('doc-valid')?.value || '';
+            const formattedValid = validDate ? new Date(validDate).toLocaleDateString('en-IN') : '';
 
-            const qrText = `Doc: ${docNum}\nDate: ${formattedDate}\nClient: ${clientName}\nGSTIN: ${custGstin}\nValue: ${valueStr}\nIssuer: MG TRANSFORMER`;
+            let clientName = '';
+            const billToNode = document.getElementById('bill-to-address');
+            if (billToNode && billToNode.innerText.trim() !== '') {
+                clientName = billToNode.innerText.split('\n')[0].trim().slice(0, 42);
+            }
+
+            const custGstin = (document.getElementById('bill-to-gstin')?.value || '').trim();
+            const valueStr = String(totalAmount || document.getElementById('grand-total')?.innerText || '').trim();
+
+            // Instant Mobile/Tablet ERP Verification Popup URL (Powered by MG Transformer ERP)
+            const qp = new URLSearchParams();
+            qp.set('t', 'Q');
+            if (docNum) qp.set('n', docNum);
+            if (formattedDate) qp.set('d', formattedDate);
+            if (formattedValid) qp.set('u', formattedValid);
+            if (clientName) qp.set('c', clientName);
+            if (custGstin && custGstin !== 'N/A') qp.set('g', custGstin);
+            if (valueStr) qp.set('v', valueStr);
+            const verifyBase = new URL('verify.html', window.location.origin + '/').href;
+            const qrUrl = verifyBase + '?' + qp.toString();
+
             const qrContainer = document.getElementById('qrcode');
-            if(qrContainer) {
-                qrContainer.innerHTML = ""; 
-                if (typeof QRCode !== 'undefined') { try { new QRCode(qrContainer, { text: qrText, width: 78, height: 78, colorDark : "#000000", colorLight : "#ffffff", correctLevel : QRCode.CorrectLevel.L }); } catch(_) {} }
+            if (qrContainer) {
+                qrContainer.innerHTML = '';
+                qrContainer.style.padding = '5px';
+                qrContainer.style.backgroundColor = '#ffffff';
+                qrContainer.title = 'Scan to Verify Document — Powered by MG Transformer ERP';
+                if (typeof QRCode !== 'undefined') {
+                    try {
+                        new QRCode(qrContainer, { text: qrUrl, width: 312, height: 312, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+                        qrContainer.querySelectorAll('canvas, img').forEach(el => {
+                            el.style.width = '78px';
+                            el.style.height = '78px';
+                            el.style.display = 'block';
+                            el.style.imageRendering = 'pixelated';
+                        });
+                    } catch(_) {}
+                }
             }
         }
 
@@ -3019,6 +3302,7 @@
             if(document.getElementById('bill-contact-email')) document.getElementById('bill-contact-email').innerText='';
             document.getElementById('items-body').innerHTML='';addRow();updateDocNumberDisplay();resetQuoteHistory();
             if(typeof syncMobileFormFromDOM === 'function') syncMobileFormFromDOM();
+            if(typeof window.markEditorClean === 'function') setTimeout(() => window.markEditorClean(), 60);
         };
 
         function escapeHTML(value) {
@@ -4226,15 +4510,75 @@ ${JSON.stringify(pendingAIState)}`;
         };
 
         window.saveSelfWhatsAppNumber = () => safeSetLS('mg_quote_self_whatsapp', document.getElementById('wa-self-number')?.value.trim() || '');
+        window.saveWaAttachPref = () => safeSetLS('mg_quote_wa_attach_pref', document.getElementById('wa-attach-pref')?.value || 'pdf');
 
         window._preparedQuotePng = null;
         window._preparedQuotePngPromise = null;
+        window._preparedQuotePdf = null;
+        window._preparedQuotePdfPromise = null;
+
+        async function generateCrispQuotePdfBlob() {
+            if (window.MGZohoMailBridge && typeof window.MGZohoMailBridge.generatePdf === 'function') {
+                return await window.MGZohoMailBridge.generatePdf();
+            }
+            const root = document.getElementById('document-area') || document.getElementById('po-a4-sheet');
+            if (window.MGZohoMailBridge && typeof window.MGZohoMailBridge.buildPdfBlob === 'function' && root) {
+                return await window.MGZohoMailBridge.buildPdfBlob(root);
+            }
+            throw new Error('Crisp PDF engine is still loading — please wait a second and try again.');
+        }
+
+        window._waPreviewObjUrl = null;
+        window.closeWhatsAppPdfPreview = function() {
+            document.getElementById('wa-pdf-preview-modal')?.classList.add('hidden');
+            const ifr = document.getElementById('wa-preview-iframe');
+            if (ifr) ifr.src = 'about:blank';
+            if (window._waPreviewObjUrl) { try { URL.revokeObjectURL(window._waPreviewObjUrl); } catch (_) {} window._waPreviewObjUrl = null; }
+        };
+
+        window.previewWhatsAppPdf = async function() {
+            const pdfName = getQuoteBaseFilename() + '.pdf';
+            try {
+                showToast('Generating Crisp PDF preview...', 'info');
+                const blob = await getOrBuildQuotePdfBlob(pdfName);
+                if (window._waPreviewObjUrl) { try { URL.revokeObjectURL(window._waPreviewObjUrl); } catch (_) {} }
+                const url = URL.createObjectURL(blob);
+                window._waPreviewObjUrl = url;
+                const kb = Math.round((blob.size || 0) / 1024);
+                const meta = document.getElementById('wa-preview-meta');
+                if (meta) meta.textContent = `${pdfName} (${kb} KB) — Verify alignment & QR code before sharing`;
+                const openTab = document.getElementById('wa-preview-open-tab');
+                if (openTab) openTab.href = url;
+                const ifr = document.getElementById('wa-preview-iframe');
+                if (ifr) ifr.src = url;
+                document.getElementById('wa-pdf-preview-modal')?.classList.remove('hidden');
+            } catch (err) {
+                showToast('PDF preview failed: ' + err.message, 'error');
+            }
+        };
+
+        async function getOrBuildQuotePdfBlob(pdfName) {
+            if (window._preparedQuotePdf && window._preparedQuotePdf.name === pdfName && window._preparedQuotePdf.blob) {
+                return window._preparedQuotePdf.blob;
+            }
+            if (window._preparedQuotePdfPromise) {
+                const b = await window._preparedQuotePdfPromise;
+                if (b) return b;
+            }
+            const blob = await generateCrispQuotePdfBlob();
+            window._preparedQuotePdf = { blob, name: pdfName };
+            return blob;
+        }
 
         window.openWhatsAppModal = function() {
-            const pngName = getQuoteBaseFilename() + '_HD.png';
-            document.getElementById('wa-pdf-filename-preview').textContent = 'Preparing Ultra-HD PNG: ' + pngName + '...';
-            const chip = document.getElementById('wa-pdf-chip'); if (chip) chip.textContent = pngName;
-            const stLbl = document.getElementById('wa-png-status'); if (stLbl) stLbl.textContent = 'Rendering Ultra-HD PNG preview for instant Ctrl+V paste...';
+            const baseName = getQuoteBaseFilename();
+            const pngName = baseName + '_HD.png';
+            const pdfName = baseName + '.pdf';
+            const prefSel = document.getElementById('wa-attach-pref');
+            if (prefSel) prefSel.value = safeGetLS('mg_quote_wa_attach_pref') || 'pdf';
+            document.getElementById('wa-pdf-filename-preview').textContent = 'Preparing Crisp PDF & HD PNG: ' + pdfName;
+            const chip = document.getElementById('wa-pdf-chip'); if (chip) chip.textContent = pdfName;
+            const stLbl = document.getElementById('wa-png-status'); if (stLbl) stLbl.textContent = 'Rendering Crisp PDF & Ultra-HD PNG for instant WhatsApp sharing...';
             document.getElementById('wa-message-preview').value = buildWhatsAppQuoteText();
             document.getElementById('wa-self-number').value = safeGetLS('mg_quote_self_whatsapp') || safeGetLS('mg_dc_self_whatsapp') || '918898517528';
             document.getElementById('wa-custom-number').value = '';
@@ -4243,27 +4587,33 @@ ${JSON.stringify(pendingAIState)}`;
             const phones = extractPhoneNumbers((document.getElementById('bill-contact-phone')?.innerText || '').trim());
             const box = document.getElementById('wa-client-targets');
             if (phones.length) {
-                box.innerHTML = phones.map(p => `<button onclick="launchWhatsAppShare('client', '${escapeHTML(p.wa)}')" class="w-full bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-300 rounded-lg px-3 py-2 flex items-center justify-between transition text-left"><div><div class="text-xs font-black text-emerald-900"><i class="fa-solid fa-user-check mr-1 text-emerald-600"></i>Send Directly to Client${cName ? ' — ' + escapeHTML(cName) : ''}</div><div class="text-[11px] font-mono font-bold text-emerald-700">+${escapeHTML(p.wa)}</div></div><span class="bg-emerald-600 text-white px-2.5 py-1 rounded text-[10px] font-black uppercase flex items-center gap-1"><i class="fa-brands fa-whatsapp"></i> Copy PNG &amp; Chat</span></button>`).join('');
+                box.innerHTML = phones.map(p => `<button onclick="launchWhatsAppShare('client', '${escapeHTML(p.wa)}')" class="w-full bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-300 rounded-lg px-3 py-2 flex items-center justify-between transition text-left"><div><div class="text-xs font-black text-emerald-950"><i class="fa-solid fa-user-check mr-1 text-emerald-700"></i>Send Directly to Client${cName ? ' — ' + escapeHTML(cName) : ''}</div><div class="text-[11px] font-mono font-bold text-emerald-900">+${escapeHTML(p.wa)}</div></div><span class="bg-emerald-600 text-white px-2.5 py-1 rounded text-[10px] font-black uppercase flex items-center gap-1"><i class="fa-brands fa-whatsapp"></i> Send on WhatsApp</span></button>`).join('');
             } else {
-                box.innerHTML = `<div class="bg-amber-50 border border-amber-200 rounded-lg p-2.5 text-[11px] text-amber-800 font-bold"><i class="fa-solid fa-circle-info mr-1"></i>No client number in <b>CONTACT NO.</b> yet. Add one on the quotation or use the buttons below.</div>`;
+                box.innerHTML = `<div class="bg-amber-50 border border-amber-200 rounded-lg p-2.5 text-[11px] text-amber-900 font-bold"><i class="fa-solid fa-circle-info mr-1"></i>No client number in <b>CONTACT NO.</b> yet. Add one on the quotation or use the buttons below.</div>`;
             }
 
             const m = document.getElementById('whatsapp-modal');
             m.classList.remove('hidden');
             setTimeout(() => { m.classList.remove('opacity-0'); document.getElementById('whatsapp-modal-card').classList.remove('scale-95'); }, 10);
 
-            // Silently pre-render Ultra-HD PNG so clicking any WhatsApp button copies to clipboard instantly while tab is focused!
+            // Pre-render both Crisp PDF and Ultra-HD PNG silently
             window._preparedQuotePng = null;
+            window._preparedQuotePdf = null;
             window._preparedQuotePngPromise = generateUltraHdQuotePngBlob().then(blob => {
                 window._preparedQuotePng = { blob, name: pngName };
+                return blob;
+            }).catch(() => null);
+            window._preparedQuotePdfPromise = generateCrispQuotePdfBlob().then(blob => {
+                window._preparedQuotePdf = { blob, name: pdfName };
+                const kb = Math.round((blob.size || 0) / 1024);
                 const hdr = document.getElementById('wa-pdf-filename-preview');
-                if (hdr) hdr.textContent = 'Ready: ' + pngName + ' (Ultra-HD Auto-Copy)';
+                if (hdr) hdr.textContent = `Ready: ${pdfName} (${kb} KB) & Ultra-HD PNG`;
                 const sl = document.getElementById('wa-png-status');
-                if (sl) sl.textContent = 'Ultra-HD PNG ready! Click any WhatsApp button below — image auto-copies for instant Ctrl+V paste.';
+                if (sl) sl.textContent = `Crisp PDF (${kb} KB) & Ultra-HD PNG ready! Share directly or click any WhatsApp button below.`;
                 return blob;
             }).catch(() => {
                 const sl = document.getElementById('wa-png-status');
-                if (sl) sl.textContent = 'Ultra-HD PNG will render when you click Share or Save PNG.';
+                if (sl) sl.textContent = 'Ready to generate Crisp PDF & Ultra-HD PNG when you click Share or Save.';
                 return null;
             });
         };
@@ -4302,6 +4652,18 @@ ${JSON.stringify(pendingAIState)}`;
             }
         };
 
+        window.downloadCrispQuotePdfOnly = async function() {
+            const pdfName = getQuoteBaseFilename() + '.pdf';
+            try {
+                showToast('Preparing Crisp PDF...', 'info');
+                const blob = await getOrBuildQuotePdfBlob(pdfName);
+                downloadBlobFile(blob, pdfName);
+                showToast(`Saved Crisp PDF: ${pdfName} (${Math.round(blob.size / 1024)} KB)`);
+            } catch (err) {
+                showToast('PDF error: ' + err.message, 'error');
+            }
+        };
+
         window.launchWhatsAppShare = async function(targetType, explicitWa = '') {
             const msg = document.getElementById('wa-message-preview').value.trim();
             let waNum = '';
@@ -4310,20 +4672,29 @@ ${JSON.stringify(pendingAIState)}`;
             else if (targetType === 'custom') { waNum = normalizeWhatsAppPhone(document.getElementById('wa-custom-number').value); if (!waNum) return showToast('Enter a valid 10-digit number.', 'error'); }
 
             const waUrl = waNum ? `https://wa.me/${waNum}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
-            const pngName = getQuoteBaseFilename() + '_HD.png';
+            const baseName = getQuoteBaseFilename();
+            const pngName = baseName + '_HD.png';
+            const pdfName = baseName + '.pdf';
+            const attachPref = document.getElementById('wa-attach-pref')?.value || 'pdf';
 
-            // Auto-copy Ultra-HD PNG to clipboard BEFORE opening WhatsApp (while tab has focus!)
             let copiedImage = false;
-            try {
-                const readyBlob = (window._preparedQuotePng && window._preparedQuotePng.name === pngName && window._preparedQuotePng.blob)
-                    ? window._preparedQuotePng.blob
-                    : null;
-                if (readyBlob && navigator.clipboard && typeof ClipboardItem !== 'undefined') {
-                    await navigator.clipboard.write([new ClipboardItem({ 'image/png': readyBlob })]);
-                    copiedImage = true;
-                }
-            } catch (e) {
-                console.warn('Clipboard PNG copy skipped:', e);
+            let savedPdf = false;
+            if (attachPref === 'png' || attachPref === 'both') {
+                try {
+                    const readyBlob = (window._preparedQuotePng && window._preparedQuotePng.name === pngName && window._preparedQuotePng.blob)
+                        ? window._preparedQuotePng.blob : null;
+                    if (readyBlob && navigator.clipboard && typeof ClipboardItem !== 'undefined') {
+                        await navigator.clipboard.write([new ClipboardItem({ 'image/png': readyBlob })]);
+                        copiedImage = true;
+                    }
+                } catch (e) { console.warn('Clipboard PNG copy skipped:', e); }
+            }
+            if (attachPref === 'pdf' || attachPref === 'both') {
+                try {
+                    const pdfBlob = await getOrBuildQuotePdfBlob(pdfName);
+                    downloadBlobFile(pdfBlob, pdfName);
+                    savedPdf = true;
+                } catch (e) { console.warn('Auto-PDF download skipped:', e); }
             }
 
             // Auto-update quotation status to Sent
@@ -4334,10 +4705,13 @@ ${JSON.stringify(pendingAIState)}`;
             if (!win) { const l = document.createElement('a'); l.href = waUrl; l.target = '_blank'; l.rel = 'noopener noreferrer'; document.body.appendChild(l); l.click(); l.remove(); }
             closeWhatsAppModal();
 
-            if (copiedImage) {
+            if (savedPdf && copiedImage) {
+                showToast(`Crisp PDF saved (${pdfName}) + HD PNG copied! Attach PDF or press Ctrl+V in WhatsApp.`);
+            } else if (savedPdf) {
+                showToast(`Crisp PDF saved (${pdfName}) & WhatsApp opened! Drag/attach PDF into chat.`);
+            } else if (copiedImage) {
                 showToast('Ultra-HD PNG copied to clipboard & WhatsApp opened! Press Ctrl+V in chat to paste.');
             } else {
-                // Fallback if user clicked before pre-render finished: finish building & copy or save
                 try {
                     const blob = await getOrBuildQuotePngBlob(pngName);
                     if (navigator.clipboard && typeof ClipboardItem !== 'undefined') {
@@ -4348,9 +4722,31 @@ ${JSON.stringify(pendingAIState)}`;
                         showToast('WhatsApp opened & Ultra-HD PNG saved (' + pngName + ')!');
                     }
                 } catch (err) {
-                    showToast('WhatsApp opened with formal alert! Use Save PNG if image copy was blocked.', 'info');
+                    showToast('WhatsApp opened with formal alert!', 'info');
                 }
             }
+        };
+
+        window.nativeShareQuotePDF = async () => {
+            const msg = document.getElementById('wa-message-preview').value.trim();
+            const fn = getQuoteBaseFilename() + '.pdf';
+            try {
+                showToast('Preparing Crisp PDF for direct share...', 'info');
+                const blob = await getOrBuildQuotePdfBlob(fn);
+                const file = new File([blob], fn, { type: 'application/pdf' });
+                if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({ title: fn, text: msg, files: [file] });
+                    markCurrentQuoteAsSent('WhatsApp');
+                    closeWhatsAppModal();
+                    showToast('Shared Crisp PDF & marked quotation as Sent!');
+                } else {
+                    downloadBlobFile(blob, fn);
+                    markCurrentQuoteAsSent('WhatsApp');
+                    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+                    closeWhatsAppModal();
+                    showToast(`Crisp PDF saved (${fn}) & WhatsApp opened — attach it in chat!`, 'info');
+                }
+            } catch (e) { if (e.name !== 'AbortError') showToast('PDF Share failed: ' + e.message, 'error'); }
         };
 
         window.nativeShareQuotePNG = async () => {
@@ -4394,7 +4790,8 @@ ${JSON.stringify(pendingAIState)}`;
             const dateDisp = formatDisplayDateIN(st.doc_date);
             const validDisp = st.valid_date ? formatDisplayDateIN(st.valid_date) : '';
             const greeting = st.bill_contact_name ? `Dear ${st.bill_contact_name},` : 'Dear Sir / Madam,';
-            const subject = `Quotation ${qNo} — ${clientName} | MG Transformer Services & Supplies`;
+            const cleanNumOnly = String(qNo || '').replace(/^Quote[-\s]*/i, '').trim();
+            const subject = `Techno-Commercial Offer | ${qNo} — ${clientName} | MG Transformer`;
             const bodyLines = [
                 greeting,
                 ``,
@@ -4411,17 +4808,35 @@ ${JSON.stringify(pendingAIState)}`;
             return { subject, body: bodyLines.filter(l => l !== null).join('\n') };
         }
 
-        // Auto-mark quotation status as "Sent" on WhatsApp or Email share (never downgrades Accepted/Rejected)
+        window.buildEmailSubjectVariants = function() {
+            const st = serializeState();
+            const qNo = document.getElementById('full-doc-num')?.innerText || 'DRAFT';
+            const cleanNum = String(qNo).replace(/^Quote[-\s]*/i, '').trim() || qNo;
+            const lines = htmlToCleanLines(st.bill_to_address || '');
+            const clientName = lines[0] || 'Valued Client';
+            return [
+                { label: 'Techno-Commercial Offer', subject: `Techno-Commercial Offer | ${qNo} — ${clientName} | MG Transformer` },
+                { label: 'Offer Ref', subject: `Offer Ref: ${qNo} — ${clientName} | MG Transformer` },
+                { label: 'Commercial Proposal', subject: `Commercial Proposal | ${qNo} — ${clientName} | MG Transformer` },
+                { label: 'Quotation No.', subject: `Quotation No. ${cleanNum} — ${clientName} | MG Transformer` }
+            ];
+        };
+
+        // Auto-mark quotation status as "Sent" on WhatsApp or Email share & broadcast live emailed notification
         window.markCurrentQuoteAsSent = async function(channel = 'Share') {
             try {
                 const idEl = document.getElementById('internal_quote_id');
                 let docId = idEl ? idEl.value.trim() : '';
+                const isEmailChannel = /email|mail|zoho/i.test(String(channel || ''));
                 if (docId) {
                     const existing = (window.quotesData || []).find(q => String(q.id) === String(docId));
                     const curStatus = existing ? (existing.status || 'Draft') : 'Draft';
-                    if (curStatus === 'Accepted' || curStatus === 'Rejected' || curStatus === 'Sent') return;
-                    if (typeof window.changeQuoteStatus === 'function') {
-                        await window.changeQuoteStatus(docId, 'Sent');
+                    if (isEmailChannel && typeof window.publishQuoteNotification === 'function') {
+                        await window.publishQuoteNotification(docId, 'emailed', { channel: String(channel || 'Zoho Direct Mail') });
+                    } else if (curStatus !== 'Accepted' && curStatus !== 'Rejected' && curStatus !== 'Sent') {
+                        if (typeof window.changeQuoteStatus === 'function') {
+                            await window.changeQuoteStatus(docId, 'Sent');
+                        }
                     }
                     const modeEl = document.getElementById('editor_mode_text');
                     if (modeEl && existing && existing.quoteNo) {
@@ -4451,6 +4866,14 @@ ${JSON.stringify(pendingAIState)}`;
                     };
                     if (typeof window.saveQuoteToCloud === 'function') {
                         await window.saveQuoteToCloud(newId, state, payload);
+                    }
+                    if (isEmailChannel && typeof window.publishQuoteNotification === 'function') {
+                        await window.publishQuoteNotification(newId, 'emailed', {
+                            quoteNo: payload.quoteNo,
+                            clientName: payload.clientName,
+                            amount: payload.amount,
+                            channel: String(channel || 'Zoho Direct Mail')
+                        });
                     }
                 }
             } catch (e) {
@@ -6044,9 +6467,847 @@ window.addEventListener('load',()=>{
   };
 });
 </script>
-<!-- === MG ZOHO MAIL DIRECT-SEND MODULE (STANDARD v1) === -->
+<!-- === UNSAVED OFFER PROTECTION MODAL & POST-REFRESH RECOVERY MODAL === -->
+<div id="unsaved-changes-modal" class="fixed inset-0 bg-slate-950/80 hidden z-[190] flex items-center justify-center p-4 modal-backdrop no-print">
+  <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border-2 border-amber-400">
+    <div class="px-5 py-3.5 bg-slate-900 text-white border-b-2 border-orange-500 flex items-center justify-between">
+      <h3 class="font-black text-sm sm:text-base flex items-center gap-2">
+        <i class="fa-solid fa-triangle-exclamation text-amber-400 text-lg"></i> Unsaved Quotation Changes
+      </h3>
+      <button type="button" onclick="closeUnsavedChangesModal()" class="text-slate-300 hover:text-white p-1" title="Close Popup &amp; Stay">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+    </div>
+    <div class="p-5 space-y-4">
+      <p id="unsaved-modal-msg" class="text-sm font-semibold text-slate-900 leading-relaxed">
+        You have unsaved data in this offer. If you continue without saving, your entered details will be lost.
+      </p>
+      <div class="bg-amber-50 border border-amber-300 rounded-xl p-3 text-xs font-bold text-amber-950 flex items-start gap-2">
+        <i class="fa-solid fa-shield-halved text-amber-700 mt-0.5"></i>
+        <span>Choose <b>Save as Draft</b> to keep your offer safely in the directory, or <b>Stay &amp; Keep Editing</b> to close this popup.</span>
+      </div>
+      <div class="flex flex-col gap-2 pt-1">
+        <button type="button" id="unsaved-btn-save" onclick="confirmUnsavedSaveDraft()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider shadow-sm transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-floppy-disk"></i> Save as Draft &amp; Continue
+        </button>
+        <button type="button" onclick="closeUnsavedChangesModal()" class="w-full bg-slate-900 hover:bg-slate-800 text-white px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-pen-to-square"></i> Close Popup (Stay &amp; Keep Data)
+        </button>
+        <button type="button" onclick="confirmUnsavedDiscard()" class="w-full bg-red-50 hover:bg-red-600 text-red-800 hover:text-white border border-red-300 px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-trash-can"></i> Continue &amp; Discard Unsaved Data
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="recover-draft-modal" class="fixed inset-0 bg-slate-950/80 hidden z-[191] flex items-center justify-center p-4 modal-backdrop no-print">
+  <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border-2 border-blue-500">
+    <div class="px-5 py-3.5 bg-slate-900 text-white border-b-2 border-orange-500 flex items-center justify-between">
+      <h3 class="font-black text-sm sm:text-base flex items-center gap-2">
+        <i class="fa-solid fa-clock-rotate-left text-orange-400"></i> Unsaved Offer Recovered
+      </h3>
+      <button type="button" onclick="dismissRecoveryModal()" class="text-slate-300 hover:text-white p-1" title="Close">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+    </div>
+    <div class="p-5 space-y-4">
+      <p id="recover-draft-msg" class="text-sm font-semibold text-slate-900 leading-relaxed">
+        An unsaved quotation draft was auto-saved before the page refreshed. Would you like to restore it?
+      </p>
+      <div class="flex flex-col gap-2">
+        <button type="button" onclick="restoreRecoveredDraft()" class="w-full bg-orange-600 hover:bg-orange-700 text-white px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider shadow-sm transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-rotate-left"></i> Restore &amp; Continue Editing
+        </button>
+        <button type="button" onclick="discardRecoveredDraft()" class="w-full bg-slate-100 hover:bg-red-50 text-slate-800 hover:text-red-700 border border-slate-300 px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition">
+          Discard Recovered Draft
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== UNSAVED CHANGES GUARD & RECOVERY ENGINE ====================
+(function () {
+  const RECOVERY_KEY = 'mg_quote_unsaved_recovery_draft';
+  window._mgEditorDirty = false;
+  window._mgSavedEditorSnapshot = '';
+  let _pendingNavAction = null;
+  let _bypassBeforeUnload = false;
+  let _historyGuardPushed = false;
+
+  function isEditorVisible() {
+    const ev = document.getElementById('editor-view');
+    return !!(ev && !ev.classList.contains('hidden'));
+  }
+
+  function hasMeaningfulEditorContent() {
+    try {
+      const st = window.serializeState ? window.serializeState() : null;
+      if (!st) return false;
+      const clean = s => String(s || '').replace(/<[^>]+>/g, '').trim();
+      if (clean(st.bill_to_address).length > 0) return true;
+      if (clean(st.bill_contact_name).length > 0 || clean(st.bill_contact_phone).length > 0 || clean(st.bill_contact_email).length > 0) return true;
+      if (clean(st.sow_text).length > 0 || clean(st.mg_scope_text).length > 0 || clean(st.client_scope_text).length > 0) return true;
+      if (Array.isArray(st.items) && st.items.some(it => clean(it.name).length > 0 || (parseFloat(it.rate) || 0) > 0)) return true;
+      return false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  window.hasUnsavedEditorChanges = function () {
+    if (window.__IS_FROZEN_QUOTE__ || !isEditorVisible()) return false;
+    if (!hasMeaningfulEditorContent()) return false;
+    if (window._mgEditorDirty) return true;
+    try {
+      const nowSnap = JSON.stringify(window.serializeState());
+      return Boolean(window._mgSavedEditorSnapshot && nowSnap !== window._mgSavedEditorSnapshot);
+    } catch (_) {
+      return false;
+    }
+  };
+
+  window.markEditorClean = function () {
+    window._mgEditorDirty = false;
+    try {
+      window._mgSavedEditorSnapshot = JSON.stringify(window.serializeState());
+    } catch (_) {}
+    try { localStorage.removeItem(RECOVERY_KEY); } catch (_) {}
+  };
+
+  function saveRecoverySnapshot() {
+    if (window.__IS_FROZEN_QUOTE__ || !isEditorVisible()) return;
+    if (!hasMeaningfulEditorContent()) return;
+    try {
+      const st = window.serializeState();
+      const qNo = document.getElementById('full-doc-num')?.innerText || 'Draft';
+      const lines = (typeof htmlToCleanLines === 'function') ? htmlToCleanLines(st.bill_to_address || '') : [];
+      const payload = {
+        quoteId: document.getElementById('internal_quote_id')?.value || '',
+        quoteNo: qNo,
+        clientName: lines[0] || 'Unnamed Client',
+        savedAt: Date.now(),
+        stateData: st
+      };
+      localStorage.setItem(RECOVERY_KEY, JSON.stringify(payload));
+    } catch (_) {}
+  }
+
+  let _dirtyTimer = null;
+  function markEditorDirtyFromInput() {
+    if (window.__IS_FROZEN_QUOTE__ || !isEditorVisible()) return;
+    window._mgEditorDirty = true;
+    clearTimeout(_dirtyTimer);
+    _dirtyTimer = setTimeout(saveRecoverySnapshot, 500);
+  }
+
+  window.openUnsavedChangesModal = function (onProceedCallback, customMessage) {
+    _pendingNavAction = typeof onProceedCallback === 'function' ? onProceedCallback : null;
+    const msgEl = document.getElementById('unsaved-modal-msg');
+    if (msgEl) {
+      msgEl.textContent = customMessage || 'You have unsaved data in this offer. If you continue without saving, your entered details will be lost.';
+    }
+    document.getElementById('unsaved-changes-modal')?.classList.remove('hidden');
+  };
+
+  window.closeUnsavedChangesModal = function () {
+    _pendingNavAction = null;
+    document.getElementById('unsaved-changes-modal')?.classList.add('hidden');
+  };
+
+  window.confirmUnsavedDiscard = function () {
+    const fn = _pendingNavAction;
+    _pendingNavAction = null;
+    window.markEditorClean();
+    document.getElementById('unsaved-changes-modal')?.classList.add('hidden');
+    if (typeof fn === 'function') fn();
+  };
+
+  window.confirmUnsavedSaveDraft = async function () {
+    const fn = _pendingNavAction;
+    const saveBtn = document.getElementById('unsaved-btn-save');
+    const orig = saveBtn ? saveBtn.innerHTML : '';
+    if (saveBtn) {
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving Draft...';
+    }
+    try {
+      if (typeof window.saveQuoteToCloud === 'function') {
+        await window.saveQuoteToCloud(null, null, null, true);
+      }
+      window.markEditorClean();
+      _pendingNavAction = null;
+      document.getElementById('unsaved-changes-modal')?.classList.add('hidden');
+      if (typeof fn === 'function') fn();
+    } catch (err) {
+      if (typeof window.showToast === 'function') window.showToast('Save failed: ' + err.message, 'error');
+    } finally {
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = orig;
+      }
+    }
+  };
+
+  window.handleNewOfferClick = function () {
+    const goNew = () => {
+      window.switchView('editor', true);
+      if (typeof window.createNewQuote === 'function') window.createNewQuote();
+    };
+    if (window.hasUnsavedEditorChanges()) {
+      window.openUnsavedChangesModal(goNew, 'You have unsaved changes in the current offer. Starting a new offer will discard them unless you save as draft first.');
+    } else {
+      goNew();
+    }
+  };
+
+  // Wrap switchView to guard leaving editor & push history sentinel when entering editor
+  const _origSwitchView = window.switchView;
+  window.switchView = function (view, forceSkipGuard = false) {
+    if (view === 'dashboard' && !forceSkipGuard && window.hasUnsavedEditorChanges()) {
+      window.openUnsavedChangesModal(() => {
+        _origSwitchView('dashboard');
+      });
+      return;
+    }
+    _origSwitchView(view);
+    if (view === 'editor' && !_historyGuardPushed) {
+      try {
+        history.pushState({ mgEditorGuard: true }, '', location.href);
+        _historyGuardPushed = true;
+      } catch (_) {}
+    } else if (view === 'dashboard') {
+      _historyGuardPushed = false;
+    }
+  };
+
+  // Intercept browser / Android hardware Back button while editing unsaved offer
+  window.addEventListener('popstate', () => {
+    if (window.hasUnsavedEditorChanges()) {
+      try { history.pushState({ mgEditorGuard: true }, '', location.href); } catch (_) {}
+      window.openUnsavedChangesModal(
+        () => {
+          _historyGuardPushed = false;
+          _origSwitchView('dashboard');
+        },
+        'You pressed Back while editing an unsaved offer. Save as Draft, Stay on this page, or Continue to discard your data.'
+      );
+    } else if (isEditorVisible()) {
+      _historyGuardPushed = false;
+      _origSwitchView('dashboard');
+    }
+  });
+
+  // Intercept keyboard Refresh (F5 / Ctrl+R / Cmd+R) with the 3-option popup
+  window.addEventListener('keydown', (e) => {
+    const isRefreshKey = (e.key === 'F5') || ((e.ctrlKey || e.metaKey) && String(e.key || '').toLowerCase() === 'r');
+    if (isRefreshKey && window.hasUnsavedEditorChanges()) {
+      e.preventDefault();
+      window.openUnsavedChangesModal(
+        () => {
+          _bypassBeforeUnload = true;
+          location.reload();
+        },
+        'Refreshing the page will clear unsaved changes. Would you like to Save as Draft first, Stay here, or Continue refreshing?'
+      );
+    }
+  });
+
+  // Native browser toolbar Refresh / Tab Close guard (fallback + continuous recovery draft)
+  window.addEventListener('beforeunload', (e) => {
+    if (_bypassBeforeUnload) return;
+    if (window.hasUnsavedEditorChanges()) {
+      saveRecoverySnapshot();
+      e.preventDefault();
+      e.returnValue = '';
+      return '';
+    }
+  });
+
+  // Attach delegated listeners inside #editor-view once DOM is ready
+  window.addEventListener('DOMContentLoaded', () => {
+    const ev = document.getElementById('editor-view');
+    if (ev) {
+      ['input', 'change', 'paste'].forEach(evt => {
+        ev.addEventListener(evt, markEditorDirtyFromInput, true);
+      });
+    }
+  });
+
+  // Post-refresh recovery prompt
+  window.dismissRecoveryModal = function () {
+    document.getElementById('recover-draft-modal')?.classList.add('hidden');
+  };
+  window.discardRecoveredDraft = function () {
+    try { localStorage.removeItem(RECOVERY_KEY); } catch (_) {}
+    document.getElementById('recover-draft-modal')?.classList.add('hidden');
+  };
+  window.restoreRecoveredDraft = function () {
+    try {
+      const raw = localStorage.getItem(RECOVERY_KEY);
+      if (!raw) { window.dismissRecoveryModal(); return; }
+      const rec = JSON.parse(raw);
+      if (rec && rec.stateData && typeof window.deserializeState === 'function') {
+        document.getElementById('internal_quote_id').value = rec.quoteId || '';
+        window.deserializeState(rec.stateData);
+        if (typeof window.syncMobileFormFromDOM === 'function') window.syncMobileFormFromDOM();
+        window.switchView('editor', true);
+        window._mgEditorDirty = true;
+        if (typeof window.showToast === 'function') window.showToast('Unsaved offer restored! Remember to click Save.', 'success');
+      }
+    } catch (_) {}
+    document.getElementById('recover-draft-modal')?.classList.add('hidden');
+  };
+
+  // Hook initAppAfterAuth to offer recovery if a hard refresh happened mid-offer
+  const _origInit = window.initAppAfterAuth;
+  if (typeof _origInit === 'function') {
+    window.initAppAfterAuth = function () {
+      _origInit.apply(this, arguments);
+      setTimeout(() => {
+        if (window.__IS_FROZEN_QUOTE__) return;
+        try {
+          const raw = localStorage.getItem(RECOVERY_KEY);
+          if (!raw) return;
+          const rec = JSON.parse(raw);
+          if (!rec || !rec.stateData) return;
+          const msgEl = document.getElementById('recover-draft-msg');
+          const when = rec.savedAt ? new Date(rec.savedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+          if (msgEl) {
+            msgEl.innerHTML = `An unsaved offer for <b>${escapeHTML(rec.clientName || 'Client')}</b> (<span class="font-mono">${escapeHTML(rec.quoteNo || 'Draft')}</span>${when ? ', ' + escapeHTML(when) : ''}) was recovered after refresh. Restore it now?`;
+          }
+          document.getElementById('recover-draft-modal')?.classList.remove('hidden');
+        } catch (_) {}
+      }, 350);
+    };
+  }
+})();
+</script>
+
+<!-- === LIVE APPROVAL WORKFLOW & REAL-TIME NOTIFICATIONS ENGINE === -->
+<script>
+(function () {
+  const SEEN_KEY = 'mg_quote_seen_notifs_v1';
+  const READ_KEY = 'mg_quote_read_notifs_v1';
+  let _hydrated = false;
+  let _notifItems = [];
+
+  function loadSet(key) {
+    try { return new Set(JSON.parse(localStorage.getItem(key) || '[]')); } catch (_) { return new Set(); }
+  }
+  function saveSet(key, set) {
+    try { localStorage.setItem(key, JSON.stringify(Array.from(set).slice(-150))); } catch (_) {}
+  }
+
+  function fmtMoneyIN(val) {
+    const n = Number(val) || 0;
+    return '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function fmtRelTime(ts) {
+    const diff = Math.max(0, Math.floor((Date.now() - (Number(ts) || Date.now())) / 1000));
+    if (diff < 60) return 'Just now';
+    if (diff < 3600) return Math.floor(diff / 60) + 'm ago';
+    if (diff < 86400) return Math.floor(diff / 3600) + 'h ago';
+    return new Date(ts).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+  }
+
+  function isTargetedToMe(notif) {
+    if (!notif || !notif.id) return false;
+    const role = window.mgRole || 'staff';
+    if (notif.targetRole === 'all') return true;
+    if (notif.targetRole === 'owner') return role === 'owner';
+    if (notif.targetRole === 'staff') return role === 'staff';
+    return true;
+  }
+
+  function formatNotifCopy(n) {
+    const amtStr = fmtMoneyIN(n.amount);
+    if (n.type === 'approval_requested') {
+      return {
+        title: `Approval Needed: ${n.quoteNo}`,
+        body: `${n.actorName || 'Engineer'} requested approval for ${n.clientName} (${amtStr}).`,
+        badge: 'APPROVAL REQUEST',
+        tone: 'amber',
+        icon: 'fa-paper-plane'
+      };
+    }
+    if (n.type === 'approved') {
+      return {
+        title: `Quotation Approved: ${n.quoteNo}`,
+        body: `${n.actorName || 'Mukund'} approved ${n.clientName} (${amtStr}). Ready to email!`,
+        badge: 'APPROVED',
+        tone: 'emerald',
+        icon: 'fa-circle-check'
+      };
+    }
+    return {
+      title: `Quotation Emailed: ${n.quoteNo}`,
+      body: `${n.actorName || 'Team'} emailed ${n.clientName} (${amtStr}) via ${n.channel || 'Zoho Mail'}.`,
+      badge: 'EMAILED',
+      tone: 'indigo',
+      icon: 'fa-envelope-circle-check'
+    };
+  }
+
+  function playNotifChime() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const playTone = (freq, start, dur) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + start);
+        gain.gain.setValueAtTime(0.0001, ctx.currentTime + start);
+        gain.gain.exponentialRampToValueAtTime(0.11, ctx.currentTime + start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + start + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + start);
+        osc.stop(ctx.currentTime + start + dur + 0.02);
+      };
+      playTone(660, 0, 0.14);
+      playTone(880, 0.13, 0.22);
+    } catch (_) {}
+  }
+
+  function shouldUseViewOnlyForNotif(n) {
+    if (window.mgRole === 'owner') return false;
+    if (n && (n.type === 'approved' || n.type === 'emailed')) return true;
+    const q = (window.quotesData || []).find(x => String(x.id) === String(n && n.quoteId));
+    const st = String((q && q.status) || '').trim().toLowerCase();
+    return ['approved', 'sent', 'accepted'].includes(st);
+  }
+
+  async function triggerOSNotification(n, copy) {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    const iconUrl = new URL('./MG_LOGO_WITH_NAME-removebg-preview.png', location.href).href;
+    const opts = {
+      body: copy.body,
+      icon: iconUrl,
+      badge: iconUrl,
+      tag: n.id || ('mg_notif_' + Date.now()),
+      renotify: true,
+      requireInteraction: true,
+      silent: false,
+      vibrate: [250, 100, 250, 100, 250],
+      timestamp: Number(n.timestamp) || Date.now(),
+      data: { quoteId: n.quoteId || '', notifType: n.type || '', notifId: n.id || '', url: location.href }
+    };
+    try {
+      if ('serviceWorker' in navigator) {
+        const reg = await Promise.race([
+          navigator.serviceWorker.ready,
+          new Promise(res => setTimeout(() => res(null), 1200))
+        ]);
+        if (reg && typeof reg.showNotification === 'function') {
+          await reg.showNotification(copy.title, opts);
+          return;
+        }
+      }
+    } catch (_) {}
+    try {
+      const osNotif = new Notification(copy.title, opts);
+      osNotif.onclick = () => {
+        window.focus();
+        if (n.quoteId) {
+          if (shouldUseViewOnlyForNotif(n)) window.viewQuoteFromNotif(n.quoteId, n.id);
+          else window.openQuoteFromNotif(n.quoteId, n.id);
+        }
+        osNotif.close();
+      };
+    } catch (_) {}
+  }
+
+  function buildNotifActionButtonsHtml(n, closeCardOnClick) {
+    const qIdArg = escapeHTML(JSON.stringify(String(n.quoteId || '')));
+    const nIdArg = escapeHTML(JSON.stringify(String(n.id || '')));
+    const closeTail = closeCardOnClick ? " this.closest('.pointer-events-auto').remove();" : '';
+    const q = (window.quotesData || []).find(x => String(x.id) === String(n.quoteId));
+    const stillDraft = q && String(q.status || 'Draft').toLowerCase() === 'draft';
+    const viewOnly = shouldUseViewOnlyForNotif(n);
+    const primaryBtn = viewOnly
+      ? `<button type="button" onclick="viewQuoteFromNotif(${qIdArg}, ${nIdArg});${closeTail}" class="bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-black px-2.5 py-1 rounded-lg"><i class="fa-solid fa-eye mr-1"></i>View Quote</button>`
+      : `<button type="button" onclick="openQuoteFromNotif(${qIdArg}, ${nIdArg});${closeTail}" class="bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-black px-2.5 py-1 rounded-lg">Open Quote</button>`;
+    const emailBtn = (window.mgRole !== 'owner' && n.type === 'approved')
+      ? `<button type="button" onclick="emailQuoteFromNotif(${qIdArg}, ${nIdArg});${closeTail}" class="bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-black px-2.5 py-1 rounded-lg"><i class="fa-solid fa-envelope mr-1"></i>Email Now</button>`
+      : '';
+    const approveBtn = (n.type === 'approval_requested' && window.mgRole === 'owner' && (closeCardOnClick || stillDraft))
+      ? `<button type="button" onclick="approveQuoteNow(${qIdArg});${closeTail}" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black px-2.5 py-1 rounded-lg"><i class="fa-solid fa-check mr-1"></i>Approve Now</button>`
+      : '';
+    return primaryBtn + emailBtn + approveBtn;
+  }
+
+  function showFloatingLiveCard(n) {
+    const stack = document.getElementById('mg-live-alert-stack');
+    if (!stack) return;
+    const copy = formatNotifCopy(n);
+    const borderCls = copy.tone === 'amber' ? 'border-amber-500 bg-amber-50' : (copy.tone === 'emerald' ? 'border-emerald-500 bg-emerald-50' : 'border-indigo-500 bg-indigo-50');
+    const badgeCls = copy.tone === 'amber' ? 'bg-amber-600 text-white' : (copy.tone === 'emerald' ? 'bg-emerald-600 text-white' : 'bg-indigo-600 text-white');
+    const card = document.createElement('div');
+    card.className = `pointer-events-auto rounded-xl border-2 ${borderCls} shadow-2xl p-3 text-slate-900 transition-all duration-300`;
+    card.innerHTML = `
+      <div class="flex items-start justify-between gap-2">
+        <span class="inline-flex items-center gap-1 text-[9px] font-black uppercase px-2 py-0.5 rounded-full ${badgeCls}"><i class="fa-solid ${copy.icon}"></i> ${copy.badge}</span>
+        <button type="button" class="text-slate-500 hover:text-slate-900 text-xs font-bold px-1" onclick="this.closest('.pointer-events-auto').remove()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="mt-1.5 text-xs font-black text-slate-950">${escapeHTML(copy.title)}</div>
+      <div class="mt-0.5 text-[11px] font-semibold text-slate-800 leading-snug">${escapeHTML(copy.body)}</div>
+      <div class="mt-2 flex flex-wrap items-center gap-1.5">
+        ${buildNotifActionButtonsHtml(n, true)}
+      </div>
+    `;
+    stack.prepend(card);
+    setTimeout(() => { card.style.opacity = '0'; setTimeout(() => card.remove(), 350); }, 11000);
+  }
+
+  function updatePermBanner() {
+    const bar = document.getElementById('notif-perm-bar');
+    const txt = document.getElementById('notif-perm-text');
+    const btn = document.getElementById('btn-enable-os-notif');
+    const sub = document.getElementById('notif-role-subtitle');
+    if (sub && window.mgUserName) { sub.textContent = `${window.mgUserName} (${window.mgRole === 'owner' ? 'Owner' : 'Engineer'}) • Live Sync`; }
+    if (!bar || !txt || !btn) return;
+    if (!('Notification' in window)) {
+      txt.innerHTML = '<i class="fa-solid fa-circle-info text-slate-500 mr-1"></i>In-app live alerts active (browser OS pop-ups unavailable)';
+      btn.classList.add('hidden');
+      return;
+    }
+    const pushStatus = window.MGErpPush ? window.MGErpPush.getStatus() : null;
+    if (Notification.permission === 'granted') {
+      if (pushStatus && pushStatus.cloudSubscribed) {
+        bar.className = 'px-3.5 py-2 bg-emerald-50 border-b border-emerald-200 flex items-center justify-between gap-2';
+        txt.innerHTML = '<i class="fa-solid fa-cloud-bolt text-emerald-600 mr-1"></i>Cloud Push Active (Works Even When Closed)';
+        btn.textContent = 'Test Cloud Push';
+        btn.className = 'shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black px-2.5 py-1 rounded-lg shadow-sm';
+        btn.onclick = () => window.testLiveDeviceNotification();
+        btn.classList.remove('hidden');
+      } else {
+        bar.className = 'px-3.5 py-2 bg-blue-50 border-b border-blue-200 flex items-center justify-between gap-2';
+        txt.innerHTML = '<i class="fa-solid fa-cloud-arrow-up text-blue-600 mr-1"></i>Screen Alerts ON — Connect Cloud Push';
+        btn.textContent = 'Sync Cloud Push';
+        btn.className = 'shrink-0 bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-black px-2.5 py-1 rounded-lg shadow-sm';
+        btn.onclick = () => window.enableLiveDeviceNotifications();
+        btn.classList.remove('hidden');
+      }
+    } else if (Notification.permission === 'denied') {
+      bar.className = 'px-3.5 py-2 bg-red-50 border-b border-red-200 flex items-center justify-between gap-2';
+      txt.innerHTML = '<i class="fa-solid fa-bell-slash text-red-600 mr-1"></i>Notifications blocked — allow in Chrome Site Settings';
+      btn.classList.add('hidden');
+    } else {
+      bar.className = 'px-3.5 py-2.5 bg-amber-50 border-b border-amber-200 flex items-center justify-between gap-2';
+      txt.innerHTML = '<i class="fa-solid fa-mobile-screen-button text-amber-600 mr-1"></i>Enable instant PC &amp; Phone Cloud Push alerts';
+      btn.textContent = 'Enable Now';
+      btn.className = 'shrink-0 bg-orange-600 hover:bg-orange-700 text-white text-[10px] font-black px-2.5 py-1.5 rounded-lg shadow-sm';
+      btn.onclick = () => window.enableLiveDeviceNotifications();
+      btn.classList.remove('hidden');
+    }
+  }
+
+  function renderNotifFeed() {
+    const list = document.getElementById('notif-feed-list');
+    const badge = document.getElementById('notif-unread-badge');
+    const readSet = loadSet(READ_KEY);
+    const relevant = _notifItems.filter(isTargetedToMe).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)).slice(0, 30);
+    const unreadCount = relevant.filter(n => !readSet.has(n.id)).length;
+    if (badge) {
+      if (unreadCount > 0) { badge.textContent = unreadCount > 9 ? '9+' : String(unreadCount); badge.classList.remove('hidden'); }
+      else { badge.classList.add('hidden'); }
+    }
+    if (!list) return;
+    if (!relevant.length) {
+      list.innerHTML = '<div class="p-6 text-center text-xs font-semibold text-slate-500">No live notifications yet.</div>';
+      return;
+    }
+    list.innerHTML = relevant.map(n => {
+      const copy = formatNotifCopy(n);
+      const isRead = readSet.has(n.id);
+      const pillCls = copy.tone === 'amber' ? 'bg-amber-100 text-amber-900 border-amber-300' : (copy.tone === 'emerald' ? 'bg-emerald-100 text-emerald-900 border-emerald-300' : 'bg-indigo-100 text-indigo-900 border-indigo-300');
+      return `
+        <div class="p-3 ${isRead ? 'bg-white' : 'bg-orange-50/70'} hover:bg-slate-50 transition">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1 text-[9px] font-black uppercase px-1.5 py-0.5 rounded border ${pillCls}"><i class="fa-solid ${copy.icon}"></i> ${copy.badge}</span>
+            <span class="text-[10px] font-bold text-slate-500">${fmtRelTime(n.timestamp)}</span>
+          </div>
+          <div class="mt-1 text-xs font-black text-slate-950">${escapeHTML(copy.title)}</div>
+          <div class="mt-0.5 text-[11px] font-semibold text-slate-700 leading-snug">${escapeHTML(copy.body)}</div>
+          <div class="mt-2 flex flex-wrap items-center gap-1.5">
+            ${buildNotifActionButtonsHtml(n, false)}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  window.initLiveNotifUI = function () {
+    if (window.MGErpPush && typeof window.MGErpPush.init === 'function') {
+      window.MGErpPush.init({
+        appName: 'Smart Quotation PRO',
+        onStatusChange: updatePermBanner
+      });
+    }
+    updatePermBanner();
+    renderNotifFeed();
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.addEventListener('message', (ev) => {
+        const d = ev.data || {};
+        if (d.type === 'MG_NOTIF_CLICK' && d.quoteId) {
+          if (shouldUseViewOnlyForNotif({ quoteId: d.quoteId, type: d.notifType })) {
+            window.viewQuoteFromNotif(d.quoteId, d.notifId);
+          } else {
+            window.openQuoteFromNotif(d.quoteId, d.notifId);
+          }
+        }
+      });
+    }
+  };
+
+  window.toggleNotifDrawer = function (forceState) {
+    const d = document.getElementById('mg-notif-drawer');
+    if (!d) return;
+    const show = typeof forceState === 'boolean' ? forceState : d.classList.contains('hidden');
+    d.classList.toggle('hidden', !show);
+    if (show) { updatePermBanner(); renderNotifFeed(); }
+  };
+
+  window.markAllNotifsRead = function () {
+    const readSet = loadSet(READ_KEY);
+    _notifItems.forEach(n => { if (n && n.id) readSet.add(n.id); });
+    saveSet(READ_KEY, readSet);
+    renderNotifFeed();
+  };
+
+  function markNotifReadById(notifId) {
+    if (!notifId) return;
+    const readSet = loadSet(READ_KEY);
+    readSet.add(notifId);
+    saveSet(READ_KEY, readSet);
+    renderNotifFeed();
+  }
+
+  window.openQuoteFromNotif = function (quoteId, notifId) {
+    markNotifReadById(notifId);
+    window.toggleNotifDrawer(false);
+    if (quoteId && typeof window.loadQuoteForEdit === 'function') window.loadQuoteForEdit(quoteId);
+  };
+
+  window.viewQuoteFromNotif = function (quoteId, notifId) {
+    markNotifReadById(notifId);
+    window.toggleNotifDrawer(false);
+    if (quoteId && typeof window.previewQuote === 'function') window.previewQuote(quoteId);
+  };
+
+  window.emailQuoteFromNotif = function (quoteId, notifId) {
+    markNotifReadById(notifId);
+    window.toggleNotifDrawer(false);
+    if (quoteId && typeof window.shareQuoteFromDirectory === 'function') window.shareQuoteFromDirectory(quoteId, 'email');
+  };
+
+  window.testLiveDeviceNotification = async function () {
+    playNotifChime();
+    if (window.MGErpPush && typeof window.MGErpPush.test === 'function') {
+      try {
+        const r = await window.MGErpPush.test();
+        updatePermBanner();
+        if (r && r.ok && r.sent > 0) {
+          if (typeof window.showToast === 'function') window.showToast('Real Cloud Push delivered! Works even when app is closed.', 'success');
+          return;
+        }
+        if (r && r.error && typeof window.showToast === 'function') {
+          window.showToast('Cloud Push notice: ' + r.error + ' (showing local test popup)', 'info');
+        }
+      } catch (_) {}
+    }
+    triggerOSNotification(
+      { id: 'test_' + Date.now(), quoteId: '', type: 'approved', timestamp: Date.now() },
+      { title: 'MG Transformer ERP — Test Alert', body: 'Screen pop-up & sound are working! Minimize this tab to see background alerts.' }
+    );
+  };
+
+  window.enableLiveDeviceNotifications = async function () {
+    if (!('Notification' in window)) {
+      if (typeof window.showToast === 'function') window.showToast('This browser does not support OS notifications; in-app live alerts are active.', 'info');
+      return;
+    }
+    try {
+      if (window.MGErpPush && typeof window.MGErpPush.enable === 'function') {
+        const r = await window.MGErpPush.enable({ silent: false, promptForKey: true });
+        updatePermBanner();
+        if (r && r.ok) {
+          if (typeof window.showToast === 'function') window.showToast('Cloud Push registered for this device! Sending test alert...', 'success');
+          await window.testLiveDeviceNotification();
+          return;
+        }
+        if (r && r.permission === 'granted') {
+          if (typeof window.showToast === 'function') window.showToast('Screen alerts ON (' + (r.error || 'Cloud Push sync pending') + ')', 'info');
+          return;
+        }
+      }
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        try { await navigator.serviceWorker.register('./sw.js'); } catch (_) {}
+      }
+      const res = await Notification.requestPermission();
+      updatePermBanner();
+      if (res === 'granted') {
+        await window.testLiveDeviceNotification();
+        if (typeof window.showToast === 'function') window.showToast('Live PC & Phone notifications enabled!', 'success');
+      }
+    } catch (e) {
+      console.warn('Notification permission error:', e);
+    }
+  };
+
+  window.handleQuoteLiveSnapshot = function (snap) {
+    const seenSet = loadSet(SEEN_KEY);
+    const allNotifs = [];
+    (window.quotesData || []).forEach(q => {
+      if (q && q.lastNotification && q.lastNotification.id) {
+        allNotifs.push(q.lastNotification);
+      }
+    });
+    _notifItems = allNotifs;
+
+    if (!_hydrated) {
+      // First cloud load: seed seen set so reload never replays old popups, while keeping unread items in drawer
+      allNotifs.forEach(n => seenSet.add(n.id));
+      saveSet(SEEN_KEY, seenSet);
+      _hydrated = true;
+      renderNotifFeed();
+      return;
+    }
+
+    const fresh = [];
+    allNotifs.forEach(n => {
+      if (!seenSet.has(n.id)) {
+        seenSet.add(n.id);
+        if (isTargetedToMe(n)) fresh.push(n);
+      }
+    });
+    saveSet(SEEN_KEY, seenSet);
+    renderNotifFeed();
+
+    fresh.forEach(n => {
+      const copy = formatNotifCopy(n);
+      playNotifChime();
+      showFloatingLiveCard(n);
+      triggerOSNotification(n, copy);
+    });
+  };
+
+  window.syncEditorApprovalButtons = function () {
+    const id = document.getElementById('internal_quote_id')?.value || '';
+    const q = (window.quotesData || []).find(x => String(x.id) === String(id));
+    const status = String((q && q.status) || 'Draft').trim().toLowerCase();
+    const isDraft = status === 'draft';
+    const isOwnerRole = window.mgRole === 'owner';
+    const btnStaff = document.getElementById('btn-send-approval');
+    const btnOwner = document.getElementById('btn-owner-approve');
+    const mobStaff = document.getElementById('mob-btn-send-approval');
+    const mobOwner = document.getElementById('mob-btn-owner-approve');
+    if (btnStaff) btnStaff.classList.toggle('hidden', !(isDraft && !isOwnerRole));
+    if (mobStaff) mobStaff.classList.toggle('hidden', !(isDraft && !isOwnerRole));
+    if (btnOwner) btnOwner.classList.toggle('hidden', !(isDraft && isOwnerRole));
+    if (mobOwner) mobOwner.classList.toggle('hidden', !(isDraft && isOwnerRole));
+  };
+
+  window.requestQuoteApproval = async function (quoteId) {
+    try {
+      let docId = quoteId ? String(quoteId) : (document.getElementById('internal_quote_id')?.value || '').trim();
+      let quoteNo = '';
+      let clientName = '';
+      let amount = 0;
+      if (!quoteId) {
+        // Called from Editor: silently save draft to cloud first so Owner sees latest edits immediately
+        if (!docId) {
+          if (typeof window.ensureUniqueNewQuoteSeq === 'function') window.ensureUniqueNewQuoteSeq();
+          if (typeof window.updateDocNumberDisplay === 'function') window.updateDocNumberDisplay(true);
+          docId = 'quote_' + Date.now();
+          const idEl = document.getElementById('internal_quote_id');
+          if (idEl) idEl.value = docId;
+        }
+        const state = window.serializeState();
+        const lines = (typeof htmlToCleanLines === 'function') ? htmlToCleanLines(state.bill_to_address || '') : [];
+        clientName = lines[0] || 'Client';
+        const clientCity = lines.length > 1 ? (lines[lines.length - 1].split(',')[0] || '').trim() : '';
+        const parseMoney = elId => parseFloat((document.getElementById(elId)?.innerText || '0').replace(/[^\d.-]/g, '')) || 0;
+        quoteNo = document.getElementById('full-doc-num')?.innerText || 'Draft';
+        amount = parseMoney('grand-total');
+        const existing = (window.quotesData || []).find(q => String(q.id) === String(docId));
+        const payload = {
+          date: state.doc_date || '',
+          quoteNo,
+          clientName,
+          clientCity,
+          basicAmount: parseMoney('basic-amount'),
+          amount,
+          status: (existing && existing.status) || 'Draft',
+          timestamp: (existing && existing.timestamp) || Date.now(),
+          stateData: state
+        };
+        if (typeof window.saveQuoteToCloud === 'function') {
+          await window.saveQuoteToCloud(docId, state, payload, true);
+        }
+        if (typeof window.markEditorClean === 'function') window.markEditorClean();
+      } else {
+        const existing = (window.quotesData || []).find(q => String(q.id) === String(docId));
+        if (existing) { quoteNo = existing.quoteNo || ''; clientName = existing.clientName || ''; amount = existing.amount || 0; }
+      }
+      if (typeof window.publishQuoteNotification === 'function') {
+        await window.publishQuoteNotification(docId, 'approval_requested', { quoteNo, clientName, amount });
+      }
+      if (typeof window.showToast === 'function') window.showToast(`Approval request sent live to Mukund for ${quoteNo || 'this quotation'}!`, 'success');
+    } catch (e) {
+      if (typeof window.showAlert === 'function') window.showAlert('Approval Request Failed', e.message || String(e), 'error');
+    }
+  };
+
+  window.approveQuoteNow = async function (quoteId) {
+    if (window.mgRole !== 'owner') {
+      if (typeof window.showAlert === 'function') window.showAlert('Owner Control', 'Only the Owner (Mukund) can approve quotations.', 'error');
+      return;
+    }
+    try {
+      let docId = quoteId ? String(quoteId) : (document.getElementById('internal_quote_id')?.value || '').trim();
+      if (!docId) {
+        if (typeof window.showAlert === 'function') window.showAlert('Save First', 'Please save this quotation once before approving.', 'info');
+        return;
+      }
+      if (typeof window.changeQuoteStatus === 'function') {
+        await window.changeQuoteStatus(docId, 'Approved');
+      }
+    } catch (e) {
+      if (typeof window.showAlert === 'function') window.showAlert('Approval Failed', e.message || String(e), 'error');
+    }
+  };
+
+  // Keep editor approval buttons synced whenever loadQuoteForEdit or createNewQuote runs
+  const _origLoadQuote = window.loadQuoteForEdit;
+  if (typeof _origLoadQuote === 'function') {
+    window.loadQuoteForEdit = function () {
+      const r = _origLoadQuote.apply(this, arguments);
+      setTimeout(window.syncEditorApprovalButtons, 50);
+      return r;
+    };
+  }
+  const _origCreateQuote = window.createNewQuote;
+  if (typeof _origCreateQuote === 'function') {
+    window.createNewQuote = function () {
+      const r = _origCreateQuote.apply(this, arguments);
+      setTimeout(window.syncEditorApprovalButtons, 50);
+      return r;
+    };
+  }
+})();
+</script>
+
+<!-- === MG ZOHO MAIL & CLOUD PUSH MODULES (STANDARD ERP) === -->
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script defer src="./mg_zoho_mail_bridge.js"></script>
+<script defer src="./mg_erp_push.js?v=20270102c"></script>
+<script defer src="./mg_zoho_mail_bridge.js?v=20270102prod"></script>
 <script>
 window.addEventListener('load', () => {
   if (!window.MGZohoMailBridge) return;
@@ -6056,11 +7317,12 @@ window.addEventListener('load', () => {
     const id = document.getElementById('internal_quote_id')?.value || '';
     const q = (window.quotesData || []).find(x => String(x.id) === String(id));
     if (q && LOCKED.includes(String(q.status || '').trim().toLowerCase())) return true;
-    const msg = 'This quotation is not approved yet. It can be emailed only after Owner approval.';
+    const msg = 'This quotation is not approved yet. It can be emailed only after Owner approval. Click "Send for Approval" to notify Mukund live.';
     if (typeof window.showAlert === 'function') window.showAlert('Approval Required', msg, 'error');
     else alert(msg);
     return false;
   };
+
   window.MGZohoMailBridge.register({
     docLabel: 'Quotation',
     canSend: canSendQuote,
@@ -6075,11 +7337,98 @@ window.addEventListener('load', () => {
         baseFileName: (typeof window.mgQuoteName === 'function') ? window.mgQuoteName() : 'MG_Quotation'
       };
     },
-    getLocalContacts: () => (window.custMasterData || []).map(c => ({
-      name: c.contact_name ? `${c.contact_name} (${c.name || ''})` : (c.name || ''),
-      email: c.email || '',
-      source: 'Client'
-    })),
+    getSubjectVariants: () => (typeof window.buildEmailSubjectVariants === 'function') ? window.buildEmailSubjectVariants() : [],
+    getSenderMeta: () => {
+      const em = String(window.mgCurrentUserEmail || '').toLowerCase();
+      if (em.includes('akshay')) {
+        return {
+          name: 'Akshay Laxman Surwase',
+          title: 'Sr. Engineer',
+          phones: ['+91-8779871967'],
+          emails: ['service@mgtransformer.in']
+        };
+      }
+      if (em.includes('soham')) {
+        return {
+          name: 'Soham Mohan Hatankar',
+          title: 'Sr. Engineer',
+          phones: ['+91-9930582006'],
+          emails: ['service@mgtransformer.in']
+        };
+      }
+      return {
+        name: 'Mukund M. Gawale',
+        title: 'Founder',
+        phones: ['+91-8898517528', '+91-8591327528'],
+        emails: ['mukund.gawale@mgtransformer.com', 'service@mgtransformer.in']
+      };
+    },
+    getLocalContacts: () => {
+      const out = [];
+      (window.custMasterData || []).forEach(c => {
+        if (c && c.email) {
+          out.push({
+            name: c.contact_name ? `${c.contact_name} (${c.name || ''})` : (c.name || ''),
+            email: c.email,
+            source: 'Client'
+          });
+        }
+      });
+      (window.contactMasterData || []).forEach(ct => {
+        if (ct && ct.email) {
+          out.push({
+            name: ct.company ? `${ct.name || 'Contact'} (${ct.company})` : (ct.name || 'Contact'),
+            email: ct.email,
+            source: 'Contact'
+          });
+        }
+      });
+      return out;
+    },
+    onSaveEmails: (emails, partyName) => {
+      if (!Array.isArray(emails) || !emails.length) return;
+      const now = Date.now();
+      if (!Array.isArray(window.contactMasterData)) window.contactMasterData = [];
+      if (!Array.isArray(window._rawCloudContacts)) window._rawCloudContacts = window.contactMasterData.slice();
+      let changed = false;
+
+      emails.forEach(rawEm => {
+        const em = String(rawEm || '').trim();
+        const lower = em.toLowerCase();
+        if (!em || !em.includes('@')) return;
+        // Skip internal MG Transformer own addresses from client contacts directory
+        if (lower === 'mukund.gawale@mgtransformer.com' || lower === 'service@mgtransformer.in') return;
+
+        const exists = (window.contactMasterData || []).some(c => String(c.email || '').trim().toLowerCase() === lower);
+        if (!exists) {
+          const cId = 'contact_' + lower.replace(/[^a-z0-9]/gi, '').slice(0, 24);
+          const localPart = em.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, ch => ch.toUpperCase());
+          const rec = {
+            id: cId,
+            name: localPart || 'Email Contact',
+            phone: '',
+            email: em,
+            company: partyName || '',
+            city: '',
+            gstin: '',
+            updatedAt: now
+          };
+          window.contactMasterData.push(rec);
+          window._rawCloudContacts = window._rawCloudContacts.filter(x => x.id !== cId);
+          window._rawCloudContacts.push(rec);
+          changed = true;
+          if (typeof window.persistMasterRecordToCloud === 'function') {
+            window.persistMasterRecordToCloud('contact', cId, rec).catch(console.warn);
+          }
+        }
+      });
+
+      if (changed) {
+        try { localStorage.setItem('mg_quote_local_contacts', JSON.stringify(window.contactMasterData)); } catch (_) {}
+        if (typeof window.updateDirectoryBadges === 'function') window.updateDirectoryBadges();
+        if (typeof window.renderContactsDirectory === 'function') window.renderContactsDirectory();
+      }
+    },
     getPngBlob: () => window.mgQuotePng(),
     onPrintPdf: () => { if (typeof window.saveNamedVectorPDFFromEmail === 'function') window.saveNamedVectorPDFFromEmail(); else window.print(); },
     onSent: async (channel) => { if (typeof window.markCurrentQuoteAsSent === 'function') await window.markCurrentQuoteAsSent(channel); }

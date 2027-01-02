@@ -1,5 +1,5 @@
 // ALWAYS CHANGE THIS VERSION WHEN YOU UPDATE YOUR HTML OR JS (e.g., mg-store-v2, v3, v4, v5)
-const CACHE_NAME = 'mg-store-v6';
+const CACHE_NAME = 'mg-store-v7';
 
 const FILES_TO_CACHE = [
   '/MG_LOGO_WITH_NAME-removebg-preview.png',
@@ -59,7 +59,7 @@ self.addEventListener('push', (event) => {
 
   const title = payload.title || 'MG Transformer ERP';
   const body = payload.body || 'You have a new ERP update.';
-  const targetUrl = payload.url || '/smart_quotation_pro_test.html';
+  const targetUrl = payload.url || '/smart_quotation_pro.html';
   const notifData = Object.assign(
     {
       url: targetUrl,
@@ -88,7 +88,7 @@ self.addEventListener('push', (event) => {
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const data = (event.notification && event.notification.data) || {};
-  const targetUrl = data.url || '/smart_quotation_pro_test.html';
+  const targetUrl = data.url || '/smart_quotation_pro.html';
   const targetPath = targetUrl.split('?')[0].split('#')[0];
 
   event.waitUntil(

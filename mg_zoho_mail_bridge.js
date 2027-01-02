@@ -1,5 +1,5 @@
 /**
- * MG Transformer ERP — Standardized Reusable Zoho Mail Direct-Send Bridge Module (v1.0)
+ * MG Transformer ERP — Standardized Reusable Zoho Mail Direct-Send Bridge Module (v2.0 — Multi-Recipient To/CC/BCC, PDF Preview, System Signature & Auto-Save Contacts)
  * Shared across: smart_quotation_pro.html, smart_proforma_invoice_pro.html, smart_po_pro.html,
  * and ready to drop into smart_delivery_challan_pro.html, Recon apps, and GST Tax Invoice PRO.
  *
@@ -21,7 +21,9 @@
     from: 'mg_zoho_from',
     contacts: 'mg_zoho_contacts_cache',
     cc: 'mg_zoho_email_cc',
-    savedEmails: 'mg_zoho_saved_emails'
+    bcc: 'mg_zoho_email_bcc',
+    savedEmails: 'mg_zoho_saved_emails',
+    directoryEmails: 'mg_zoho_directory_emails'
   };
 
   function lsGet(k, fallback = '') {
@@ -268,15 +270,53 @@
       ci.replaceWith(sp);
     });
 
-    const origCanvases = origRoot.querySelectorAll('canvas');
-    const cloneCanvases = clone.querySelectorAll('canvas');
+    // Explicitly serialize #qrcode from live canvas (or loaded img) so QR never renders as a broken icon in PDFs
+    try {
+      const origQr = origRoot.querySelector('#qrcode');
+      const cloneQr = clone.querySelector('#qrcode');
+      if (origQr && cloneQr) {
+        let qrDataUrl = '';
+        const qrCanvas = origQr.querySelector('canvas');
+        if (qrCanvas && qrCanvas.width > 0 && qrCanvas.height > 0) {
+          try { qrDataUrl = qrCanvas.toDataURL('image/png'); } catch (_) {}
+        }
+        if (!qrDataUrl || qrDataUrl.length < 100) {
+          const qrImg = origQr.querySelector('img');
+          if (qrImg && qrImg.src && qrImg.src.startsWith('data:image/') && qrImg.src.length > 100) {
+            qrDataUrl = qrImg.src;
+          } else if (qrImg && qrImg.complete && qrImg.naturalWidth > 0) {
+            try {
+              const tmp = document.createElement('canvas');
+              tmp.width = qrImg.naturalWidth;
+              tmp.height = qrImg.naturalHeight;
+              tmp.getContext('2d').drawImage(qrImg, 0, 0);
+              qrDataUrl = tmp.toDataURL('image/png');
+            } catch (_) {}
+          }
+        }
+        if (qrDataUrl && qrDataUrl.startsWith('data:image/')) {
+          cloneQr.innerHTML = '';
+          const im = document.createElement('img');
+          im.src = qrDataUrl;
+          im.alt = 'Verification QR';
+          im.width = 78;
+          im.height = 78;
+          im.style.cssText = 'display:block;width:78px;height:78px;max-width:78px;max-height:78px;object-fit:contain;image-rendering:pixelated;';
+          cloneQr.appendChild(im);
+        }
+      }
+    } catch (_) {}
+
+    const origCanvases = Array.from(origRoot.querySelectorAll('canvas')).filter(c => !c.closest('#qrcode'));
+    const cloneCanvases = Array.from(clone.querySelectorAll('canvas')).filter(c => !c.closest('#qrcode'));
     origCanvases.forEach((oc, idx) => {
       const cc = cloneCanvases[idx];
       if (!cc) return;
       try {
         const cs = global.getComputedStyle(oc);
-        const hasSiblingImg = cc.parentElement && cc.parentElement.querySelector('img');
-        if (cs.display === 'none' || oc.style.display === 'none' || hasSiblingImg) {
+        const sibImg = cc.parentElement && cc.parentElement.querySelector('img');
+        const hasValidSibImg = !!(sibImg && sibImg.src && sibImg.complete && sibImg.naturalWidth > 0);
+        if ((cs.display === 'none' || oc.style.display === 'none') && hasValidSibImg) {
           cc.remove();
           return;
         }
@@ -285,6 +325,8 @@
         im.style.width = (oc.style.width || cs.width || '78px');
         im.style.height = (oc.style.height || cs.height || '78px');
         im.style.display = 'block';
+        im.style.imageRendering = 'pixelated';
+        if (sibImg && !hasValidSibImg) sibImg.remove();
         cc.replaceWith(im);
       } catch (_) {}
     });
@@ -323,6 +365,7 @@
       if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (_) {} }
       const imgs = Array.from(clone.querySelectorAll('img'));
       await Promise.all(imgs.map(im => inlineImageAsDataUrl(im)));
+      await Promise.all(imgs.map(im => (im.decode ? im.decode().catch(() => {}) : Promise.resolve())));
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 
       const children = Array.from(clone.children).filter(ch => {
@@ -441,15 +484,25 @@
         await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 
         const actualH = Math.ceil(Math.max(pageWrap.scrollHeight, pageWrap.offsetHeight)) + 4;
-        const renderScale = 2.4;
+        const renderScale = 2.5;
         const canvas = await renderElementNativeCanvas(pageWrap, PAGE_W_PX, actualH, renderScale);
+        const addCrispCanvasToPdf = (cvs, x, y, dw, dh) => {
+          const pngUrl = cvs.toDataURL('image/png');
+          // Lossless PNG keeps text & QR razor-sharp and is compact on white business docs;
+          // fallback to high-quality JPEG only if a photo-heavy page exceeds ~950KB raw PNG.
+          if (pngUrl.length <= 1300000) {
+            pdf.addImage(pngUrl, 'PNG', x, y, dw, dh, undefined, 'MEDIUM');
+          } else {
+            pdf.addImage(cvs.toDataURL('image/jpeg', 0.88), 'JPEG', x, y, dw, dh, undefined, 'MEDIUM');
+          }
+        };
 
         if (actualH <= maxPagePx * 1.04) {
           if (pdfPageCount > 0) pdf.addPage();
           const drawH = Math.min(usableH, actualH * (usableW / PAGE_W_PX));
           const drawW = drawH === usableH ? (PAGE_W_PX * (drawH / actualH)) : usableW;
           const offsetX = (pageW - drawW) / 2;
-          pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', offsetX, marginY, drawW, drawH, undefined, 'FAST');
+          addCrispCanvasToPdf(canvas, offsetX, marginY, drawW, drawH);
           pdfPageCount++;
         } else {
           const slicePx = Math.floor(maxPagePx * renderScale);
@@ -462,10 +515,11 @@
             const sctx = sc.getContext('2d');
             sctx.fillStyle = '#ffffff';
             sctx.fillRect(0, 0, sc.width, sh);
+            sctx.imageSmoothingEnabled = false;
             sctx.drawImage(canvas, 0, yOff, canvas.width, sh, 0, 0, canvas.width, sh);
             if (pdfPageCount > 0) pdf.addPage();
             const drawH = (sh / canvas.width) * usableW;
-            pdf.addImage(sc.toDataURL('image/jpeg', 0.95), 'JPEG', marginX, marginY, usableW, drawH, undefined, 'FAST');
+            addCrispCanvasToPdf(sc, marginX, marginY, usableW, drawH);
             pdfPageCount++;
             yOff += sh;
           }
@@ -537,8 +591,12 @@
       const drawW = w * ratio;
       const drawH = h * ratio;
       const offsetX = (pageW - drawW) / 2;
-      const sliceUrl = srcCanvas.toDataURL('image/jpeg', 0.95);
-      pdf.addImage(sliceUrl, 'JPEG', offsetX, marginY, drawW, drawH, undefined, 'FAST');
+      const pngUrl = srcCanvas.toDataURL('image/png');
+      if (pngUrl.length <= 1300000) {
+        pdf.addImage(pngUrl, 'PNG', offsetX, marginY, drawW, drawH, undefined, 'MEDIUM');
+      } else {
+        pdf.addImage(srcCanvas.toDataURL('image/jpeg', 0.88), 'JPEG', offsetX, marginY, drawW, drawH, undefined, 'MEDIUM');
+      }
       return pdf.output('blob');
     }
 
@@ -594,8 +652,12 @@
 
       if (pageIdx > 0) pdf.addPage();
       const drawH = sliceH / pxPerMm;
-      const sliceUrl = sliceCanvas.toDataURL('image/jpeg', 0.95);
-      pdf.addImage(sliceUrl, 'JPEG', marginX, marginY, usableW, drawH, undefined, 'FAST');
+      const pngUrl = sliceCanvas.toDataURL('image/png');
+      if (pngUrl.length <= 1300000) {
+        pdf.addImage(pngUrl, 'PNG', marginX, marginY, usableW, drawH, undefined, 'MEDIUM');
+      } else {
+        pdf.addImage(sliceCanvas.toDataURL('image/jpeg', 0.88), 'JPEG', marginX, marginY, usableW, drawH, undefined, 'MEDIUM');
+      }
 
       // Advance curY and trim leading blank whitespace at the top of the next page
       curY = nextY;
@@ -615,6 +677,199 @@
   }
 
   let activeAdapter = null;
+  let _cachedPreview = null; // { mode, blob, url, fileName, mimeType, base64 }
+  const DEFAULT_CC_ALWAYS = 'service@mgtransformer.in';
+
+  // ==================== MULTI-EMAIL DIRECTORY STORAGE ====================
+  function getDirectoryEmails() {
+    try {
+      const arr = JSON.parse(lsGet(LS_KEYS.directoryEmails, '[]') || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveDirectoryEmails(emails, partyName) {
+    const cleanList = Array.isArray(emails) ? emails : parseEmailString(emails);
+    if (!cleanList.length) return;
+    const existing = getDirectoryEmails();
+    const map = new Map();
+    existing.forEach(item => {
+      if (item && item.email) map.set(String(item.email).toLowerCase(), item);
+    });
+    const now = Date.now();
+    cleanList.forEach(em => {
+      const key = em.toLowerCase();
+      const prev = map.get(key);
+      map.set(key, {
+        email: em,
+        name: (prev && prev.name) || (partyName && !key.endsWith('@mgtransformer.com') && !key.endsWith('@mgtransformer.in') ? partyName : ''),
+        source: (prev && prev.source) || 'Directory',
+        updatedAt: now
+      });
+    });
+    lsSet(LS_KEYS.directoryEmails, JSON.stringify(Array.from(map.values())));
+  }
+
+  function isValidEmail(str) {
+    return /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]{2,}$/.test(String(str || '').trim());
+  }
+
+  function parseEmailString(raw) {
+    const seen = new Set();
+    const out = [];
+    String(raw || '')
+      .split(/[,;\n\r]+/)
+      .map(s => s.trim())
+      .forEach(token => {
+        if (!token) return;
+        const m = token.match(/<([^>]+)>/);
+        const em = (m ? m[1] : token).trim();
+        if (!em || !em.includes('@')) return;
+        const k = em.toLowerCase();
+        if (!seen.has(k)) {
+          seen.add(k);
+          out.push(em);
+        }
+      });
+    return out;
+  }
+
+  // ==================== SYSTEM-GENERATED CORPORATE HTML SIGNATURE ====================
+  function buildSystemSignatureHtml(senderMeta) {
+    const meta = senderMeta || {};
+    const senderName = esc(meta.name || 'Mukund M. Gawale');
+    const senderTitle = esc(meta.title || 'Founder');
+    const phones = (Array.isArray(meta.phones) && meta.phones.length)
+      ? meta.phones
+      : ['+91-8898517528', '+91-8591327528'];
+    const emails = (Array.isArray(meta.emails) && meta.emails.length)
+      ? meta.emails
+      : ['mukund.gawale@mgtransformer.com', 'service@mgtransformer.in'];
+    const docLabel = esc((activeAdapter && activeAdapter.docLabel) || 'Quotation');
+    const personalFont = "'Inter','Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+    const erpMono = "'Consolas','SFMono-Regular','Menlo','Liberation Mono','Courier New',monospace";
+    const navy = '#0a2472';
+    const phonesHtml = phones.map(p => {
+      const cleanTel = String(p).replace(/[^+\d]/g, '');
+      return '<a href="tel:' + esc(cleanTel) + '" style="color:#020617;text-decoration:none;font-weight:700;">' + esc(p) + '</a>';
+    }).join(' &nbsp;<span style="color:#94a3b8;">|</span>&nbsp; ');
+    const emailsHtml = emails.map(em => {
+      return '<a href="mailto:' + esc(em) + '" style="color:' + navy + ';text-decoration:none;font-weight:700;">' + esc(em) + '</a>';
+    }).join(' &nbsp;<span style="color:#94a3b8;">|</span>&nbsp; ');
+    // High-contrast transparent-background ERP signature: distinct personal font, icon-only MG Orange glyphs, vibrant dark navy, separate-line ERP monospace notes
+    return (
+      '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:18px;border-collapse:collapse;width:100%;max-width:620px;background:transparent;font-family:' + personalFont + ';color:#09090b;">' +
+        '<tr>' +
+          '<td style="border-left:3px solid #ea580c;background:transparent;padding:2px 0 2px 12px;">' +
+            '<div style="font-family:' + personalFont + ';font-size:13px;font-weight:700;color:#09090b;margin-bottom:6px;">Thanks &amp; Best Regards,</div>' +
+            '<div style="font-family:' + personalFont + ';font-size:15px;font-weight:800;color:' + navy + ';letter-spacing:0.1px;line-height:1.3;">' + senderName + '</div>' +
+            '<div style="font-family:' + personalFont + ';font-size:12.5px;font-weight:700;color:' + navy + ';margin-top:1px;line-height:1.3;">' + senderTitle + ' &mdash; <span style="color:#ea580c;">MG Transformer Services &amp; Supplies</span></div>' +
+            '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:7px;border-collapse:collapse;background:transparent;font-family:' + personalFont + ';font-size:12.2px;line-height:1.58;color:#09090b;">' +
+              '<tr><td style="padding:1px 8px 1px 0;width:18px;text-align:center;font-size:13px;font-weight:800;color:#ea580c;white-space:nowrap;">&#9742;</td><td style="padding:1px 0;color:#020617;font-weight:700;">' + phonesHtml + '</td></tr>' +
+              '<tr><td style="padding:1px 8px 1px 0;width:18px;text-align:center;font-size:13px;font-weight:800;color:#ea580c;white-space:nowrap;">&#9993;</td><td style="padding:1px 0;">' + emailsHtml + '</td></tr>' +
+              '<tr><td style="padding:1px 8px 1px 0;width:18px;text-align:center;font-size:13px;font-weight:800;color:#ea580c;white-space:nowrap;">&#9673;</td><td style="padding:1px 0;"><a href="https://mgtransformer.com" style="color:' + navy + ';text-decoration:none;font-weight:700;">https://mgtransformer.com</a></td></tr>' +
+              '<tr><td style="padding:1px 8px 1px 0;width:18px;text-align:center;font-size:13px;font-weight:800;color:#ea580c;white-space:nowrap;vertical-align:top;">&#8962;</td><td style="padding:1px 0;color:#09090b;font-weight:600;">6 &amp; 7, Suryadarshan Residency, Sec-20, Plot 42/43, Kamothe, Navi Mumbai - 410209</td></tr>' +
+            '</table>' +
+            '<div style="margin-top:9px;padding-top:7px;border-top:1px dashed #94a3b8;font-family:' + erpMono + ';font-size:10.6px;line-height:1.6;color:#09090b;background:transparent;">' +
+              '<div style="margin:0 0 3px 0;">&bull; <strong style="color:#ea580c;">Powered by MG Transformer ERP</strong> &mdash; This ' + docLabel.toLowerCase() + ' was generated &amp; submitted electronically.</div>' +
+              '<div style="margin:0 0 3px 0;">&bull; Please reply directly to this email for any technical or commercial clarifications.</div>' +
+              '<div style="margin:0;">&bull; <span style="color:#b91c1c;font-weight:800;">CAUTION:</span> As this is an automated ERP submission, please verify all attached files, links, and text details. In the event of any technical error, display glitch, or missing attachment or information, kindly report it immediately by replying to this email so we can promptly rectify and resend.</div>' +
+            '</div>' +
+          '</td>' +
+        '</tr>' +
+      '</table>'
+    );
+  }
+
+  function buildFullHtmlEmail(plainBody, includeSystemSignature, senderMeta) {
+    const bodyHtml = esc(plainBody || '').replace(/\r?\n/g, '<br>');
+    const sigHtml = includeSystemSignature ? buildSystemSignatureHtml(senderMeta) : '';
+    return (
+      '<div style="font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Helvetica,Arial,sans-serif;font-size:13.5px;line-height:1.55;color:#111827;">' +
+        bodyHtml +
+        sigHtml +
+      '</div>'
+    );
+  }
+
+  // ==================== MULTI-EMAIL CHIP INPUT MANAGER ====================
+  const chipStores = { to: [], cc: [], bcc: [] };
+
+  function getFieldEmails(field) {
+    // Also flush any valid text currently sitting in the input box
+    const inp = document.getElementById('mgz-' + field + '-input');
+    if (inp && inp.value.trim()) {
+      addEmailsToField(field, inp.value, true);
+      inp.value = '';
+    }
+    return chipStores[field].slice();
+  }
+
+  function setFieldEmails(field, rawOrArray) {
+    chipStores[field] = Array.isArray(rawOrArray) ? parseEmailString(rawOrArray.join(',')) : parseEmailString(rawOrArray);
+    renderChips(field);
+  }
+
+  function addEmailsToField(field, rawText, silentInvalid = false) {
+    const tokens = String(rawText || '').split(/[,;\n\r]+/).map(s => s.trim()).filter(Boolean);
+    let added = 0;
+    const invalid = [];
+    tokens.forEach(tok => {
+      const m = tok.match(/<([^>]+)>/);
+      const em = (m ? m[1] : tok).trim();
+      if (!isValidEmail(em)) {
+        invalid.push(tok);
+        return;
+      }
+      const lower = em.toLowerCase();
+      if (!chipStores[field].some(x => x.toLowerCase() === lower)) {
+        chipStores[field].push(em);
+        added++;
+      }
+    });
+    renderChips(field);
+    if (!silentInvalid && invalid.length) {
+      notify('Invalid email skipped: ' + invalid.join(', '), 'warn');
+    }
+    return added;
+  }
+
+  function removeEmailFromField(field, emailToRemove) {
+    const lower = String(emailToRemove || '').toLowerCase();
+    chipStores[field] = chipStores[field].filter(x => x.toLowerCase() !== lower);
+    renderChips(field);
+  }
+
+  function renderChips(field) {
+    const box = document.getElementById('mgz-' + field + '-chips');
+    const hidden = document.getElementById('mgz-' + field);
+    if (hidden) hidden.value = chipStores[field].join(', ');
+    if (!box) return;
+    const chipColor = field === 'to'
+      ? 'bg-blue-100 text-blue-950 border-blue-300'
+      : (field === 'cc' ? 'bg-amber-100 text-amber-950 border-amber-300' : 'bg-purple-100 text-purple-950 border-purple-300');
+    box.innerHTML = chipStores[field].map(em => `
+      <span class="mgz-chip ${chipColor}">
+        <span class="truncate max-w-[200px]" title="${esc(em)}">${esc(em)}</span>
+        <button type="button" data-field="${field}" data-email="${esc(em)}" class="mgz-chip-rm" title="Remove">&times;</button>
+      </span>
+    `).join('');
+    box.querySelectorAll('.mgz-chip-rm').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        removeEmailFromField(btn.getAttribute('data-field'), btn.getAttribute('data-email'));
+      });
+    });
+  }
+
+  function clearPreviewCache() {
+    if (_cachedPreview && _cachedPreview.url) {
+      try { URL.revokeObjectURL(_cachedPreview.url); } catch (_) {}
+    }
+    _cachedPreview = null;
+  }
 
   function ensureModalDOM() {
     if (document.getElementById('mg-zoho-email-modal')) return;
@@ -623,18 +878,41 @@
     style.id = 'mg-zoho-email-modal-styles';
     style.textContent = `
       .mgz-suggest-box {
-        position: absolute; left: 0; right: 0; top: 100%; z-index: 90;
-        background: #ffffff; border: 1px solid #cbd5e1; border-radius: 0.5rem;
-        box-shadow: 0 12px 28px rgba(15,23,42,0.18); max-height: 210px;
-        overflow-y: auto; display: none; margin-top: 2px;
+        position: absolute; left: 0; right: 0; top: 100%; z-index: 95;
+        background: #ffffff; border: 1.5px solid #94a3b8; border-radius: 0.5rem;
+        box-shadow: 0 12px 28px rgba(15,23,42,0.22); max-height: 210px;
+        overflow-y: auto; display: none; margin-top: 3px;
       }
       .mgz-suggest-item {
         padding: 7px 10px; cursor: pointer; font-size: 11.5px;
-        border-bottom: 1px solid #f1f5f9; display: flex;
+        border-bottom: 1px solid #e2e8f0; display: flex;
         align-items: center; justify-content: space-between; gap: 8px;
       }
       .mgz-suggest-item:last-child { border-bottom: none; }
       .mgz-suggest-item:hover { background: #eff6ff; }
+      .mgz-chip-wrap {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 4px;
+        min-height: 36px; padding: 4px 6px; border: 1.5px solid #94a3b8;
+        border-radius: 0.5rem; background: #ffffff; cursor: text;
+      }
+      .mgz-chip-wrap:focus-within {
+        border-color: #1d4ed8; box-shadow: 0 0 0 2px rgba(29,78,216,0.15);
+      }
+      .mgz-chip {
+        display: inline-flex; align-items: center; gap: 4px;
+        padding: 2px 7px; border-radius: 999px; border: 1px solid;
+        font-size: 11px; font-weight: 700; line-height: 1.3;
+      }
+      .mgz-chip-rm {
+        background: transparent; border: none; font-size: 13px; font-weight: 900;
+        line-height: 1; cursor: pointer; opacity: 0.7; padding: 0 1px;
+      }
+      .mgz-chip-rm:hover { opacity: 1; color: #b91c1c; }
+      .mgz-chip-input {
+        flex: 1 1 140px; min-width: 110px; border: none; outline: none;
+        font-size: 12px; font-weight: 600; color: #0f172a; padding: 2px 4px; background: transparent;
+      }
+      .mgz-chip-input::placeholder { color: #64748b; font-weight: 500; }
     `;
     document.head.appendChild(style);
 
@@ -642,53 +920,53 @@
     wrap.id = 'mg-zoho-email-modal';
     wrap.className = 'fixed inset-0 bg-slate-900/80 hidden z-[162] flex items-center justify-center p-3 modal-backdrop no-print';
     wrap.innerHTML = `
-      <div id="mg-zoho-email-card" class="bg-white rounded-xl shadow-2xl max-w-lg w-full flex flex-col overflow-hidden border border-slate-200">
+      <div id="mg-zoho-email-card" class="bg-white rounded-xl shadow-2xl max-w-2xl w-full flex flex-col overflow-hidden border border-slate-300">
         <div class="px-4 py-3 bg-slate-900 text-white border-b-2 border-orange-500 flex justify-between items-center gap-2">
           <div class="min-w-0">
             <h3 id="mgz-modal-title" class="font-black text-sm sm:text-base flex items-center gap-2 truncate">
               <i class="fa-solid fa-envelope-open-text text-orange-400"></i> Direct Zoho Mail Dispatch
             </h3>
-            <p id="mgz-filename-preview" class="text-[10.5px] text-slate-300 font-semibold truncate mt-0.5">mukund.gawale@mgtransformer.com</p>
+            <p id="mgz-filename-preview" class="text-[10.5px] text-slate-200 font-semibold truncate mt-0.5">mukund.gawale@mgtransformer.com</p>
           </div>
           <button type="button" id="mgz-close-btn" class="text-slate-300 hover:text-white p-1 transition" title="Close">
             <i class="fa-solid fa-xmark text-lg"></i>
           </button>
         </div>
 
-        <div class="p-4 space-y-3 max-h-[80vh] overflow-y-auto text-xs">
+        <div class="p-4 space-y-3 max-h-[82vh] overflow-y-auto text-xs">
           <!-- Zoho Bridge Status Bar -->
-          <div id="mgz-status-bar" class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 flex items-center justify-between gap-2">
-            <div id="mgz-status-text" class="text-[11px] font-bold text-slate-700 leading-tight min-w-0">
+          <div id="mgz-status-bar" class="bg-slate-100 border border-slate-300 rounded-lg px-3 py-2 flex items-center justify-between gap-2">
+            <div id="mgz-status-text" class="text-[11px] font-bold text-slate-900 leading-tight min-w-0">
               Checking Zoho Mail Bridge...
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" id="mgz-sync-btn" class="bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 px-2 py-1 rounded text-[10px] font-black transition">
+              <button type="button" id="mgz-sync-btn" class="bg-white hover:bg-blue-50 text-blue-800 border border-blue-300 px-2 py-1 rounded text-[10px] font-black transition">
                 <i class="fa-solid fa-rotate mr-0.5"></i>Sync
               </button>
-              <button type="button" id="mgz-setup-toggle-btn" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-2 py-1 rounded text-[10px] font-black transition">
+              <button type="button" id="mgz-setup-toggle-btn" class="bg-white hover:bg-slate-200 text-slate-900 border border-slate-400 px-2 py-1 rounded text-[10px] font-black transition">
                 <i class="fa-solid fa-key mr-0.5"></i>Setup
               </button>
             </div>
           </div>
 
           <!-- Collapsible Inline Bridge Setup Drawer -->
-          <div id="mgz-setup-panel" class="hidden bg-blue-50/70 border border-blue-200 rounded-lg p-3 space-y-2">
-            <div class="text-[10px] font-black uppercase tracking-wider text-blue-900 flex items-center justify-between">
+          <div id="mgz-setup-panel" class="hidden bg-blue-50 border border-blue-300 rounded-lg p-3 space-y-2">
+            <div class="text-[10px] font-black uppercase tracking-wider text-blue-950 flex items-center justify-between">
               <span><i class="fa-solid fa-shield-halved mr-1 text-blue-700"></i>Cloudflare Zoho Bridge Setup (Saved Once For All ERP Tools)</span>
             </div>
             <div class="space-y-1.5">
-              <input type="url" id="mgz-cfg-url" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 text-[11px] font-mono font-bold bg-white" placeholder="https://mg-zoho-mail-bridge.mukund-gawale-0.workers.dev">
+              <input type="url" id="mgz-cfg-url" class="w-full border border-slate-400 rounded-md px-2.5 py-1.5 text-[11px] font-mono font-bold text-slate-900 bg-white" placeholder="https://mg-zoho-mail-bridge.mukund-gawale-0.workers.dev">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                <input type="email" id="mgz-cfg-from" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 text-[11px] font-bold bg-white" placeholder="mukund.gawale@mgtransformer.com">
+                <input type="email" id="mgz-cfg-from" class="w-full border border-slate-400 rounded-md px-2.5 py-1.5 text-[11px] font-bold text-slate-900 bg-white" placeholder="mukund.gawale@mgtransformer.com">
                 <div class="relative">
-                  <input type="password" id="mgz-cfg-key" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 pr-8 text-[11px] font-mono font-bold bg-white" placeholder="Bridge Secret (mgz_...)">
-                  <button type="button" id="mgz-cfg-eye" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-blue-700">
+                  <input type="password" id="mgz-cfg-key" class="w-full border border-slate-400 rounded-md px-2.5 py-1.5 pr-8 text-[11px] font-mono font-bold text-slate-900 bg-white" placeholder="Bridge Secret (mgz_...)">
+                  <button type="button" id="mgz-cfg-eye" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-600 hover:text-blue-700">
                     <i class="fa-solid fa-eye text-xs"></i>
                   </button>
                 </div>
               </div>
               <div class="flex items-center justify-between gap-2 pt-0.5">
-                <span id="mgz-cfg-feedback" class="text-[10px] font-bold text-slate-600"></span>
+                <span id="mgz-cfg-feedback" class="text-[10px] font-bold text-slate-800"></span>
                 <button type="button" id="mgz-cfg-save-btn" class="bg-blue-700 hover:bg-blue-800 text-white px-3 py-1.5 rounded-md text-[10.5px] font-black shadow-sm transition">
                   <i class="fa-solid fa-plug-circle-check mr-1"></i>Save &amp; Test Connection
                 </button>
@@ -696,61 +974,114 @@
             </div>
           </div>
 
-          <!-- Recipients with Zoho + Master Autocomplete -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <!-- Multi-Email Recipients: To, CC, BCC (with Chip Tags + Auto-Save to Directory/Contacts) -->
+          <div class="space-y-2">
+            <!-- TO -->
             <div class="relative">
-              <label class="text-[10px] font-black uppercase tracking-wider text-slate-500 block mb-0.5">To (Search Zoho / ERP Contacts)</label>
-              <input type="text" id="mgz-to" autocomplete="off" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:border-blue-600 outline-none" placeholder="Type name or email...">
+              <div class="flex items-center justify-between mb-0.5">
+                <label class="text-[10.5px] font-black uppercase tracking-wider text-slate-900">To <span class="font-semibold normal-case text-slate-600">(Add multiple — press Enter or Comma)</span></label>
+                <button type="button" id="mgz-to-add-btn" class="text-[10px] font-black text-blue-700 hover:underline"><i class="fa-solid fa-plus mr-0.5"></i>Add</button>
+              </div>
+              <div id="mgz-to-wrap" class="mgz-chip-wrap">
+                <span id="mgz-to-chips" class="contents"></span>
+                <input type="text" id="mgz-to-input" autocomplete="off" class="mgz-chip-input" placeholder="Search Zoho/ERP contacts or type email...">
+              </div>
+              <input type="hidden" id="mgz-to">
               <div id="mgz-to-suggest" class="mgz-suggest-box"></div>
             </div>
-            <div class="relative">
-              <label class="text-[10px] font-black uppercase tracking-wider text-slate-500 block mb-0.5">CC (Optional)</label>
-              <input type="text" id="mgz-cc" autocomplete="off" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:border-blue-600 outline-none" placeholder="optional@company.com">
-              <div id="mgz-cc-suggest" class="mgz-suggest-box"></div>
+
+            <!-- CC & BCC -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div class="relative">
+                <div class="flex items-center justify-between mb-0.5">
+                  <label class="text-[10.5px] font-black uppercase tracking-wider text-slate-900">CC <span class="font-semibold normal-case text-slate-600">(Multiple)</span></label>
+                  <button type="button" id="mgz-cc-add-btn" class="text-[10px] font-black text-amber-800 hover:underline"><i class="fa-solid fa-plus mr-0.5"></i>Add</button>
+                </div>
+                <div id="mgz-cc-wrap" class="mgz-chip-wrap">
+                  <span id="mgz-cc-chips" class="contents"></span>
+                  <input type="text" id="mgz-cc-input" autocomplete="off" class="mgz-chip-input" placeholder="Add CC email...">
+                </div>
+                <input type="hidden" id="mgz-cc">
+                <div id="mgz-cc-suggest" class="mgz-suggest-box"></div>
+              </div>
+
+              <div class="relative">
+                <div class="flex items-center justify-between mb-0.5">
+                  <label class="text-[10.5px] font-black uppercase tracking-wider text-slate-900">BCC <span class="font-semibold normal-case text-slate-600">(Multiple, Optional)</span></label>
+                  <button type="button" id="mgz-bcc-add-btn" class="text-[10px] font-black text-purple-800 hover:underline"><i class="fa-solid fa-plus mr-0.5"></i>Add</button>
+                </div>
+                <div id="mgz-bcc-wrap" class="mgz-chip-wrap">
+                  <span id="mgz-bcc-chips" class="contents"></span>
+                  <input type="text" id="mgz-bcc-input" autocomplete="off" class="mgz-chip-input" placeholder="Add BCC email...">
+                </div>
+                <input type="hidden" id="mgz-bcc">
+                <div id="mgz-bcc-suggest" class="mgz-suggest-box"></div>
+              </div>
+            </div>
+            <div class="text-[10px] font-semibold text-slate-700 flex items-center gap-1">
+              <i class="fa-solid fa-address-book text-emerald-700"></i>
+              <span>All To, CC &amp; BCC email addresses are automatically saved to your Directory &amp; Contacts for future auto-suggest.</span>
             </div>
           </div>
 
-          <!-- Subject -->
+          <!-- Subject + Quick Style Switcher -->
           <div>
-            <label class="text-[10px] font-black uppercase tracking-wider text-slate-500 block mb-0.5">Subject</label>
-            <input type="text" id="mgz-subject" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:border-blue-600 outline-none">
+            <div class="flex flex-wrap items-center justify-between gap-1.5 mb-0.5">
+              <label class="text-[10.5px] font-black uppercase tracking-wider text-slate-900">Subject</label>
+              <div id="mgz-subject-presets" class="hidden flex items-center gap-1 flex-wrap"></div>
+            </div>
+            <input type="text" id="mgz-subject" class="w-full border border-slate-400 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-950 focus:border-blue-700 outline-none">
           </div>
 
-          <!-- Body -->
+          <!-- Body + System-Generated Signature Option & Preview -->
           <div>
             <div class="flex justify-between items-center mb-0.5">
-              <label class="text-[10px] font-black uppercase tracking-wider text-slate-500">Email Message</label>
-              <button type="button" id="mgz-copy-btn" class="text-[10px] font-bold text-blue-700 hover:underline">
+              <label class="text-[10.5px] font-black uppercase tracking-wider text-slate-900">Email Message</label>
+              <button type="button" id="mgz-copy-btn" class="text-[10px] font-black text-blue-800 hover:underline">
                 <i class="fa-regular fa-copy mr-0.5"></i>Copy Subject &amp; Body
               </button>
             </div>
-            <textarea id="mgz-body" rows="6" class="w-full border border-slate-300 rounded-lg p-2 text-[11.5px] font-medium text-slate-800 focus:border-blue-600 outline-none leading-snug"></textarea>
-            <div class="mt-1 flex items-center gap-1.5 text-[10px] font-semibold text-emerald-700">
-              <i class="fa-solid fa-signature text-orange-600"></i>
-              <span>Your official MG Transformer Zoho HTML signature (with logo &amp; Digital Card QR) is auto-attached on send.</span>
+            <textarea id="mgz-body" rows="5" class="w-full border border-slate-400 rounded-lg p-2.5 text-[12px] font-medium text-slate-950 focus:border-blue-700 outline-none leading-snug"></textarea>
+
+            <div class="mt-1.5 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2 space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="flex items-center gap-1.5 text-[10.5px] font-bold text-slate-900 cursor-pointer">
+                  <input type="checkbox" id="mgz-use-sys-sig" class="w-3.5 h-3.5 accent-orange-600" checked>
+                  <span>Attach System-Generated MG Transformer Signature <span class="text-emerald-800 font-black">(Clean System Fonts)</span></span>
+                </label>
+                <button type="button" id="mgz-sig-preview-toggle" class="text-[10px] font-black text-blue-800 hover:underline">
+                  <i class="fa-solid fa-eye mr-0.5"></i>Preview Signature
+                </button>
+              </div>
+              <div id="mgz-sig-preview-box" class="hidden bg-white border border-slate-200 rounded-md p-2 overflow-x-auto"></div>
             </div>
           </div>
 
-          <!-- Attachment Mode + Direct Zoho Send Box -->
-          <div class="bg-blue-50 border-2 border-blue-200 rounded-lg p-3 space-y-2.5">
+          <!-- Attachment Mode + Preview PDF + Direct Zoho Send Box -->
+          <div class="bg-blue-50 border-2 border-blue-300 rounded-lg p-3 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-[10px] font-black uppercase tracking-wider text-blue-900">Attachment:</span>
-                <select id="mgz-attach-mode" class="border border-blue-300 bg-white rounded px-2 py-1 text-[11px] font-bold text-slate-800 outline-none focus:border-blue-600">
+                <span class="text-[10.5px] font-black uppercase tracking-wider text-blue-950">Attachment:</span>
+                <select id="mgz-attach-mode" class="border border-blue-400 bg-white rounded px-2 py-1 text-[11px] font-bold text-slate-900 outline-none focus:border-blue-700">
                   <option value="pdf" selected>Auto-Attach PDF (Recommended)</option>
                   <option value="file">Attach Saved PDF from PC (Chrome Print)</option>
                   <option value="png">Auto-Attach Ultra-HD PNG</option>
                   <option value="none">No Attachment (Text Only)</option>
                 </select>
               </div>
-              <button type="button" id="mgz-print-pdf-btn" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-2 py-1 rounded text-[10px] font-black transition" title="Save Vector PDF via Print dialog">
-                <i class="fa-solid fa-print mr-1 text-rose-600"></i>Save / Print PDF
-              </button>
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="mgz-preview-pdf-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white border border-indigo-700 px-2.5 py-1 rounded text-[10.5px] font-black transition shadow-sm" title="Generate and preview the PDF attachment to verify alignment before sending">
+                  <i class="fa-solid fa-file-pdf mr-1"></i>Preview PDF
+                </button>
+                <button type="button" id="mgz-print-pdf-btn" class="bg-white hover:bg-slate-100 text-slate-900 border border-slate-400 px-2 py-1 rounded text-[10px] font-black transition" title="Save Vector PDF via Print dialog">
+                  <i class="fa-solid fa-print mr-1 text-rose-600"></i>Print PDF
+                </button>
+              </div>
             </div>
-            <div id="mgz-custom-file-row" class="hidden flex items-center justify-between gap-2 bg-white border border-blue-200 rounded-md px-2.5 py-1.5">
+            <div id="mgz-custom-file-row" class="hidden flex items-center justify-between gap-2 bg-white border border-blue-300 rounded-md px-2.5 py-1.5">
               <input type="file" id="mgz-custom-file" accept=".pdf,.png,.jpg,.jpeg" class="hidden">
-              <span id="mgz-custom-file-label" class="text-[10.5px] font-semibold text-slate-600 truncate">No PDF selected yet</span>
-              <button type="button" id="mgz-custom-file-btn" class="shrink-0 bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-300 px-2 py-0.5 rounded text-[10px] font-black transition">
+              <span id="mgz-custom-file-label" class="text-[10.5px] font-semibold text-slate-800 truncate">No PDF selected yet</span>
+              <button type="button" id="mgz-custom-file-btn" class="shrink-0 bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-400 px-2 py-0.5 rounded text-[10px] font-black transition">
                 <i class="fa-solid fa-folder-open mr-1"></i>Choose PDF
               </button>
             </div>
@@ -758,20 +1089,20 @@
             <button type="button" id="mgz-send-btn" class="w-full bg-blue-700 hover:bg-blue-800 text-white px-4 py-2.5 rounded-lg text-xs font-black uppercase tracking-wider transition flex items-center justify-center gap-2 shadow-md">
               <i class="fa-solid fa-paper-plane"></i> Send Directly via Zoho Mail Now
             </button>
-            <div class="flex items-center justify-between text-[10px] text-blue-800 font-semibold">
+            <div class="flex items-center justify-between text-[10.5px] text-blue-950 font-semibold">
               <span id="mgz-from-badge" class="font-mono truncate">From: mukund.gawale@mgtransformer.com</span>
-              <span class="text-emerald-700 font-bold"><i class="fa-solid fa-circle-check mr-0.5"></i>Auto-marks Sent</span>
+              <span class="text-emerald-800 font-bold"><i class="fa-solid fa-circle-check mr-0.5"></i>Auto-marks Sent</span>
             </div>
           </div>
 
           <!-- Zoho-Only External Fallbacks (No Personal Gmail) -->
-          <div class="pt-1 border-t border-slate-100 space-y-1.5">
-            <div class="text-[10px] font-black uppercase tracking-wider text-slate-500">Or Open Fallback Draft:</div>
+          <div class="pt-1 border-t border-slate-200 space-y-1.5">
+            <div class="text-[10px] font-black uppercase tracking-wider text-slate-800">Or Open Fallback Draft:</div>
             <div class="grid grid-cols-2 gap-2">
-              <button type="button" id="mgz-zoho-web-btn" class="bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-300 px-3 py-2 rounded-lg text-xs font-black transition flex items-center justify-center gap-1.5">
+              <button type="button" id="mgz-zoho-web-btn" class="bg-blue-50 hover:bg-blue-100 text-blue-950 border border-blue-300 px-3 py-2 rounded-lg text-xs font-black transition flex items-center justify-center gap-1.5">
                 <i class="fa-solid fa-envelope-open-text"></i> Zoho Webmail
               </button>
-              <button type="button" id="mgz-mailto-btn" class="bg-slate-800 hover:bg-slate-900 text-white px-3 py-2 rounded-lg text-xs font-black transition flex items-center justify-center gap-1.5">
+              <button type="button" id="mgz-mailto-btn" class="bg-slate-800 hover:bg-slate-950 text-white px-3 py-2 rounded-lg text-xs font-black transition flex items-center justify-center gap-1.5">
                 <i class="fa-solid fa-paper-plane"></i> Default Mail App
               </button>
             </div>
@@ -781,13 +1112,55 @@
     `;
     document.body.appendChild(wrap);
 
+    // PDF / Attachment Preview Modal (Z-Index 180, sits above Email Modal)
+    const prevWrap = document.createElement('div');
+    prevWrap.id = 'mgz-pdf-preview-modal';
+    prevWrap.className = 'fixed inset-0 bg-slate-950/85 hidden z-[180] flex items-center justify-center p-2 sm:p-4 modal-backdrop no-print';
+    prevWrap.innerHTML = `
+      <div class="bg-white rounded-xl shadow-2xl w-full max-w-5xl h-[92vh] flex flex-col overflow-hidden border border-slate-300">
+        <div class="px-4 py-3 bg-slate-900 text-white border-b-2 border-orange-500 flex items-center justify-between gap-2 shrink-0">
+          <div class="min-w-0">
+            <h3 class="font-black text-sm sm:text-base flex items-center gap-2 truncate">
+              <i class="fa-solid fa-file-pdf text-orange-400"></i> Attachment Preview &mdash; Check Alignment Before Sending
+            </h3>
+            <p id="mgz-prev-meta" class="text-[11px] text-slate-200 font-semibold truncate mt-0.5">Generating PDF...</p>
+          </div>
+          <button type="button" id="mgz-prev-close-btn" class="text-slate-300 hover:text-white p-1.5 transition" title="Close Preview">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
+
+        <div id="mgz-prev-body" class="flex-1 bg-slate-200 overflow-auto flex items-center justify-center relative">
+          <iframe id="mgz-prev-iframe" class="w-full h-full border-0 bg-white hidden" title="Generated PDF Preview"></iframe>
+          <img id="mgz-prev-img" class="max-w-full max-h-full object-contain shadow-lg hidden p-2" alt="Generated Attachment Preview">
+        </div>
+
+        <div class="px-4 py-3 bg-slate-100 border-t border-slate-300 flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" id="mgz-prev-back-btn" class="bg-white hover:bg-slate-200 text-slate-900 border border-slate-400 px-3 py-2 rounded-lg text-xs font-black transition flex items-center gap-1.5">
+              <i class="fa-solid fa-arrow-left"></i> Back to Edit Email
+            </button>
+            <button type="button" id="mgz-prev-open-tab-btn" class="bg-white hover:bg-blue-50 text-blue-900 border border-blue-300 px-3 py-2 rounded-lg text-xs font-black transition flex items-center gap-1.5">
+              <i class="fa-solid fa-up-right-from-square"></i> Open Full Tab
+            </button>
+            <button type="button" id="mgz-prev-download-btn" class="bg-white hover:bg-slate-200 text-slate-900 border border-slate-400 px-3 py-2 rounded-lg text-xs font-black transition flex items-center gap-1.5">
+              <i class="fa-solid fa-download text-indigo-700"></i> Download
+            </button>
+          </div>
+          <button type="button" id="mgz-prev-send-btn" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-xs font-black uppercase tracking-wider shadow-md transition flex items-center gap-2">
+            <i class="fa-solid fa-paper-plane"></i> Looks Good &mdash; Send Email Now
+          </button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(prevWrap);
+
     // Wire static modal event listeners once
     wrap.addEventListener('click', (e) => { if (e.target === wrap) closeModal(); });
     document.getElementById('mgz-close-btn').addEventListener('click', closeModal);
     document.getElementById('mgz-sync-btn').addEventListener('click', () => syncContacts(false));
     document.getElementById('mgz-setup-toggle-btn').addEventListener('click', () => {
-      const panel = document.getElementById('mgz-setup-panel');
-      panel.classList.toggle('hidden');
+      document.getElementById('mgz-setup-panel')?.classList.toggle('hidden');
     });
     document.getElementById('mgz-cfg-eye').addEventListener('click', () => {
       const inp = document.getElementById('mgz-cfg-key');
@@ -798,35 +1171,115 @@
     document.getElementById('mgz-cfg-save-btn').addEventListener('click', saveAndTestConfig);
     document.getElementById('mgz-copy-btn').addEventListener('click', copyDraft);
     document.getElementById('mgz-print-pdf-btn').addEventListener('click', () => {
-      if (activeAdapter && typeof activeAdapter.onPrintPdf === 'function') {
-        activeAdapter.onPrintPdf();
+      if (activeAdapter && typeof activeAdapter.onPrintPdf === 'function') activeAdapter.onPrintPdf();
+      else global.print();
+    });
+    document.getElementById('mgz-preview-pdf-btn').addEventListener('click', openAttachmentPreview);
+
+    // Preview modal buttons
+    const closePrev = () => prevWrap.classList.add('hidden');
+    prevWrap.addEventListener('click', (e) => { if (e.target === prevWrap) closePrev(); });
+    document.getElementById('mgz-prev-close-btn').addEventListener('click', closePrev);
+    document.getElementById('mgz-prev-back-btn').addEventListener('click', closePrev);
+    document.getElementById('mgz-prev-open-tab-btn').addEventListener('click', () => {
+      if (_cachedPreview && _cachedPreview.url) global.open(_cachedPreview.url, '_blank', 'noopener,noreferrer');
+    });
+    document.getElementById('mgz-prev-download-btn').addEventListener('click', () => {
+      if (!_cachedPreview || !_cachedPreview.url) return;
+      const a = document.createElement('a');
+      a.href = _cachedPreview.url;
+      a.download = _cachedPreview.fileName || 'MG_Quotation.pdf';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    });
+    document.getElementById('mgz-prev-send-btn').addEventListener('click', async () => {
+      closePrev();
+      await sendDirect(true);
+    });
+
+    // Signature preview toggle
+    document.getElementById('mgz-sig-preview-toggle').addEventListener('click', () => {
+      const box = document.getElementById('mgz-sig-preview-box');
+      if (!box) return;
+      if (box.classList.contains('hidden')) {
+        const senderMeta = (activeAdapter && typeof activeAdapter.getSenderMeta === 'function') ? activeAdapter.getSenderMeta() : {};
+        box.innerHTML = buildSystemSignatureHtml(senderMeta);
+        box.classList.remove('hidden');
       } else {
-        global.print();
+        box.classList.add('hidden');
       }
     });
+
     const attachSel = document.getElementById('mgz-attach-mode');
     const customRow = document.getElementById('mgz-custom-file-row');
     const customInp = document.getElementById('mgz-custom-file');
     const customLbl = document.getElementById('mgz-custom-file-label');
+    const previewBtn = document.getElementById('mgz-preview-pdf-btn');
     document.getElementById('mgz-custom-file-btn').addEventListener('click', () => customInp.click());
     attachSel.addEventListener('change', () => {
+      clearPreviewCache();
       const isFile = attachSel.value === 'file';
+      const isNone = attachSel.value === 'none';
       customRow.classList.toggle('hidden', !isFile);
+      if (previewBtn) {
+        previewBtn.classList.toggle('hidden', isNone);
+        previewBtn.innerHTML = attachSel.value === 'png'
+          ? '<i class="fa-solid fa-image mr-1"></i>Preview PNG'
+          : '<i class="fa-solid fa-file-pdf mr-1"></i>Preview PDF';
+      }
       if (isFile && (!customInp.files || !customInp.files.length)) customInp.click();
     });
     customInp.addEventListener('change', () => {
+      clearPreviewCache();
       const f = customInp.files && customInp.files[0];
       customLbl.textContent = f ? `${f.name} (${Math.max(1, Math.round(f.size / 1024))} KB)` : 'No PDF selected yet';
     });
-    document.getElementById('mgz-send-btn').addEventListener('click', sendDirect);
+    document.getElementById('mgz-send-btn').addEventListener('click', () => sendDirect(false));
     document.getElementById('mgz-zoho-web-btn').addEventListener('click', () => launchFallback('zoho'));
     document.getElementById('mgz-mailto-btn').addEventListener('click', () => launchFallback('mailto'));
 
-    ['mgz-to', 'mgz-cc'].forEach(id => {
-      const inp = document.getElementById(id);
-      const dd = document.getElementById(id + '-suggest');
-      inp.addEventListener('input', () => renderSuggestions(id, id + '-suggest'));
-      inp.addEventListener('focus', () => renderSuggestions(id, id + '-suggest'));
+    // Wire chip inputs + autocomplete for To, CC, BCC
+    ['to', 'cc', 'bcc'].forEach(field => {
+      const boxWrap = document.getElementById(`mgz-${field}-wrap`);
+      const inp = document.getElementById(`mgz-${field}-input`);
+      const dd = document.getElementById(`mgz-${field}-suggest`);
+      const addBtn = document.getElementById(`mgz-${field}-add-btn`);
+
+      boxWrap.addEventListener('click', () => inp.focus());
+      addBtn.addEventListener('click', () => {
+        if (inp.value.trim()) {
+          addEmailsToField(field, inp.value);
+          inp.value = '';
+          dd.style.display = 'none';
+        }
+        inp.focus();
+      });
+
+      inp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ',' || e.key === ';') {
+          e.preventDefault();
+          if (inp.value.trim()) {
+            addEmailsToField(field, inp.value);
+            inp.value = '';
+            dd.style.display = 'none';
+          }
+        } else if (e.key === 'Backspace' && !inp.value && chipStores[field].length) {
+          chipStores[field].pop();
+          renderChips(field);
+        }
+      });
+      inp.addEventListener('blur', () => {
+        setTimeout(() => {
+          if (inp.value.trim() && isValidEmail(inp.value.trim())) {
+            addEmailsToField(field, inp.value, true);
+            inp.value = '';
+          }
+          dd.style.display = 'none';
+        }, 160);
+      });
+      inp.addEventListener('input', () => renderSuggestions(field));
+      inp.addEventListener('focus', () => renderSuggestions(field));
       document.addEventListener('click', (e) => {
         if (e.target !== inp && !dd.contains(e.target)) dd.style.display = 'none';
       });
@@ -853,42 +1306,47 @@
       } catch (_) {}
     }
 
+    getDirectoryEmails().forEach(d => add(d.name || '', d.email || '', d.source || 'Directory'));
+
     const saved = getSavedPartyEmails();
-    Object.entries(saved).forEach(([k, v]) => add(k, v, 'Saved'));
+    Object.entries(saved).forEach(([k, v]) => {
+      parseEmailString(v).forEach(em => add(k, em, 'Saved'));
+    });
     return list;
   }
 
-  function renderSuggestions(inputId, dropdownId) {
-    const inp = document.getElementById(inputId);
-    const dd = document.getElementById(dropdownId);
+  function renderSuggestions(field) {
+    const inp = document.getElementById(`mgz-${field}-input`);
+    const dd = document.getElementById(`mgz-${field}-suggest`);
     if (!inp || !dd) return;
-    const parts = inp.value.split(',');
-    const q = (parts[parts.length - 1] || '').trim().toLowerCase();
-    const all = getMergedContacts();
+    const q = (inp.value || '').trim().toLowerCase();
+    const already = new Set(chipStores[field].map(x => x.toLowerCase()));
+    const all = getMergedContacts().filter(c => !already.has(c.email.toLowerCase()));
     const matches = q
       ? all.filter(c => c.email.toLowerCase().includes(q) || c.name.toLowerCase().includes(q))
       : all;
     if (!matches.length) { dd.style.display = 'none'; return; }
 
     dd.innerHTML = '';
-    matches.slice(0, 12).forEach(m => {
+    matches.slice(0, 14).forEach(m => {
       const row = document.createElement('div');
       row.className = 'mgz-suggest-item';
       const badgeCls = m.source === 'Zoho'
-        ? 'bg-blue-100 text-blue-800'
-        : (m.source === 'Vendor' ? 'bg-orange-100 text-orange-800' : 'bg-emerald-100 text-emerald-800');
+        ? 'bg-blue-100 text-blue-900'
+        : (m.source === 'Vendor' ? 'bg-orange-100 text-orange-900' : 'bg-emerald-100 text-emerald-900');
       row.innerHTML = `
         <div class="min-w-0 truncate">
-          <strong class="text-slate-800">${esc(m.name || m.email)}</strong>
-          ${m.name ? ` <span class="text-[10px] text-slate-500">&lt;${esc(m.email)}&gt;</span>` : ''}
+          <strong class="text-slate-900">${esc(m.name || m.email)}</strong>
+          ${m.name ? ` <span class="text-[10.5px] text-slate-700">&lt;${esc(m.email)}&gt;</span>` : ''}
         </div>
         <span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded shrink-0 ${badgeCls}">${esc(m.source)}</span>
       `;
       row.addEventListener('mousedown', (e) => {
         e.preventDefault();
-        parts[parts.length - 1] = m.email;
-        inp.value = parts.map(p => p.trim()).filter(Boolean).join(', ');
+        addEmailsToField(field, m.email, true);
+        inp.value = '';
         dd.style.display = 'none';
+        inp.focus();
       });
       dd.appendChild(row);
     });
@@ -910,13 +1368,13 @@
     const cachedCount = getCachedZohoContacts().length;
     if (bridgeUrl && bridgeKey) {
       if (stEl) {
-        stEl.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i>Zoho Bridge Ready &bull; <b>${cachedCount}</b> contacts loaded`;
+        stEl.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-700 mr-1"></i>Zoho Bridge Ready &bull; <b>${cachedCount}</b> contacts loaded`;
       }
       if (setupPanel) setupPanel.classList.add('hidden');
       if (sendBtn) sendBtn.classList.remove('opacity-70');
     } else {
       if (stEl) {
-        stEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-amber-500 mr-1"></i>Enter your one-time <b>Bridge Secret</b> below to enable Direct Zoho Mail Send.`;
+        stEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-amber-600 mr-1"></i>Enter your one-time <b>Bridge Secret</b> below to enable Direct Zoho Mail Send.`;
       }
       if (setupPanel) setupPanel.classList.remove('hidden');
       if (sendBtn) sendBtn.classList.add('opacity-70');
@@ -949,7 +1407,7 @@
       return [];
     }
     if (stEl && !silent) {
-      stEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-blue-600 mr-1"></i>Syncing Zoho Mail contacts...';
+      stEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-blue-700 mr-1"></i>Syncing Zoho Mail contacts...';
     }
     try {
       const res = await fetch(bridgeUrl + '/contacts', {
@@ -961,13 +1419,13 @@
       const contacts = Array.isArray(data.contacts) ? data.contacts : [];
       setCachedZohoContacts(contacts);
       if (stEl) {
-        stEl.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i>Zoho Bridge Connected &bull; <b>${contacts.length}</b> contacts synced`;
+        stEl.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-700 mr-1"></i>Zoho Bridge Connected &bull; <b>${contacts.length}</b> contacts synced`;
       }
       if (!silent) notify(`Synced ${contacts.length} Zoho Mail contacts!`, 'success');
       return contacts;
     } catch (err) {
       if (stEl) {
-        stEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-amber-600 mr-1"></i>Bridge check failed: ${esc(err.message)}`;
+        stEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-amber-700 mr-1"></i>Bridge check failed: ${esc(err.message)}`;
       }
       if (!silent) notify('Zoho contacts sync failed: ' + err.message, 'error');
       return [];
@@ -986,15 +1444,15 @@
 
     btn.disabled = true;
     btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i>Testing...';
-    if (fb) fb.innerHTML = '<span class="text-blue-700">Verifying Worker &amp; Zoho .in OAuth...</span>';
+    if (fb) fb.innerHTML = '<span class="text-blue-800">Verifying Worker &amp; Zoho .in OAuth...</span>';
     try {
       await testHealth(cfg);
       const contacts = await syncContacts(true);
       updateStatusUI();
-      if (fb) fb.innerHTML = `<span class="text-emerald-700">Connected (${contacts.length} contacts)!</span>`;
+      if (fb) fb.innerHTML = `<span class="text-emerald-800">Connected (${contacts.length} contacts)!</span>`;
       notify(`Zoho Mail Bridge connected! Synced ${contacts.length} contacts.`, 'success');
     } catch (err) {
-      if (fb) fb.innerHTML = `<span class="text-red-600">${esc(err.message)}</span>`;
+      if (fb) fb.innerHTML = `<span class="text-red-700">${esc(err.message)}</span>`;
       notify('Bridge connection test failed: ' + err.message, 'error');
     } finally {
       btn.disabled = false;
@@ -1002,7 +1460,7 @@
     }
   }
 
-  async function buildAttachment(mode, baseFileName) {
+  async function buildAttachmentWithBlob(mode, baseFileName) {
     if (mode === 'none' || !activeAdapter) return null;
     const safeBase = String(baseFileName || 'MG_Document').replace(/[\/\\:*?"<>|]+/g, '_');
 
@@ -1010,7 +1468,7 @@
       const f = document.getElementById('mgz-custom-file')?.files?.[0];
       if (!f) throw new Error('Please choose your saved PDF file first.');
       const base64 = await blobToBase64(f);
-      return { fileName: f.name || (safeBase + '.pdf'), mimeType: f.type || 'application/pdf', base64 };
+      return { blob: f, fileName: f.name || (safeBase + '.pdf'), mimeType: f.type || 'application/pdf', base64 };
     }
 
     if (mode === 'pdf') {
@@ -1030,7 +1488,7 @@
       }
       if (!pdfBlob) throw new Error('Could not generate PDF attachment.');
       const base64 = await blobToBase64(pdfBlob);
-      return { fileName: safeBase + '.pdf', mimeType: 'application/pdf', base64 };
+      return { blob: pdfBlob, fileName: safeBase + '.pdf', mimeType: 'application/pdf', base64 };
     }
 
     if (mode === 'png') {
@@ -1039,13 +1497,80 @@
       }
       const pngBlob = await activeAdapter.getPngBlob();
       const base64 = await blobToBase64(pngBlob);
-      return { fileName: safeBase + '_HD.png', mimeType: 'image/png', base64 };
+      return { blob: pngBlob, fileName: safeBase + '_HD.png', mimeType: 'image/png', base64 };
     }
 
     return null;
   }
 
-  async function sendDirect() {
+  async function openAttachmentPreview() {
+    const attachMode = document.getElementById('mgz-attach-mode')?.value || 'pdf';
+    if (attachMode === 'none') {
+      notify('Attachment is set to None. Choose PDF or PNG to preview.', 'warn');
+      return;
+    }
+    const btn = document.getElementById('mgz-preview-pdf-btn');
+    const origHtml = btn ? btn.innerHTML : '';
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i>Generating...';
+    }
+    try {
+      const draft = activeAdapter && typeof activeAdapter.getDraft === 'function' ? activeAdapter.getDraft() : {};
+      clearPreviewCache();
+      const built = await buildAttachmentWithBlob(attachMode, draft.baseFileName);
+      if (!built || !built.blob) throw new Error('No attachment generated.');
+
+      const blobUrl = URL.createObjectURL(built.blob);
+      _cachedPreview = { mode: attachMode, ...built, url: blobUrl };
+
+      const prevWrap = document.getElementById('mgz-pdf-preview-modal');
+      const metaEl = document.getElementById('mgz-prev-meta');
+      const iframe = document.getElementById('mgz-prev-iframe');
+      const img = document.getElementById('mgz-prev-img');
+      const sizeKb = Math.max(1, Math.round((built.blob.size || 0) / 1024));
+
+      if (metaEl) metaEl.textContent = `${built.fileName} (${sizeKb} KB) • Exact file that will be emailed`;
+      if (String(built.mimeType).startsWith('image/')) {
+        iframe.classList.add('hidden');
+        iframe.src = 'about:blank';
+        img.src = blobUrl;
+        img.classList.remove('hidden');
+      } else {
+        img.classList.add('hidden');
+        img.src = '';
+        iframe.src = blobUrl + '#toolbar=1&navpanes=0&view=FitH';
+        iframe.classList.remove('hidden');
+      }
+      prevWrap.classList.remove('hidden');
+    } catch (err) {
+      notify('Preview failed: ' + err.message, 'error');
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
+    }
+  }
+
+  function persistAllUsedEmails(toList, ccList, bccList, partyName) {
+    const allEmails = Array.from(new Set([...toList, ...ccList, ...bccList]));
+    if (partyName && toList.length) {
+      rememberPartyEmail(partyName, toList.join(', '));
+    }
+    if (allEmails.length) {
+      saveDirectoryEmails(allEmails, partyName);
+    }
+    lsSet(LS_KEYS.cc, ccList.join(', '));
+    lsSet('mg_quote_email_cc', ccList.join(', '));
+    lsSet(LS_KEYS.bcc, bccList.join(', '));
+
+    if (activeAdapter && typeof activeAdapter.onSaveEmails === 'function' && allEmails.length) {
+      try { activeAdapter.onSaveEmails(allEmails, partyName, { to: toList, cc: ccList, bcc: bccList }); } catch (_) {}
+    }
+  }
+
+  async function sendDirect(reuseCachedPreview = false) {
     if (activeAdapter && typeof activeAdapter.canSend === 'function') {
       if (!activeAdapter.canSend()) return;
     }
@@ -1057,13 +1582,18 @@
       return;
     }
 
-    const to = (document.getElementById('mgz-to')?.value || '').trim();
-    const cc = (document.getElementById('mgz-cc')?.value || '').trim();
+    const toList = getFieldEmails('to');
+    const ccList = getFieldEmails('cc');
+    const bccList = getFieldEmails('bcc');
+    const to = toList.join(', ');
+    const cc = ccList.join(', ');
+    const bcc = bccList.join(', ');
     const subject = (document.getElementById('mgz-subject')?.value || '').trim();
-    const content = (document.getElementById('mgz-body')?.value || '').trim();
+    const plainBody = (document.getElementById('mgz-body')?.value || '').trim();
     const attachMode = document.getElementById('mgz-attach-mode')?.value || 'pdf';
+    const useSysSig = document.getElementById('mgz-use-sys-sig')?.checked !== false;
 
-    if (!to) { notify('Enter at least one recipient email in To.', 'error'); return; }
+    if (!toList.length) { notify('Enter at least one valid recipient email in To.', 'error'); return; }
     if (!subject) { notify('Email subject cannot be empty.', 'error'); return; }
 
     const btn = document.getElementById('mgz-send-btn');
@@ -1072,35 +1602,54 @@
 
     try {
       const draft = activeAdapter && typeof activeAdapter.getDraft === 'function' ? activeAdapter.getDraft() : {};
+      const senderMeta = (activeAdapter && typeof activeAdapter.getSenderMeta === 'function') ? activeAdapter.getSenderMeta() : {};
+
       let attachment = null;
       if (attachMode !== 'none') {
-        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Preparing ${attachMode.toUpperCase()} Attachment...`;
-        attachment = await buildAttachment(attachMode, draft.baseFileName);
+        if (reuseCachedPreview && _cachedPreview && _cachedPreview.mode === attachMode) {
+          attachment = {
+            fileName: _cachedPreview.fileName,
+            mimeType: _cachedPreview.mimeType,
+            base64: _cachedPreview.base64
+          };
+        } else {
+          btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Preparing ${attachMode.toUpperCase()} Attachment...`;
+          const built = await buildAttachmentWithBlob(attachMode, draft.baseFileName);
+          if (built) {
+            attachment = { fileName: built.fileName, mimeType: built.mimeType, base64: built.base64 };
+          }
+        }
       }
 
+      const finalContent = useSysSig
+        ? buildFullHtmlEmail(plainBody, true, senderMeta)
+        : plainBody;
+
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending via Zoho Mail...';
+      const payload = {
+        fromAddress,
+        toAddress: to,
+        ccAddress: cc,
+        bccAddress: bcc,
+        subject,
+        content: finalContent,
+        isHtml: useSysSig,
+        mailFormat: useSysSig ? 'html' : 'plaintext',
+        appendSignature: !useSysSig,
+        attachment
+      };
       const res = await fetch(bridgeUrl + '/send', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'x-bridge-key': bridgeKey
         },
-        body: JSON.stringify({
-          fromAddress,
-          toAddress: to,
-          ccAddress: cc,
-          subject,
-          content,
-          appendSignature: true,
-          attachment
-        })
+        body: JSON.stringify(payload)
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || data.error) throw new Error(data.error || ('HTTP ' + res.status));
 
-      if (draft.partyName) rememberPartyEmail(draft.partyName, to);
-      lsSet(LS_KEYS.cc, cc);
-      lsSet('mg_quote_email_cc', cc);
+      persistAllUsedEmails(toList, ccList, bccList, draft.partyName);
 
       if (activeAdapter && typeof activeAdapter.onSent === 'function') {
         await activeAdapter.onSent('Zoho Direct Mail');
@@ -1129,14 +1678,17 @@
     if (activeAdapter && typeof activeAdapter.canSend === 'function') {
       if (!activeAdapter.canSend()) return;
     }
-    const to = (document.getElementById('mgz-to')?.value || '').trim();
-    const cc = (document.getElementById('mgz-cc')?.value || '').trim();
+    const toList = getFieldEmails('to');
+    const ccList = getFieldEmails('cc');
+    const bccList = getFieldEmails('bcc');
+    const to = toList.join(', ');
+    const cc = ccList.join(', ');
+    const bcc = bccList.join(', ');
     const subject = (document.getElementById('mgz-subject')?.value || '').trim();
     const body = (document.getElementById('mgz-body')?.value || '').trim();
     const draft = activeAdapter && typeof activeAdapter.getDraft === 'function' ? activeAdapter.getDraft() : {};
 
-    if (draft.partyName && to) rememberPartyEmail(draft.partyName, to);
-    lsSet(LS_KEYS.cc, cc);
+    persistAllUsedEmails(toList, ccList, bccList, draft.partyName);
 
     if (activeAdapter && typeof activeAdapter.onSent === 'function') {
       try { activeAdapter.onSent(mode === 'zoho' ? 'Zoho Web' : 'Mail App'); } catch (_) {}
@@ -1149,6 +1701,7 @@
       const params = new URLSearchParams();
       if (to) params.set('to', to);
       if (cc) params.set('cc', cc);
+      if (bcc) params.set('bcc', bcc);
       if (subject) params.set('subject', subject);
       if (body) params.set('body', body);
       global.open('https://' + ZOHO_WEB_HOST + '/zm/#compose?' + params.toString(), '_blank', 'noopener,noreferrer');
@@ -1157,6 +1710,7 @@
     } else {
       const qp = [];
       if (cc) qp.push('cc=' + encodeURIComponent(cc));
+      if (bcc) qp.push('bcc=' + encodeURIComponent(bcc));
       qp.push('subject=' + encodeURIComponent(subject));
       qp.push('body=' + encodeURIComponent(body));
       global.location.href = 'mailto:' + encodeURIComponent(to) + '?' + qp.join('&');
@@ -1165,11 +1719,42 @@
     }
   }
 
+  function renderSubjectPresets() {
+    const host = document.getElementById('mgz-subject-presets');
+    if (!host) return;
+    const variants = (activeAdapter && typeof activeAdapter.getSubjectVariants === 'function')
+      ? (activeAdapter.getSubjectVariants() || [])
+      : [];
+    if (!variants.length) {
+      host.classList.add('hidden');
+      host.innerHTML = '';
+      return;
+    }
+    host.classList.remove('hidden');
+    host.innerHTML = variants.map((v, i) => `
+      <button type="button" data-idx="${i}" class="mgz-sub-preset px-2 py-0.5 rounded border text-[9.5px] font-black transition ${i === 0 ? 'bg-orange-600 text-white border-orange-600' : 'bg-slate-100 text-slate-800 border-slate-300 hover:bg-orange-50 hover:border-orange-400'}">${esc(v.label)}</button>
+    `).join('');
+    host.querySelectorAll('.mgz-sub-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.getAttribute('data-idx'), 10);
+        const item = variants[idx];
+        if (!item) return;
+        const subInp = document.getElementById('mgz-subject');
+        if (subInp) subInp.value = String(item.subject || '').toUpperCase();
+        host.querySelectorAll('.mgz-sub-preset').forEach((b, j) => {
+          b.className = 'mgz-sub-preset px-2 py-0.5 rounded border text-[9.5px] font-black transition ' +
+            (j === idx ? 'bg-orange-600 text-white border-orange-600' : 'bg-slate-100 text-slate-800 border-slate-300 hover:bg-orange-50 hover:border-orange-400');
+        });
+      });
+    });
+  }
+
   function openModal() {
     if (activeAdapter && typeof activeAdapter.canSend === 'function') {
       if (!activeAdapter.canSend()) return;
     }
     ensureModalDOM();
+    clearPreviewCache();
 
     const draft = (activeAdapter && typeof activeAdapter.getDraft === 'function') ? (activeAdapter.getDraft() || {}) : {};
     const docLabel = activeAdapter?.docLabel || 'Document';
@@ -1196,10 +1781,24 @@
       }
     }
 
-    document.getElementById('mgz-to').value = toEmail;
-    document.getElementById('mgz-cc').value = String(draft.cc || lsGet(LS_KEYS.cc) || '').trim();
+    setFieldEmails('to', toEmail);
+    const savedCc = String(draft.cc || lsGet(LS_KEYS.cc) || '').trim();
+    const ccEmails = parseEmailString(savedCc);
+    if (!ccEmails.some(e => e.toLowerCase() === DEFAULT_CC_ALWAYS)) {
+      ccEmails.unshift(DEFAULT_CC_ALWAYS);
+    }
+    setFieldEmails('cc', ccEmails);
+    setFieldEmails('bcc', String(draft.bcc || lsGet(LS_KEYS.bcc) || '').trim());
+
+    ['to', 'cc', 'bcc'].forEach(f => {
+      const inp = document.getElementById(`mgz-${f}-input`);
+      if (inp) inp.value = '';
+    });
+
     document.getElementById('mgz-subject').value = String(draft.subject || '').trim();
     document.getElementById('mgz-body').value = String(draft.body || '').trim();
+    document.getElementById('mgz-sig-preview-box')?.classList.add('hidden');
+    renderSubjectPresets();
 
     updateStatusUI();
     const cfg = getConfig();
@@ -1211,12 +1810,13 @@
   }
 
   function closeModal() {
-    const el = document.getElementById('mg-zoho-email-modal');
-    if (el) el.classList.add('hidden');
+    clearPreviewCache();
+    document.getElementById('mgz-pdf-preview-modal')?.classList.add('hidden');
+    document.getElementById('mg-zoho-email-modal')?.classList.add('hidden');
   }
 
   global.MGZohoMailBridge = {
-    version: '1.0',
+    version: '2.0',
     DEFAULT_BRIDGE_URL,
     DEFAULT_FROM,
     LS_KEYS,
@@ -1228,6 +1828,19 @@
     getConfig,
     saveConfig,
     testHealth,
-    syncContacts
+    syncContacts,
+    buildSystemSignatureHtml,
+    buildPdfBlob: buildSmartDomPdfBlob,
+    async generatePdf() {
+      const domRoot = (activeAdapter && typeof activeAdapter.getPdfRoot === 'function' ? activeAdapter.getPdfRoot() : null)
+        || document.getElementById('document-area')
+        || document.getElementById('po-a4-sheet');
+      if (domRoot) return await buildSmartDomPdfBlob(domRoot);
+      if (activeAdapter && typeof activeAdapter.getPngBlob === 'function') {
+        const pngBlob = await activeAdapter.getPngBlob();
+        return await pngBlobToPdfBlob(pngBlob);
+      }
+      throw new Error('Document container not found for PDF generation.');
+    }
   };
 })(window);
