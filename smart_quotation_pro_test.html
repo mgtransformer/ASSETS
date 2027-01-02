@@ -1976,6 +1976,32 @@
             await setDoc(doc(db, quotesPath, String(docId)), patch, { merge: true });
             const idx = (window.quotesData || []).findIndex(q => String(q.id) === String(docId));
             if (idx > -1) Object.assign(window.quotesData[idx], patch);
+            if (window.MGErpPush && typeof window.MGErpPush.send === 'function') {
+                const amtStr = amount > 0 ? ('\u20B9' + Math.round(amount).toLocaleString('en-IN')) : '';
+                let pushTitle = 'MG Transformer ERP Update';
+                let pushBody = `${quoteNo} — ${clientName}`;
+                if (eventType === 'approval_requested') {
+                    pushTitle = `Approval Required: ${quoteNo}`;
+                    pushBody = `${actorName} sent ${clientName}${amtStr ? ' (' + amtStr + ')' : ''} for your approval.`;
+                } else if (eventType === 'approved') {
+                    pushTitle = `Quotation Approved: ${quoteNo}`;
+                    pushBody = `${actorName} approved ${clientName}${amtStr ? ' (' + amtStr + ')' : ''}. Ready to email client.`;
+                } else if (eventType === 'emailed') {
+                    pushTitle = `Quotation Emailed: ${quoteNo}`;
+                    pushBody = `${actorName} emailed ${clientName} via ${extra.channel || 'Zoho Direct Mail'}.`;
+                }
+                window.MGErpPush.send({
+                    targetRole,
+                    excludeSelf: false,
+                    title: pushTitle,
+                    body: pushBody,
+                    url: location.pathname,
+                    tag: notif.id,
+                    appName: 'Smart Quotation PRO',
+                    eventType,
+                    data: { quoteId: String(docId), notifType: eventType, notifId: notif.id }
+                }).catch(() => {});
+            }
             return notif;
         };
 
@@ -6950,20 +6976,30 @@ window.addEventListener('load',()=>{
       btn.classList.add('hidden');
       return;
     }
+    const pushStatus = window.MGErpPush ? window.MGErpPush.getStatus() : null;
     if (Notification.permission === 'granted') {
-      bar.className = 'px-3.5 py-2 bg-emerald-50 border-b border-emerald-200 flex items-center justify-between gap-2';
-      txt.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i>Chrome &amp; Screen Alerts ACTIVE';
-      btn.textContent = 'Test Popup';
-      btn.className = 'shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black px-2.5 py-1 rounded-lg shadow-sm';
-      btn.onclick = () => window.testLiveDeviceNotification();
-      btn.classList.remove('hidden');
+      if (pushStatus && pushStatus.cloudSubscribed) {
+        bar.className = 'px-3.5 py-2 bg-emerald-50 border-b border-emerald-200 flex items-center justify-between gap-2';
+        txt.innerHTML = '<i class="fa-solid fa-cloud-bolt text-emerald-600 mr-1"></i>Cloud Push Active (Works Even When Closed)';
+        btn.textContent = 'Test Cloud Push';
+        btn.className = 'shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black px-2.5 py-1 rounded-lg shadow-sm';
+        btn.onclick = () => window.testLiveDeviceNotification();
+        btn.classList.remove('hidden');
+      } else {
+        bar.className = 'px-3.5 py-2 bg-blue-50 border-b border-blue-200 flex items-center justify-between gap-2';
+        txt.innerHTML = '<i class="fa-solid fa-cloud-arrow-up text-blue-600 mr-1"></i>Screen Alerts ON — Connect Cloud Push';
+        btn.textContent = 'Sync Cloud Push';
+        btn.className = 'shrink-0 bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-black px-2.5 py-1 rounded-lg shadow-sm';
+        btn.onclick = () => window.enableLiveDeviceNotifications();
+        btn.classList.remove('hidden');
+      }
     } else if (Notification.permission === 'denied') {
       bar.className = 'px-3.5 py-2 bg-red-50 border-b border-red-200 flex items-center justify-between gap-2';
       txt.innerHTML = '<i class="fa-solid fa-bell-slash text-red-600 mr-1"></i>Notifications blocked — allow in Chrome Site Settings';
       btn.classList.add('hidden');
     } else {
       bar.className = 'px-3.5 py-2.5 bg-amber-50 border-b border-amber-200 flex items-center justify-between gap-2';
-      txt.innerHTML = '<i class="fa-solid fa-mobile-screen-button text-amber-600 mr-1"></i>Enable instant PC &amp; Phone pop-up alerts';
+      txt.innerHTML = '<i class="fa-solid fa-mobile-screen-button text-amber-600 mr-1"></i>Enable instant PC &amp; Phone Cloud Push alerts';
       btn.textContent = 'Enable Now';
       btn.className = 'shrink-0 bg-orange-600 hover:bg-orange-700 text-white text-[10px] font-black px-2.5 py-1.5 rounded-lg shadow-sm';
       btn.onclick = () => window.enableLiveDeviceNotifications();
@@ -7007,6 +7043,12 @@ window.addEventListener('load',()=>{
   }
 
   window.initLiveNotifUI = function () {
+    if (window.MGErpPush && typeof window.MGErpPush.init === 'function') {
+      window.MGErpPush.init({
+        appName: 'Smart Quotation PRO',
+        onStatusChange: updatePermBanner
+      });
+    }
     updatePermBanner();
     renderNotifFeed();
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -7065,8 +7107,21 @@ window.addEventListener('load',()=>{
     if (quoteId && typeof window.shareQuoteFromDirectory === 'function') window.shareQuoteFromDirectory(quoteId, 'email');
   };
 
-  window.testLiveDeviceNotification = function () {
+  window.testLiveDeviceNotification = async function () {
     playNotifChime();
+    if (window.MGErpPush && typeof window.MGErpPush.test === 'function') {
+      try {
+        const r = await window.MGErpPush.test();
+        updatePermBanner();
+        if (r && r.ok && r.sent > 0) {
+          if (typeof window.showToast === 'function') window.showToast('Real Cloud Push delivered! Works even when app is closed.', 'success');
+          return;
+        }
+        if (r && r.error && typeof window.showToast === 'function') {
+          window.showToast('Cloud Push notice: ' + r.error + ' (showing local test popup)', 'info');
+        }
+      } catch (_) {}
+    }
     triggerOSNotification(
       { id: 'test_' + Date.now(), quoteId: '', type: 'approved', timestamp: Date.now() },
       { title: 'MG Transformer ERP — Test Alert', body: 'Screen pop-up & sound are working! Minimize this tab to see background alerts.' }
@@ -7079,13 +7134,26 @@ window.addEventListener('load',()=>{
       return;
     }
     try {
+      if (window.MGErpPush && typeof window.MGErpPush.enable === 'function') {
+        const r = await window.MGErpPush.enable({ silent: false, promptForKey: true });
+        updatePermBanner();
+        if (r && r.ok) {
+          if (typeof window.showToast === 'function') window.showToast('Cloud Push registered for this device! Sending test alert...', 'success');
+          await window.testLiveDeviceNotification();
+          return;
+        }
+        if (r && r.permission === 'granted') {
+          if (typeof window.showToast === 'function') window.showToast('Screen alerts ON (' + (r.error || 'Cloud Push sync pending') + ')', 'info');
+          return;
+        }
+      }
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
         try { await navigator.serviceWorker.register('./sw.js'); } catch (_) {}
       }
       const res = await Notification.requestPermission();
       updatePermBanner();
       if (res === 'granted') {
-        window.testLiveDeviceNotification();
+        await window.testLiveDeviceNotification();
         if (typeof window.showToast === 'function') window.showToast('Live PC & Phone notifications enabled!', 'success');
       }
     } catch (e) {
@@ -7236,8 +7304,9 @@ window.addEventListener('load',()=>{
 })();
 </script>
 
-<!-- === MG ZOHO MAIL DIRECT-SEND MODULE (STANDARD v2.0 TEST) === -->
+<!-- === MG ZOHO MAIL & CLOUD PUSH MODULES (STANDARD ERP) === -->
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script defer src="./mg_erp_push.js?v=20270102a"></script>
 <script defer src="./mg_zoho_mail_bridge_test.js?v=20270102g"></script>
 <script>
 window.addEventListener('load', () => {
