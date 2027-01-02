@@ -1,5 +1,5 @@
 // ALWAYS CHANGE THIS VERSION WHEN YOU UPDATE YOUR HTML OR JS (e.g., mg-store-v2, v3, v4, v5)
-const CACHE_NAME = 'mg-store-v5';
+const CACHE_NAME = 'mg-store-v6';
 
 const FILES_TO_CACHE = [
   '/MG_LOGO_WITH_NAME-removebg-preview.png',
@@ -33,6 +33,12 @@ self.addEventListener('activate', (e) => {
 });
 
 self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET') return;
+  try {
+    if (new URL(e.request.url).origin !== self.location.origin) return;
+  } catch (_) {
+    return;
+  }
   e.respondWith(
     caches.match(e.request).then((response) => {
       return response || fetch(e.request);

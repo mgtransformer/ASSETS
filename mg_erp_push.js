@@ -11,8 +11,8 @@
   'use strict';
 
   const DEFAULT_WORKER_HOSTS = [
-    'mg-erp-push.mukund-gawale-0.workers.dev',
-    'dawn-unit-ca3fmg-erp-push.mukund-gawale-0.workers.dev'
+    'dawn-unit-ca3fmg-erp-push.mukund-gawale-0.workers.dev',
+    'mg-erp-push.mukund-gawale-0.workers.dev'
   ];
   const LS_WORKER_URL = 'mg_erp_push_url';
   const LS_BRIDGE_KEY = 'mg_zoho_bridge_key';
