@@ -287,6 +287,7 @@
         im.style.width = (oc.style.width || cs.width || '78px');
         im.style.height = (oc.style.height || cs.height || '78px');
         im.style.display = 'block';
+        im.style.imageRendering = 'pixelated';
         cc.replaceWith(im);
       } catch (_) {}
     });
@@ -443,15 +444,25 @@
         await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 
         const actualH = Math.ceil(Math.max(pageWrap.scrollHeight, pageWrap.offsetHeight)) + 4;
-        const renderScale = 2.4;
+        const renderScale = 2.5;
         const canvas = await renderElementNativeCanvas(pageWrap, PAGE_W_PX, actualH, renderScale);
+        const addCrispCanvasToPdf = (cvs, x, y, dw, dh) => {
+          const pngUrl = cvs.toDataURL('image/png');
+          // Lossless PNG keeps text & QR razor-sharp and is compact on white business docs;
+          // fallback to high-quality JPEG only if a photo-heavy page exceeds ~950KB raw PNG.
+          if (pngUrl.length <= 1300000) {
+            pdf.addImage(pngUrl, 'PNG', x, y, dw, dh, undefined, 'MEDIUM');
+          } else {
+            pdf.addImage(cvs.toDataURL('image/jpeg', 0.88), 'JPEG', x, y, dw, dh, undefined, 'MEDIUM');
+          }
+        };
 
         if (actualH <= maxPagePx * 1.04) {
           if (pdfPageCount > 0) pdf.addPage();
           const drawH = Math.min(usableH, actualH * (usableW / PAGE_W_PX));
           const drawW = drawH === usableH ? (PAGE_W_PX * (drawH / actualH)) : usableW;
           const offsetX = (pageW - drawW) / 2;
-          pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', offsetX, marginY, drawW, drawH, undefined, 'FAST');
+          addCrispCanvasToPdf(canvas, offsetX, marginY, drawW, drawH);
           pdfPageCount++;
         } else {
           const slicePx = Math.floor(maxPagePx * renderScale);
@@ -464,10 +475,11 @@
             const sctx = sc.getContext('2d');
             sctx.fillStyle = '#ffffff';
             sctx.fillRect(0, 0, sc.width, sh);
+            sctx.imageSmoothingEnabled = false;
             sctx.drawImage(canvas, 0, yOff, canvas.width, sh, 0, 0, canvas.width, sh);
             if (pdfPageCount > 0) pdf.addPage();
             const drawH = (sh / canvas.width) * usableW;
-            pdf.addImage(sc.toDataURL('image/jpeg', 0.95), 'JPEG', marginX, marginY, usableW, drawH, undefined, 'FAST');
+            addCrispCanvasToPdf(sc, marginX, marginY, usableW, drawH);
             pdfPageCount++;
             yOff += sh;
           }
@@ -539,8 +551,12 @@
       const drawW = w * ratio;
       const drawH = h * ratio;
       const offsetX = (pageW - drawW) / 2;
-      const sliceUrl = srcCanvas.toDataURL('image/jpeg', 0.95);
-      pdf.addImage(sliceUrl, 'JPEG', offsetX, marginY, drawW, drawH, undefined, 'FAST');
+      const pngUrl = srcCanvas.toDataURL('image/png');
+      if (pngUrl.length <= 1300000) {
+        pdf.addImage(pngUrl, 'PNG', offsetX, marginY, drawW, drawH, undefined, 'MEDIUM');
+      } else {
+        pdf.addImage(srcCanvas.toDataURL('image/jpeg', 0.88), 'JPEG', offsetX, marginY, drawW, drawH, undefined, 'MEDIUM');
+      }
       return pdf.output('blob');
     }
 
@@ -596,8 +612,12 @@
 
       if (pageIdx > 0) pdf.addPage();
       const drawH = sliceH / pxPerMm;
-      const sliceUrl = sliceCanvas.toDataURL('image/jpeg', 0.95);
-      pdf.addImage(sliceUrl, 'JPEG', marginX, marginY, usableW, drawH, undefined, 'FAST');
+      const pngUrl = sliceCanvas.toDataURL('image/png');
+      if (pngUrl.length <= 1300000) {
+        pdf.addImage(pngUrl, 'PNG', marginX, marginY, usableW, drawH, undefined, 'MEDIUM');
+      } else {
+        pdf.addImage(sliceCanvas.toDataURL('image/jpeg', 0.88), 'JPEG', marginX, marginY, usableW, drawH, undefined, 'MEDIUM');
+      }
 
       // Advance curY and trim leading blank whitespace at the top of the next page
       curY = nextY;
@@ -682,21 +702,26 @@
     const senderName = esc(meta.name || 'Mukund M. Gawale');
     const senderTitle = esc(meta.title || 'Founder');
     const docLabel = esc((activeAdapter && activeAdapter.docLabel) || 'Quotation');
-    // Single-line compact table HTML with 100% inline CSS & system fonts (zero Google Fonts)
+    const erpMono = "'Consolas','SFMono-Regular','Menlo','Liberation Mono','Courier New',monospace";
+    // Transparent-background ERP-style system signature with monospace notes on separate lines
     return (
-      '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:18px;border-collapse:collapse;width:100%;max-width:560px;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Helvetica,Arial,sans-serif;color:#111827;">' +
+      '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:18px;border-collapse:collapse;width:100%;max-width:600px;background:transparent;font-family:\'Segoe UI\',Tahoma,Geneva,Verdana,sans-serif;color:#111827;">' +
         '<tr>' +
-          '<td style="border-left:4px solid #ea580c;border-top:1px solid #cbd5e1;border-right:1px solid #cbd5e1;border-bottom:1px solid #cbd5e1;background-color:#f8fafc;padding:12px 14px;border-radius:4px;">' +
-            '<div style="font-size:10px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:#ea580c;margin-bottom:6px;">System-Generated ' + docLabel + ' Submission &bull; MG Transformer ERP</div>' +
+          '<td style="border-left:3px solid #ea580c;background:transparent;padding:2px 0 2px 12px;">' +
+            '<div style="font-family:' + erpMono + ';font-size:10.5px;font-weight:700;letter-spacing:0.7px;text-transform:uppercase;color:#ea580c;margin-bottom:5px;">[SYSTEM-GENERATED ' + docLabel.toUpperCase() + ' SUBMISSION | MG TRANSFORMER ERP]</div>' +
             '<div style="font-size:14px;font-weight:700;color:#0f172a;line-height:1.3;">' + senderName + '</div>' +
             '<div style="font-size:12px;font-weight:600;color:#1e40af;margin-top:1px;line-height:1.3;">' + senderTitle + ' &mdash; MG Transformer Services &amp; Supplies</div>' +
-            '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:8px;border-collapse:collapse;font-size:12px;line-height:1.5;color:#1f2937;">' +
-              '<tr><td style="padding:1px 8px 1px 0;font-weight:700;color:#334155;white-space:nowrap;">Mobile:</td><td style="padding:1px 0;color:#0f172a;font-weight:600;"><a href="tel:+918898517528" style="color:#0f172a;text-decoration:none;">+91-8898517528</a> &nbsp;|&nbsp; <a href="tel:+918591327528" style="color:#0f172a;text-decoration:none;">+91-8591327528</a></td></tr>' +
-              '<tr><td style="padding:1px 8px 1px 0;font-weight:700;color:#334155;white-space:nowrap;">Email:</td><td style="padding:1px 0;"><a href="mailto:mukund.gawale@mgtransformer.com" style="color:#1e40af;text-decoration:none;font-weight:600;">mukund.gawale@mgtransformer.com</a> &nbsp;|&nbsp; <a href="mailto:service@mgtransformer.in" style="color:#1e40af;text-decoration:none;font-weight:600;">service@mgtransformer.in</a></td></tr>' +
-              '<tr><td style="padding:1px 8px 1px 0;font-weight:700;color:#334155;white-space:nowrap;">Web:</td><td style="padding:1px 0;"><a href="https://mgtransformer.com" style="color:#1e40af;text-decoration:none;font-weight:600;">https://mgtransformer.com</a></td></tr>' +
-              '<tr><td style="padding:1px 8px 1px 0;font-weight:700;color:#334155;white-space:nowrap;vertical-align:top;">Office:</td><td style="padding:1px 0;color:#334155;">6 &amp; 7, Suryadarshan Residency, Sec-20, Plot 42/43, Kamothe, Navi Mumbai - 410209</td></tr>' +
+            '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:7px;border-collapse:collapse;background:transparent;font-size:12px;line-height:1.5;color:#111827;">' +
+              '<tr><td style="padding:1px 8px 1px 0;font-family:' + erpMono + ';font-size:11px;font-weight:700;color:#334155;white-space:nowrap;">MOBILE:</td><td style="padding:1px 0;color:#0f172a;font-weight:600;"><a href="tel:+918898517528" style="color:#0f172a;text-decoration:none;">+91-8898517528</a> &nbsp;|&nbsp; <a href="tel:+918591327528" style="color:#0f172a;text-decoration:none;">+91-8591327528</a></td></tr>' +
+              '<tr><td style="padding:1px 8px 1px 0;font-family:' + erpMono + ';font-size:11px;font-weight:700;color:#334155;white-space:nowrap;">EMAIL :</td><td style="padding:1px 0;"><a href="mailto:mukund.gawale@mgtransformer.com" style="color:#1e40af;text-decoration:none;font-weight:600;">mukund.gawale@mgtransformer.com</a> &nbsp;|&nbsp; <a href="mailto:service@mgtransformer.in" style="color:#1e40af;text-decoration:none;font-weight:600;">service@mgtransformer.in</a></td></tr>' +
+              '<tr><td style="padding:1px 8px 1px 0;font-family:' + erpMono + ';font-size:11px;font-weight:700;color:#334155;white-space:nowrap;">WEB   :</td><td style="padding:1px 0;"><a href="https://mgtransformer.com" style="color:#1e40af;text-decoration:none;font-weight:600;">https://mgtransformer.com</a></td></tr>' +
+              '<tr><td style="padding:1px 8px 1px 0;font-family:' + erpMono + ';font-size:11px;font-weight:700;color:#334155;white-space:nowrap;vertical-align:top;">OFFICE:</td><td style="padding:1px 0;color:#1f2937;">6 &amp; 7, Suryadarshan Residency, Sec-20, Plot 42/43, Kamothe, Navi Mumbai - 410209</td></tr>' +
             '</table>' +
-            '<div style="margin-top:8px;padding-top:6px;border-top:1px solid #e2e8f0;font-size:10.5px;line-height:1.45;color:#334155;">This ' + docLabel.toLowerCase() + ' was generated &amp; submitted via <strong>MG Transformer ERP</strong>. Please reply directly to this email for any technical or commercial clarifications.<br><span style="color:#b45309;font-weight:600;">Notice:</span> In case of any technical glitch, or if any attachment, link, or text detail appears missing, please report it by replying directly to this email so we can promptly resend or clarify.</div>' +
+            '<div style="margin-top:9px;padding-top:7px;border-top:1px dashed #cbd5e1;font-family:' + erpMono + ';font-size:10.5px;line-height:1.55;color:#334155;background:transparent;">' +
+              '<div style="margin:0 0 2px 0;">&bull; This ' + docLabel.toLowerCase() + ' was generated &amp; submitted via <strong>MG Transformer ERP</strong>.</div>' +
+              '<div style="margin:0 0 2px 0;">&bull; Please reply directly to this email for any technical or commercial clarifications.</div>' +
+              '<div style="margin:0;">&bull; <span style="color:#b45309;font-weight:700;">NOTICE:</span> In case of any technical glitch, or if any attachment, link, or text detail appears missing, please report it by replying directly to this email so we can promptly resend or clarify.</div>' +
+            '</div>' +
           '</td>' +
         '</tr>' +
       '</table>'
